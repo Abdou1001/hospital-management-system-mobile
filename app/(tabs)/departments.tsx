@@ -6,6 +6,7 @@ import DepartmentCardSkeleton from "@/components/skeletons/DepartmentCardSkeleto
 import {icons} from "@/constants/icons";
 import {useDepartments} from "@/hooks/departments/useDepartments";
 import {useDebounce} from "@/hooks/shared/useDebounce";
+import {useNetworkStatus} from "@/hooks/shared/useNetworkStatus";
 import {useThemeStore} from "@/store/theme.store";
 import {Department} from "@/validation/departments/schemas/department.schema";
 import { Ionicons } from "@expo/vector-icons";
@@ -25,6 +26,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 
 const Departments = () => {
     const {isDark} = useThemeStore();
+    const {isOnline} = useNetworkStatus();
     const [searchQuery, setSearchQuery] = useState("");
     const debouncedSearch = useDebounce(searchQuery, 400);
 
@@ -130,20 +132,24 @@ const Departments = () => {
                             className={`mt-4 items-center justify-center rounded-3xl border ${isDark ? "border-white/50 bg-slate-800" : "border-border bg-card"} px-6 py-8`}>
                             <View className="size-20 rounded-full bg-main/10 border-2 border-main/20 items-center justify-center mb-4">
                                 <Ionicons
-                                    name="grid-outline"
+                                    name={!isOnline ? "cloud-offline-outline" : "grid-outline"}
                                     size={36}
-                                    color="#10b981"
+                                    color={!isOnline ? (isDark ? "#94a3b8" : "#64748b") : "#10b981"}
                                 />
                             </View>
                             <Text
                                 className={`mt-3 text-lg font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
-                                {debouncedSearch.trim()
+                                {!isOnline
+                                    ? "لا يتوفر اتصال بالإنترنت"
+                                    : debouncedSearch.trim()
                                     ? `لا توجد نتائج مطابقة لـ "${debouncedSearch.trim()}"`
                                     : "لا توجد أقسام"}
                             </Text>
                             <Text
                                 className={`mt-1 text-center text-sm font-sans-medium ${isDark ? "text-slate-400" : "text-muted-foreground"}`}>
-                                {debouncedSearch.trim()
+                                {!isOnline
+                                    ? "يتطلب تحميل الأقسام لأول مرة وجود اتصال نشط بالإنترنت"
+                                    : debouncedSearch.trim()
                                     ? "تأكد من كتابة اسم القسم بشكل صحيح"
                                     : "لا توجد أقسام متاحة حاليًا"}
                             </Text>

@@ -2,11 +2,15 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 import { useLogout } from "@/hooks/auth/useLogout";
+import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
 
 const LogoutButton = () => {
     const { mutate: logoutMutate, isPending } = useLogout();
+    const { checkOnline } = useOnlineGuard();
 
     const handleConfirmLogout = () => {
+        if (!checkOnline()) return;
+
         Alert.alert(
             "تسجيل الخروج",
             "هل أنت متأكد من رغبتك في تسجيل الخروج من التطبيق؟",

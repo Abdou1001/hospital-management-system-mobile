@@ -96,7 +96,7 @@
     }
 
     .home-avatar {
-        @apply size-10 rounded-full;
+        @apply size-10;
     }
 
     .home-user-name {

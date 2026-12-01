@@ -42,6 +42,9 @@ export function useUpdateAppointmentStatus() {
         },
 
         onError: (error: any) => {
+            if (error?.isOfflineBlocked) {
+                return;
+            }
             const serverMsg =
                 error?.response?.data?.message ||
                 "تعذر تحديث حالة الحجز، يرجى المحاولة مرة أخرى";

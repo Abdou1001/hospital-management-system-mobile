@@ -16,6 +16,7 @@ import PaymentReceiptModal from "./PaymentReceiptModal";
 import EditAppointmentModal from "./EditAppointmentModal";
 import {useDoctorSchedule} from "@/hooks/doctorSchedules/useDoctorSchedule";
 import {useCancelAppointment} from "@/hooks/appointments/useCancelAppointment";
+import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 
 function getDayNameFromDate(dateString?: string): string {
     if (!dateString) return "";
@@ -71,6 +72,7 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
     const [isReceiptOpen, setIsReceiptOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [showCancelConfirm, setShowCancelConfirm] = useState(false);
+    const { checkOnline } = useOnlineGuard();
 
     const cancelMutation = useCancelAppointment();
 
@@ -120,6 +122,10 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
             : "";
 
     const handleConfirmCancel = () => {
+        if (!checkOnline()) {
+            setShowCancelConfirm(false);
+            return;
+        }
         cancelMutation.mutate(appointment.appointment_id, {
             onSuccess: () => {
                 setShowCancelConfirm(false);
@@ -393,7 +399,10 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                 {appointment.status === "pending" && !actionArea ? (
                     <View className="mt-3 pt-3 border-t border-border dark:border-slate-700/60 flex-row-reverse items-center gap-2.5">
                         <Pressable
-                            onPress={() => setIsEditOpen(true)}
+                            onPress={() => {
+                                if (!checkOnline()) return;
+                                setIsEditOpen(true);
+                            }}
                             className={`flex-1 flex-row-reverse items-center justify-center gap-1.5 rounded-2xl border py-2.5 ${
                                 isDark
                                     ? "border-blue-500/40 bg-blue-950/30 active:bg-blue-900/40"
@@ -410,7 +419,10 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                         </Pressable>
 
                         <Pressable
-                            onPress={() => setShowCancelConfirm(true)}
+                            onPress={() => {
+                                if (!checkOnline()) return;
+                                setShowCancelConfirm(true);
+                            }}
                             disabled={cancelMutation.isPending}
                             className={`flex-1 flex-row-reverse items-center justify-center gap-1.5 rounded-2xl border py-2.5 ${
                                 isDark

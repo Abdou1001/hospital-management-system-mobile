@@ -3,6 +3,11 @@ import {
     DoctorDepartmentResponse,
     DoctorDepartmentsResponse,
 } from "@/validation/doctor-departments/schemas/doctor-department.schema";
+import {
+    getDoctorsByDepartmentOffline,
+    saveDoctorsOffline,
+} from "@/services/database/offlineRepository";
+import { getIsOnline } from "@/store/network.store";
 
 /* ============================
    Types
@@ -39,9 +44,24 @@ export async function getOneDoctorDepartment(id: number) {
 ============================ */
 
 export async function getDoctorsByDepartment(departId: number) {
-    const {data} = await api.get(`/doctor-departments/department/${departId}`);
+    if (!getIsOnline()) {
+        const cached = await getDoctorsByDepartmentOffline(departId);
+        if (cached && cached.length > 0) {
+            return cached;
+        }
+    }
 
-    return data.results;
+    try {
+        const { data } = await api.get(`/doctor-departments/department/${departId}`);
+        if (Array.isArray(data?.results) && data.results.length > 0) {
+            saveDoctorsOffline(data.results).catch(() => {});
+        }
+        return data.results;
+    } catch (error) {
+        const cached = await getDoctorsByDepartmentOffline(departId);
+        if (cached) return cached;
+        throw error;
+    }
 }
 
 /* ============================

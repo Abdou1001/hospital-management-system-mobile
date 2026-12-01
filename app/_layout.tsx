@@ -17,7 +17,21 @@ import {
 } from "@expo-google-fonts/cairo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-
+const queryClient = new QueryClient({
+    defaultOptions: {
+        queries: {
+            retry: (failureCount, error: any) => {
+                // Do not retry on offline blocked or network aborts
+                if (error?.isOfflineBlocked) return false;
+                return failureCount < 2;
+            },
+            networkMode: "offlineFirst",
+        },
+        mutations: {
+            networkMode: "online",
+        },
+    },
+});
 
 export const unstable_settings = {
     initialRouteName: "(tabs)",
@@ -45,9 +59,6 @@ export default function App() {
     if (!fontsLoaded) {
         return null;
     }
-
-    const queryClient = new QueryClient();
-
 
     return (
         <GestureHandlerRootView style={{ flex: 1 }}>

@@ -6,6 +6,7 @@ import SearchBar from "@/components/shared/SearchBar";
 import AppointmentCardSkeleton from "@/components/skeletons/AppointmentCardSkeleton";
 import {usePendingAppointments} from "@/hooks/appointments/usePendingAppointments";
 import {useDebounce} from "@/hooks/shared/useDebounce";
+import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {useThemeStore} from "@/store/theme.store";
 import {Appointment} from "@/validation/appointments/schemas/appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
@@ -18,6 +19,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 
 export default function PendingAppointmentsScreen() {
     const {isDark} = useThemeStore();
+    const {checkOnline} = useOnlineGuard();
     const [searchQuery, setSearchQuery] = useState("");
     const debouncedSearch = useDebounce(searchQuery, 300);
 
@@ -40,6 +42,7 @@ export default function PendingAppointmentsScreen() {
 
     const handleAcceptAppointment = (adminNotes?: string) => {
         if (!selectedAppointment) return;
+        if (!checkOnline()) return;
         acceptAppointment(
             selectedAppointment.appointment_id,
             adminNotes,
@@ -51,6 +54,7 @@ export default function PendingAppointmentsScreen() {
 
     const handleConfirmReject = (adminNotes: string) => {
         if (!selectedAppointment) return;
+        if (!checkOnline()) return;
         rejectAppointment(
             selectedAppointment.appointment_id,
             adminNotes,

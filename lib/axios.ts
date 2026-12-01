@@ -1,5 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
+import { getIsOnline } from "@/store/network.store";
+import { openOfflineModalGlobal } from "@/store/offlineModal.store";
 
 export const DEVICE_ID_STORAGE_KEY = "@hospital_device_id";
 
@@ -48,6 +50,15 @@ const api = axios.create({
 });
 
 api.interceptors.request.use(async (config) => {
+    // 1. Guard all Backend-dependent mutations when offline
+    const method = (config.method || "get").toLowerCase();
+    if (method !== "get" && !getIsOnline()) {
+        openOfflineModalGlobal();
+        const offlineError: any = new Error("لا يوجد اتصال بالإنترنت");
+        offlineError.isOfflineBlocked = true;
+        return Promise.reject(offlineError);
+    }
+
     try {
         if (!config.headers["x-device-id"]) {
             let deviceId = cachedDeviceId;

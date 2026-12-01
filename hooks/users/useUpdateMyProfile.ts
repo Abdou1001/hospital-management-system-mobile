@@ -3,6 +3,7 @@ import { UpdateMyProfileSchema } from "@/validation/users/schemas/update-my-prof
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { useAuthStore } from "@/store/auth.store";
+import { saveCachedUserOffline } from "@/services/auth/offlineAuth";
 
 export const useUpdateMyProfile = () => {
     const queryClient = useQueryClient();
@@ -19,14 +20,17 @@ export const useUpdateMyProfile = () => {
             const updatedUser = data?.user || data?.results;
             if (updatedUser) {
                 setUser(updatedUser);
+                saveCachedUserOffline(updatedUser);
             } else if (currentUser) {
-                setUser({
+                const mergedUser = {
                     ...currentUser,
                     full_name: variables.full_name || currentUser.full_name,
                     email: variables.email !== undefined ? (variables.email || null) : currentUser.email,
                     date_of_birth: variables.date_of_birth !== undefined ? (variables.date_of_birth || null) : currentUser.date_of_birth,
                     gender: variables.gender || currentUser.gender,
-                });
+                };
+                setUser(mergedUser);
+                saveCachedUserOffline(mergedUser);
             }
 
             // مسح الكاش وإعادة جلب البيانات الحديثة من السيرفر
@@ -42,6 +46,10 @@ export const useUpdateMyProfile = () => {
         },
 
         onError: (error: any) => {
+            if (error?.isOfflineBlocked) {
+                return;
+            }
+
             const errors = error.response?.data?.errors;
             const message = error.response?.data?.message;
 

@@ -6,6 +6,11 @@ import {
 } from "@/validation/doctor-schedules/schemas/doctor-schedule.schema";
 
 import {DoctorScheduleFilters} from "@/types/filter";
+import {
+    getDoctorSchedulesByDoctorOffline,
+    saveDoctorSchedulesOffline,
+} from "@/services/database/offlineRepository";
+import { getIsOnline } from "@/store/network.store";
 
 /* ==========================================
     Get All
@@ -26,9 +31,24 @@ export const getDoctorSchedules = async (
 export const getDoctorSchedule = async (
     id: number,
 ) => {
-    const {data} = await api.get(`/doctor-schedule/${id}`);
+    if (!getIsOnline()) {
+        const cached = await getDoctorSchedulesByDoctorOffline(id);
+        if (cached && cached.results.length > 0) {
+            return cached;
+        }
+    }
 
-    return data;
+    try {
+        const {data} = await api.get(`/doctor-schedule/${id}`);
+        if (Array.isArray(data?.results) && data.results.length > 0) {
+            saveDoctorSchedulesOffline(id, data.results).catch(() => {});
+        }
+        return data;
+    } catch (error) {
+        const cached = await getDoctorSchedulesByDoctorOffline(id);
+        if (cached) return cached;
+        throw error;
+    }
 };
 
 
@@ -56,8 +76,24 @@ export interface DoctorScheduleByDoctorResponse {
 export const getDoctorSchedulesByDoctor = async (
     doctorId: number,
 ): Promise<DoctorScheduleByDoctorResponse> => {
-    const {data} = await api.get(`/doctor-schedule/${doctorId}`);
+    if (!getIsOnline()) {
+        const cached = await getDoctorSchedulesByDoctorOffline(doctorId);
+        if (cached && cached.results.length > 0) {
+            return cached;
+        }
+    }
 
-    return data;
+    try {
+        const {data} = await api.get(`/doctor-schedule/${doctorId}`);
+        if (Array.isArray(data?.results) && data.results.length > 0) {
+            saveDoctorSchedulesOffline(doctorId, data.results).catch(() => {});
+        }
+        return data;
+    } catch (error) {
+        const cached = await getDoctorSchedulesByDoctorOffline(doctorId);
+        if (cached) return cached;
+        throw error;
+    }
 };
+
 

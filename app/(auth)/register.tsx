@@ -16,6 +16,7 @@ import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 import AuthHeader from "@/components/shared/AuthHeader";
 import DatePickerInput from "@/components/ui/DatePickerInput";
 import {useRegister} from "@/hooks/auth/useRegister";
+import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {toast} from "@/lib/toast";
 import {useThemeStore} from "@/store/theme.store";
 import {registerSchema} from "@/validation/auth/schemas/register.schema";
@@ -26,6 +27,7 @@ const RegisterScreen = () => {
     const router = useRouter();
     const {isDark} = useThemeStore();
     const {mutate: registerMutate, isPending} = useRegister();
+    const {checkOnline} = useOnlineGuard();
 
     // حالة المدخلات
     const [fullName, setFullName] = useState("");
@@ -44,6 +46,7 @@ const RegisterScreen = () => {
     const [errors, setErrors] = useState<Record<string, string>>({});
 
     const handleRegister = () => {
+        if (!checkOnline()) return;
         setErrors({});
 
         // تحضير البيانات المطلوبة

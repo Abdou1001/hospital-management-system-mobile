@@ -3,6 +3,7 @@ import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "@/lib/toast";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { saveCachedUserOffline } from "@/services/auth/offlineAuth";
 
 export const useLogin = () => {
     const router = useRouter();
@@ -15,6 +16,7 @@ export const useLogin = () => {
             const userData = data?.results || data?.user;
             if (userData) {
                 setUser(userData);
+                saveCachedUserOffline(userData);
             }
             toast.success(data?.message || "تم تسجيل الدخول بنجاح");
             if (userData?.role === "reception" || userData?.role === "admin") {
@@ -25,6 +27,10 @@ export const useLogin = () => {
         },
 
         onError(error: any) {
+            if (error?.isOfflineBlocked) {
+                return;
+            }
+
             const serverErrors = error?.response?.data?.errors;
             const serverMsg = error?.response?.data?.message;
 

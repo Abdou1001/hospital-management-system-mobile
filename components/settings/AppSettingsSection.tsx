@@ -83,10 +83,34 @@ const AppSettingsSection = () => {
                     </View>
                 </TouchableOpacity>
 
-                {/* App Version */}
-                <Text className="text-xs font-sans-medium text-muted-foreground dark:text-slate-400">
-                    Version {Application.nativeApplicationVersion}
-                </Text>
+                {/* App Version Row */}
+                <View className="flex-row-reverse items-center justify-between p-4">
+                    <View className="flex-row-reverse items-center gap-3">
+                        <View className="size-10 rounded-xl bg-purple-500/10 items-center justify-center">
+                            <Ionicons
+                                name="information-circle-outline"
+                                size={20}
+                                color="#8b5cf6"
+                            />
+                        </View>
+                        <View className="items-end">
+                            <Text
+                                className={`text-base font-sans-bold ${
+                                    isDark ? "text-slate-100" : "text-slate-900"
+                                }`}>
+                                إصدار التطبيق
+                            </Text>
+                            <Text className="text-xs font-sans-medium text-muted-foreground dark:text-slate-400">
+                                الإصدار الحالي المثبت
+                            </Text>
+                        </View>
+                    </View>
+                    <View className="rounded-full bg-purple-500/10 dark:bg-purple-500/15 border border-purple-500/20 px-2.5 py-1">
+                        <Text className="text-xs font-sans-bold text-purple-600 dark:text-purple-400">
+                            v{Application.nativeApplicationVersion || "1.0.0"}
+                        </Text>
+                    </View>
+                </View>
             </View>
         </View>
     );

@@ -10,6 +10,8 @@ import {
 import { AppNotification, NotificationFilter } from "@/types/notifications.type";
 import Toast from "react-native-toast-message";
 import { useMemo } from "react";
+import { getIsOnline } from "@/store/network.store";
+import { openOfflineModalGlobal } from "@/store/offlineModal.store";
 
 export const NOTIFICATIONS_QUERY_KEY = ["notifications"];
 
@@ -93,6 +95,12 @@ export function useNotifications(filter: NotificationFilter = "all") {
     // Mark as read mutation
     const markAsReadMutation = useMutation({
         mutationFn: async (id: string) => {
+            if (!getIsOnline()) {
+                openOfflineModalGlobal();
+                const err: any = new Error("OFFLINE_ACTION_BLOCKED");
+                err.isOfflineBlocked = true;
+                throw err;
+            }
             storeMarkAsRead(id);
             await markNotificationAsReadApi(id);
             return id;
@@ -108,6 +116,12 @@ export function useNotifications(filter: NotificationFilter = "all") {
     // Mark all as read mutation
     const markAllAsReadMutation = useMutation({
         mutationFn: async () => {
+            if (!getIsOnline()) {
+                openOfflineModalGlobal();
+                const err: any = new Error("OFFLINE_ACTION_BLOCKED");
+                err.isOfflineBlocked = true;
+                throw err;
+            }
             storeMarkAllAsRead();
             await markAllNotificationsAsReadApi();
         },
@@ -127,6 +141,12 @@ export function useNotifications(filter: NotificationFilter = "all") {
     // Delete single notification mutation
     const deleteMutation = useMutation({
         mutationFn: async (id: string) => {
+            if (!getIsOnline()) {
+                openOfflineModalGlobal();
+                const err: any = new Error("OFFLINE_ACTION_BLOCKED");
+                err.isOfflineBlocked = true;
+                throw err;
+            }
             storeDelete(id);
             await deleteNotificationApi(id);
             return id;
@@ -147,6 +167,12 @@ export function useNotifications(filter: NotificationFilter = "all") {
     // Clear all notifications
     const clearAllMutation = useMutation({
         mutationFn: async () => {
+            if (!getIsOnline()) {
+                openOfflineModalGlobal();
+                const err: any = new Error("OFFLINE_ACTION_BLOCKED");
+                err.isOfflineBlocked = true;
+                throw err;
+            }
             storeClearAll();
             await deleteAllNotificationsApi();
         },

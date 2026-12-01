@@ -11,6 +11,7 @@ import ExpandableModal from "@/components/ui/ExpandableModal";
 import { useChangePhone } from "@/hooks/auth/useChangePhone";
 import { useResendChangePhoneOtp } from "@/hooks/auth/useResendChangePhoneOtp";
 import { useVerifyChangePhone } from "@/hooks/auth/useVerifyChangePhone";
+import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
 import { toast } from "@/lib/toast";
 import { useThemeStore } from "@/store/theme.store";
 
@@ -26,6 +27,7 @@ const ChangePhoneModal: React.FC<ChangePhoneModalProps> = ({
     currentPhone,
 }) => {
     const { isDark } = useThemeStore();
+    const { checkOnline } = useOnlineGuard();
     const { mutate: requestChangePhone, isPending: isRequesting } =
         useChangePhone();
     const { mutate: verifyChangePhone, isPending: isVerifying } =
@@ -48,6 +50,7 @@ const ChangePhoneModal: React.FC<ChangePhoneModalProps> = ({
     }, [visible]);
 
     const handleSendPhone = () => {
+        if (!checkOnline()) return;
         setError(null);
         const cleanPhone = phoneNumber.trim();
 
@@ -80,6 +83,7 @@ const ChangePhoneModal: React.FC<ChangePhoneModalProps> = ({
     };
 
     const handleVerifyOtp = () => {
+        if (!checkOnline()) return;
         setError(null);
         const cleanOtp = otp.trim();
 

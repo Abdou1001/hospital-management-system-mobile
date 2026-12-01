@@ -16,6 +16,10 @@ export const useCancelAppointment = () => {
         },
 
         onError(error: any) {
+            if (error?.isOfflineBlocked) {
+                return;
+            }
+
             const serverMsg = error?.response?.data?.message;
             if (serverMsg) {
                 toast.error(serverMsg);

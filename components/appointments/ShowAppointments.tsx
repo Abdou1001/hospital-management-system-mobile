@@ -1,4 +1,5 @@
 import { useMyAppointments } from "@/hooks/appointments/useMyAppointments";
+import { useNetworkStatus } from "@/hooks/shared/useNetworkStatus";
 import { useThemeStore } from "@/store/theme.store";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
 import { Ionicons } from "@expo/vector-icons";
@@ -33,6 +34,7 @@ interface ShowAppointmentsProps {
 const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
     const router = useRouter();
     const { isDark } = useThemeStore();
+    const { isOnline } = useNetworkStatus();
     const [selectedFilter, setSelectedFilter] = useState<FilterStatus>("all");
 
     const queryFilter = useMemo(() => {
@@ -165,23 +167,27 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                             }`}>
                             <View className="size-20 rounded-full bg-main/10 border-2 border-main/20 items-center justify-center mb-4">
                                 <Ionicons
-                                    name="calendar-clear-outline"
+                                    name={!isOnline ? "cloud-offline-outline" : "calendar-clear-outline"}
                                     size={36}
-                                    color="#10b981"
+                                    color={!isOnline ? (isDark ? "#94a3b8" : "#64748b") : "#10b981"}
                                 />
                             </View>
                             <Text
                                 className={`text-center font-sans-bold text-lg ${
                                     isDark ? "text-slate-100" : "text-slate-800"
                                 }`}>
-                                {keyword?.trim()
+                                {!isOnline
+                                    ? "لا يتوفر اتصال بالإنترنت"
+                                    : keyword?.trim()
                                     ? `لا توجد نتائج مطابقة لـ "${keyword.trim()}"`
                                     : selectedFilter === "all"
                                       ? "لا توجد لديك حجوزات حتى الآن"
                                       : "لا توجد حجوزات بهذه الحالة"}
                             </Text>
                             <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground dark:text-slate-400 max-w-xs leading-5">
-                                {keyword?.trim()
+                                {!isOnline
+                                    ? "يتطلب تحميل حجوزاتك لأول مرة وجود اتصال نشط بالإنترنت"
+                                    : keyword?.trim()
                                     ? "تأكد من كتابة اسم الطبيب أو اسم المريض بشكل صحيح"
                                     : selectedFilter === "all"
                                       ? "يمكنك استعراض قائمة الأطباء واختيار الطبيب المناسب لحجز موعد جديد بكل سهولة."

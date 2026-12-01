@@ -6,6 +6,7 @@ import UpperSection from "@/components/shared/UpperSection";
 import { icons } from "@/constants/icons";
 import { useDebounce } from "@/hooks/shared/useDebounce";
 import { useDoctors } from "@/hooks/doctors/useDoctors";
+import { useNetworkStatus } from "@/hooks/shared/useNetworkStatus";
 import { useLocalSearchParams } from "expo-router";
 import { styled } from "nativewind";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
@@ -25,6 +26,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 
 const Doctors = () => {
     const {isDark} = useThemeStore();
+    const {isOnline} = useNetworkStatus();
     const params = useLocalSearchParams<{ keyword?: string }>();
     const [searchQuery, setSearchQuery] = useState(params.keyword || "");
     const debouncedSearch = useDebounce(searchQuery, 500);
@@ -133,20 +135,24 @@ const Doctors = () => {
                             className={`mt-4 items-center justify-center rounded-3xl border ${isDark ? "border-white/50 bg-slate-800 text-white" : "border-border bg-card"} px-6 py-8`}>
                             <View className="size-20 rounded-full bg-main/10 border-2 border-main/20 items-center justify-center mb-4">
                                 <Ionicons
-                                    name="person-outline"
+                                    name={!isOnline ? "cloud-offline-outline" : "person-outline"}
                                     size={36}
-                                    color="#10b981"
+                                    color={!isOnline ? (isDark ? "#94a3b8" : "#64748b") : "#10b981"}
                                 />
                             </View>
                             <Text
                                 className={`mt-3 text-lg font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
-                                {debouncedSearch.trim()
+                                {!isOnline
+                                    ? "لا يتوفر اتصال بالإنترنت"
+                                    : debouncedSearch.trim()
                                     ? `لا توجد نتائج مطابقة لـ "${debouncedSearch.trim()}"`
                                     : "لا يوجد أطباء"}
                             </Text>
                             <Text
                                 className={`mt-1 text-center text-sm font-sans-medium ${isDark ? "text-gray-400" : "text-muted-foreground"}`}>
-                                {debouncedSearch.trim()
+                                {!isOnline
+                                    ? "يتطلب تحميل بيانات الأطباء لأول مرة وجود اتصال نشط بالإنترنت"
+                                    : debouncedSearch.trim()
                                     ? "تأكد من كتابة اسم الطبيب أو التخصص بشكل صحيح"
                                     : "لا يوجد أطباء متاحون حاليًا"}
                             </Text>

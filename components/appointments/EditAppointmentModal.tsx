@@ -21,6 +21,7 @@ import { useThemeStore } from "@/store/theme.store";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
 import { useDoctorSchedulesByDoctor } from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
 import { useUpdateAppointment } from "@/hooks/appointments/useUpdateAppointment";
+import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
 
 const editFormSchema = z.object({
     patient_name: z
@@ -74,6 +75,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
     appointment,
 }) => {
     const { isDark } = useThemeStore();
+    const { checkOnline } = useOnlineGuard();
     const updateMutation = useUpdateAppointment();
 
     const doctorId =
@@ -144,6 +146,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
 
     const onSubmit = (data: EditFormValues) => {
         if (!appointment) return;
+        if (!checkOnline()) return;
         Keyboard.dismiss();
 
         updateMutation.mutate(

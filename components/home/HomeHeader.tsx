@@ -78,8 +78,8 @@ const HomeHeader = () => {
                             مرحبا بكم في تطبيق
                         </Text>
                         <Text
-                            className={`mr-2 text-lg text-right font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
-                            مستشفى التعاون
+                            className={`mr-2 text-md text-right font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
+                            مستشفى حضرموت الحديث
                         </Text>
                     </View>
                 </View>

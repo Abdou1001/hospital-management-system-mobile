@@ -10,6 +10,7 @@ import {
 import DatePickerInput from "@/components/ui/DatePickerInput";
 import ExpandableModal from "@/components/ui/ExpandableModal";
 import { useUpdateMyProfile } from "@/hooks/users/useUpdateMyProfile";
+import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
 import { toast } from "@/lib/toast";
 import { User } from "@/store/auth.store";
 import { useThemeStore } from "@/store/theme.store";
@@ -26,6 +27,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
     user,
 }) => {
     const { isDark } = useThemeStore();
+    const { checkOnline } = useOnlineGuard();
     const { mutate: updateProfile, isPending } = useUpdateMyProfile();
 
     const [fullName, setFullName] = useState(user.full_name || "");
@@ -47,6 +49,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
     }, [visible, user]);
 
     const handleSave = () => {
+        if (!checkOnline()) return;
         setError(null);
         const trimmedName = fullName.trim();
 
@@ -89,7 +92,7 @@ const EditProfileModal: React.FC<EditProfileModalProps> = ({
                 <Text
                     className="flex-1 font-sans-medium text-xs text-amber-700 dark:text-amber-300 leading-5"
                     style={{ textAlign: "right" }}>
-                    لتغيير رقم الهاتف، يرجى استخدام خيار "تغيير رقم الهاتف" المخصص للتحقق الأمني.
+                    {'لتغيير رقم الهاتف، يرجى استخدام خيار "تغيير رقم الهاتف" المخصص للتحقق الأمني.'}
                 </Text>
             </View>
 

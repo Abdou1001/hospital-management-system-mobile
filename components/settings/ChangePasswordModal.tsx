@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import ExpandableModal from "@/components/ui/ExpandableModal";
 import { useChangePassword } from "@/hooks/users/useChangePassword";
+import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
 import { toast } from "@/lib/toast";
 import { useThemeStore } from "@/store/theme.store";
 
@@ -22,6 +23,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     onClose,
 }) => {
     const { isDark } = useThemeStore();
+    const { checkOnline } = useOnlineGuard();
     const { mutate: changePasswordMutate, isPending } = useChangePassword();
 
     const [currentPassword, setCurrentPassword] = useState("");
@@ -51,6 +53,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({
     }, [visible]);
 
     const handleSubmit = () => {
+        if (!checkOnline()) return;
         setErrors({});
         const newErrors: typeof errors = {};
         let hasError = false;

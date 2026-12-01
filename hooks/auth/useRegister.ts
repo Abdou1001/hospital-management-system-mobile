@@ -11,6 +11,10 @@ export const useRegister = () => {
         },
 
         onError(error: any) {
+            if (error?.isOfflineBlocked) {
+                return;
+            }
+
             const serverErrors = error?.response?.data?.errors;
             const serverMsg = error?.response?.data?.message;
 

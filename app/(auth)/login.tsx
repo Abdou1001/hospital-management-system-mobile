@@ -15,6 +15,7 @@ import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
 import AuthHeader from "@/components/shared/AuthHeader";
 import { useLogin } from "@/hooks/auth/useLogin";
+import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
 import { toast } from "@/lib/toast";
 import { useThemeStore } from "@/store/theme.store";
 import { loginSchema } from "@/validation/auth/schemas/login.schema";
@@ -26,6 +27,7 @@ const LoginScreen = () => {
     // hooks
     const { isDark } = useThemeStore();
     const { mutate: loginMutate, isPending } = useLogin();
+    const { checkOnline } = useOnlineGuard();
 
     // حالة المدخلات
     const [loginInput, setLoginInput] = useState("");
@@ -40,6 +42,7 @@ const LoginScreen = () => {
     }>({});
 
     const handleLogin = () => {
+        if (!checkOnline()) return;
         setErrors({});
 
         // التحقق باستخدام Zod schema

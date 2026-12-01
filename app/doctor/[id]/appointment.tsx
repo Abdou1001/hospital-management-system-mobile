@@ -23,6 +23,7 @@ import {useAuth} from "@/hooks/auth/useAuth";
 import {useDoctor} from "@/hooks/doctors/useDoctor";
 import {useDoctorSchedulesByDoctor} from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
 import {useBankAccounts} from "@/hooks/shared/useBankAccounts";
+import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {toast} from "@/lib/toast";
 import {useThemeStore} from "@/store/theme.store";
 import {
@@ -47,6 +48,7 @@ const AppointmentBookingScreen = () => {
     const router = useRouter();
     const {isDark} = useThemeStore();
     const {user, isAuthenticated, isLoading} = useAuth();
+    const { checkOnline } = useOnlineGuard();
 
     const doctorId = Number(id);
     const {data: doctor, isLoading: isDoctorLoading} = useDoctor(doctorId);
@@ -132,6 +134,7 @@ const AppointmentBookingScreen = () => {
     // ============================
     const onSubmit = useCallback(
         (data: BookingAppointmentFormValues) => {
+            if (!checkOnline()) return;
             Keyboard.dismiss();
             createAppointment(
                 {
@@ -151,7 +154,7 @@ const AppointmentBookingScreen = () => {
                 },
             );
         },
-        [createAppointment],
+        [checkOnline, createAppointment],
     );
 
     const onError = useCallback((formErrors: typeof errors) => {

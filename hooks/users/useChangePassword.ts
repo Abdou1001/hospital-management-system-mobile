@@ -22,6 +22,10 @@ export const useChangePassword = () => {
         },
 
         onError(error: any) {
+            if (error?.isOfflineBlocked) {
+                return;
+            }
+
             const errors = error?.response?.data?.errors;
             const message = error?.response?.data?.message;
 
