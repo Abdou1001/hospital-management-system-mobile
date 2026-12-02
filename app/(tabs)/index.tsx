@@ -2,20 +2,21 @@ import DepartmentSection from "@/components/home/DepartmentSection";
 import DoctorSection from "@/components/home/DoctorSection";
 import HomeAds from "@/components/home/HomeAds";
 import UpperSection from "@/components/shared/UpperSection";
-import { useDebounce } from "@/hooks/shared/useDebounce";
 import "@/global.css";
 import { useRouter } from "expo-router";
 import { styled } from "nativewind";
+import { useQueryClient } from "@tanstack/react-query";
 import React, { useCallback, useState } from "react";
-import { Keyboard, ScrollView, View } from "react-native";
+import { Keyboard, RefreshControl, ScrollView, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 export default function App() {
     const [searchQuery, setSearchQuery] = useState("");
-    const debouncedSearch = useDebounce(searchQuery, 800);
+    const [refreshing, setRefreshing] = useState(false);
     const router = useRouter();
+    const queryClient = useQueryClient();
 
     const handleSearch = useCallback(() => {
         const query = searchQuery.trim();
@@ -29,6 +30,19 @@ export default function App() {
             router.push("/(tabs)/doctors");
         }
     }, [searchQuery, router]);
+
+    const handleRefresh = useCallback(async () => {
+        setRefreshing(true);
+        try {
+            await Promise.all([
+                queryClient.refetchQueries({ queryKey: ["ads"], type: "active" }),
+                queryClient.refetchQueries({ queryKey: ["departments"], type: "active" }),
+                queryClient.refetchQueries({ queryKey: ["doctors"], type: "active" }),
+            ]);
+        } finally {
+            setRefreshing(false);
+        }
+    }, [queryClient]);
 
     return (
         <View className="flex-1 bg-background dark:bg-slate-900">
@@ -47,7 +61,13 @@ export default function App() {
                     keyboardShouldPersistTaps="handled"
                     keyboardDismissMode="on-drag"
                     contentContainerStyle={{ paddingBottom: 40 }}
-                    onScrollBeginDrag={Keyboard.dismiss}>
+                    onScrollBeginDrag={Keyboard.dismiss}
+                    refreshControl={
+                        <RefreshControl
+                            refreshing={refreshing}
+                            onRefresh={handleRefresh}
+                        />
+                    }>
                     {/* Ads */}
                     <HomeAds />
 

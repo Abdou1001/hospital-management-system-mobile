@@ -1,6 +1,13 @@
 import { getDb, initDatabase } from "../sqlite";
 import { Doctor, DoctorsResponse } from "@/validation/doctors/schemas/doctor.schema";
 
+const publicDoctor = (doctor: Doctor): Doctor => ({
+    ...doctor,
+    email: undefined,
+    phone_number: null,
+    notes: null,
+});
+
 /* ==========================================================================
    DOCTOR REPOSITORY
    ========================================================================== */
@@ -15,27 +22,29 @@ export async function saveDoctorsOffline(doctors: Doctor[]): Promise<void> {
         await db.withTransactionAsync(async () => {
             for (const doc of doctors) {
                 if (!doc.doctor_id) continue;
-                const rawJson = JSON.stringify(doc);
+                const cachedDoctor = publicDoctor(doc);
+                const rawJson = JSON.stringify(cachedDoctor);
                 await db.runAsync(
                     `INSERT OR REPLACE INTO doctors (
-                        doctor_id, full_name, email, bio, education, gender,
-                        years_exper, phone_number, path_image, notes, status,
-                        consultation_fee, is_hidden, raw_json, updated_at
+                        doctor_id, full_name, bio, education, gender,
+                        years_exper, path_image, status, consultation_fee,
+                        discount_amount, is_hidden, is_booking_open, booking_reopen_at,
+                        raw_json, updated_at
                     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
                     [
                         doc.doctor_id,
                         doc.full_name || "",
-                        doc.email || null,
                         doc.bio || null,
                         doc.education || null,
                         doc.gender || "ذكر",
                         doc.years_exper ?? 0,
-                        doc.phone_number || null,
                         doc.path_image || null,
-                        doc.notes || null,
                         doc.status || "active",
                         doc.consultation_fee ?? 0,
+                        doc.discount_amount ?? 0,
                         doc.is_hidden ? 1 : 0,
+                        doc.is_booking_open ? 1 : 0,
+                        doc.booking_reopen_at ?? null,
                         rawJson,
                         now,
                     ]
@@ -60,8 +69,14 @@ export async function saveDoctorsOffline(doctors: Doctor[]): Promise<void> {
                     for (const sched of doc.doctor_schedule) {
                         if (!sched.schedule_id) continue;
                         const schedJson = JSON.stringify({
-                            ...sched,
+                            schedule_id: sched.schedule_id,
                             doctor_id: doc.doctor_id,
+                            day_of_week: sched.day_of_week,
+                            shift_type: sched.shift_type,
+                            start_time: sched.start_time,
+                            end_time: sched.end_time,
+                            status: sched.status,
+                            max_patients: sched.max_patients,
                         });
                         await db.runAsync(
                             `INSERT OR REPLACE INTO doctor_schedules (
@@ -76,7 +91,7 @@ export async function saveDoctorsOffline(doctors: Doctor[]): Promise<void> {
                                 sched.shift_type || "",
                                 sched.start_time || "",
                                 sched.end_time || "",
-                                sched.notes || null,
+                                null,
                                 sched.status || "active",
                                 sched.max_patients ?? 0,
                                 schedJson,

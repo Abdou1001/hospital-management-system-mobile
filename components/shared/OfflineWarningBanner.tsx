@@ -12,11 +12,11 @@ interface OfflineWarningBannerProps {
 export const OfflineWarningBanner: React.FC<OfflineWarningBannerProps> = ({
     className = "",
 }) => {
-    const { isOnline } = useNetworkStatus();
+    const { isOnline, status } = useNetworkStatus();
     const { isDark } = useThemeStore();
     const insets = useSafeAreaInsets();
 
-    if (isOnline) {
+    if (isOnline || status !== "offline") {
         return null;
     }
 

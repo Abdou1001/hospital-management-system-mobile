@@ -23,8 +23,9 @@ export const useNetworkStore = create<NetworkState>((set) => ({
 
     setNetworkState: (state) => {
         const isConnected = state.isConnected ?? false;
+        const reachabilityKnown = state.isInternetReachable !== null && state.isInternetReachable !== undefined;
         const isReachable = state.isInternetReachable === true;
-        const online = isConnected && isReachable;
+        const online = isConnected && (isReachable || !reachabilityKnown);
 
         currentIsOnline = online;
 
@@ -32,7 +33,7 @@ export const useNetworkStore = create<NetworkState>((set) => ({
             isConnected,
             isInternetReachable: state.isInternetReachable ?? null,
             isOnline: online,
-            status: online ? "online" : "offline",
+            status: !reachabilityKnown && isConnected ? "checking" : online ? "online" : "offline",
         });
 
         // Sync with TanStack Query's online manager

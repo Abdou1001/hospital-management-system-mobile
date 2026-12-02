@@ -38,18 +38,34 @@ export function conditionalSync<T>(
 
         const metadata = await getSyncMetadata(options.resourceKey, options.userId);
         const response = await options.request({
-            headers: metadata?.etag ? { "If-None-Match": metadata.etag } : undefined,
+            headers: metadata?.etag && metadata.is_complete === 1
+                ? { "If-None-Match": metadata.etag }
+                : undefined,
             validateStatus: (status) => status === 200 || status === 304,
         });
 
         const checkedAt = new Date().toISOString();
-        if (response.status === 304) {
+        if (response.status === 304 && metadata?.is_complete === 1) {
             await saveSyncMetadata(
                 options.resourceKey,
                 { last_checked_at: checkedAt },
                 options.userId,
             );
             return { kind: "not-modified" };
+        }
+
+        if (response.status === 304) {
+            const fullResponse = await options.request({
+                validateStatus: (status) => status === 200,
+            });
+            await options.save(fullResponse.data);
+            await saveSyncMetadata(options.resourceKey, {
+                etag: fullResponse.headers.etag ?? null,
+                last_synced_at: checkedAt,
+                last_checked_at: checkedAt,
+                is_complete: 1,
+            }, options.userId);
+            return { kind: "updated", data: fullResponse.data };
         }
 
         await options.save(response.data);
@@ -59,6 +75,7 @@ export function conditionalSync<T>(
                 etag: response.headers.etag ?? null,
                 last_synced_at: checkedAt,
                 last_checked_at: checkedAt,
+                is_complete: 1,
             },
             options.userId,
         );

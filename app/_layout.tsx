@@ -5,7 +5,6 @@ import "react-native-gesture-handler";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // font
 import { ThemeProvider } from "@/context/ThemeContext";
-import { registerForPushNotificationsAsync } from "@/services/notifications/registerForPushNotifications";
 import AppContent from "@/store/providers/AppContent";
 import {
     Cairo_400Regular,
@@ -51,10 +50,6 @@ export default function App() {
             SplashScreen.hideAsync();
         }
     }, [fontsLoaded]);
-
-    useEffect(() => {
-        registerForPushNotificationsAsync();
-    }, []);
 
     if (!fontsLoaded) {
         return null;

@@ -10,12 +10,18 @@ export async function saveHospitalOffline(hospital: HospitalSchema): Promise<voi
         await initDatabase();
         const db = getDb();
         const now = new Date().toISOString();
-        const rawJson = JSON.stringify(hospital);
+        const rawJson = JSON.stringify({
+            hospital_name: hospital.hospital_name,
+            location: hospital.location,
+            phone_number: hospital.phone_number,
+            path_image: hospital.path_image,
+        });
 
         await db.runAsync(
-            `INSERT OR REPLACE INTO hospital_info (id, name, location, phone_number, path_image, raw_json, updated_at)
-             VALUES (1, ?, ?, ?, ?, ?, ?)`,
+            `INSERT OR REPLACE INTO hospital_info (id, hospital_id, name, location, phone_number, path_image, raw_json, updated_at)
+             VALUES (1, ?, ?, ?, ?, ?, ?, ?)`,
             [
+                (hospital as HospitalSchema & { hospital_id?: number }).hospital_id ?? null,
                 hospital.hospital_name || "",
                 hospital.location || "",
                 hospital.phone_number || "",

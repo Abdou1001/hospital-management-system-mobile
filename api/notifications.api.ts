@@ -1,11 +1,5 @@
 import api from "@/lib/axios";
 import { AppNotification, NotificationType } from "@/types/notifications.type";
-import {
-    saveNotificationsOffline,
-    getNotificationsOffline,
-} from "@/services/database/offlineRepository";
-import { useAuthStore } from "@/store/auth.store";
-import { getIsOnline } from "@/store/network.store";
 
 export interface RawBackendNotification {
     notification_id: number;
@@ -59,32 +53,13 @@ export async function getNotificationsApi(params?: {
     page?: number;
     limit?: number;
 }): Promise<GetNotificationsResponse> {
-    const user = useAuthStore.getState().user;
-    const userId = user?.user_id ?? null;
-
-    if (!getIsOnline()) {
-        const cached = await getNotificationsOffline(userId);
-        return {
-            status: "success",
-            message: "إشعارات محملة محلياً",
-            unread_count: cached.filter((n) => !n.is_read).length,
-            results: cached,
-        };
-    }
-
     try {
-        const { data } = await api.get("/notifications", {
-            params,
-        });
+        const { data } = await api.get("/notifications", { params });
 
         const rawList: RawBackendNotification[] = Array.isArray(data?.results)
             ? data.results
             : [];
         const mapped = rawList.map(mapToAppNotification);
-
-        if (mapped.length > 0) {
-            saveNotificationsOffline(userId, mapped).catch(() => {});
-        }
 
         return {
             status: data?.status || "success",
@@ -93,15 +68,7 @@ export async function getNotificationsApi(params?: {
             unread_count: data?.unread_count ?? mapped.filter((n) => !n.is_read).length,
             results: mapped,
         };
-    } catch (error) {
-        const cached = await getNotificationsOffline(userId);
-        return {
-            status: "success",
-            message: "إشعارات محملة محلياً",
-            unread_count: cached.filter((n) => !n.is_read).length,
-            results: cached,
-        };
-    }
+    } catch (error) { throw error; }
 }
 
 // @Route GET /api/notifications/:id

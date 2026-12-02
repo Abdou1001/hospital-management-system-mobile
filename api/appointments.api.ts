@@ -1,13 +1,5 @@
 import api from "@/lib/axios";
 import {AppointmentsResponse} from "@/validation/appointments/schemas/appointment.schema";
-import {
-    saveMyAppointmentsOffline,
-    getMyAppointmentsOffline,
-    saveReceptionAppointmentsOffline,
-    getPendingAppointmentsOffline,
-} from "@/services/database/offlineRepository";
-import { useAuthStore } from "@/store/auth.store";
-import { getIsOnline } from "@/store/network.store";
 
 export interface AppointmentFilters {
     page?: number;
@@ -25,29 +17,8 @@ export interface AppointmentFilters {
 export async function getAppointments(
     params: AppointmentFilters,
 ): Promise<AppointmentsResponse> {
-    const user = useAuthStore.getState().user;
-    if (!getIsOnline() && user?.user_id) {
-        const cached = await getMyAppointmentsOffline(user.user_id, params);
-        if (cached && cached.results.length > 0) {
-            return cached;
-        }
-    }
-
-    try {
-        const {data} = await api.get("/appointments", {
-            params,
-        });
-        if (Array.isArray(data?.results) && data.results.length > 0) {
-            saveReceptionAppointmentsOffline(data.results).catch(() => {});
-        }
-        return data;
-    } catch (error) {
-        if (user?.user_id) {
-            const cached = await getMyAppointmentsOffline(user.user_id, params);
-            if (cached) return cached;
-        }
-        throw error;
-    }
+    const {data} = await api.get("/appointments", { params });
+    return data;
 }
 
 export async function getOneAppointment(
@@ -61,31 +32,8 @@ export async function getOneAppointment(
 export async function getMyAppointments(
     params?: AppointmentFilters,
 ): Promise<AppointmentsResponse> {
-    const user = useAuthStore.getState().user;
-    const userId = user?.user_id;
-
-    if (!getIsOnline() && userId) {
-        const cached = await getMyAppointmentsOffline(userId, params);
-        if (cached && cached.results.length > 0) {
-            return cached;
-        }
-    }
-
-    try {
-        const {data} = await api.get("/appointments/my-appointments", {
-            params,
-        });
-        if (userId && Array.isArray(data?.results) && data.results.length > 0) {
-            saveMyAppointmentsOffline(userId, data.results).catch(() => {});
-        }
-        return data;
-    } catch (error) {
-        if (userId) {
-            const cached = await getMyAppointmentsOffline(userId, params);
-            if (cached) return cached;
-        }
-        throw error;
-    }
+    const {data} = await api.get("/appointments/my-appointments", { params });
+    return data;
 }
 
 export interface CreateAppointmentPayload {
@@ -139,26 +87,10 @@ export interface PendingAppointmentsResponse {
 export async function getPendingAppointments(
     keyword?: string
 ): Promise<PendingAppointmentsResponse> {
-    if (!getIsOnline()) {
-        const cached = await getPendingAppointmentsOffline(keyword);
-        if (cached && cached.results.length > 0) {
-            return cached;
-        }
-    }
-
-    try {
-        const { data } = await api.get("/appointments/pending", {
-            params: keyword ? { keyword } : undefined,
-        });
-        if (Array.isArray(data?.results) && data.results.length > 0) {
-            saveReceptionAppointmentsOffline(data.results).catch(() => {});
-        }
-        return data;
-    } catch (error) {
-        const cached = await getPendingAppointmentsOffline(keyword);
-        if (cached) return cached;
-        throw error;
-    }
+    const { data } = await api.get("/appointments/pending", {
+        params: keyword ? { keyword } : undefined,
+    });
+    return data;
 }
 
 export interface UpdateAppointmentStatusPayload {

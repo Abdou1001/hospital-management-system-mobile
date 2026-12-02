@@ -6,7 +6,7 @@ export function useMyAppointments(params?: AppointmentFilters) {
     const user = useAuthStore((state) => state.user);
 
     return useInfiniteQuery({
-        queryKey: ["my-appointments", params],
+        queryKey: ["my-appointments", user?.user_id ?? "anonymous", params],
         queryFn: ({ pageParam = 1 }) =>
             getMyAppointments({ ...params, page: pageParam as number }),
         initialPageParam: 1,

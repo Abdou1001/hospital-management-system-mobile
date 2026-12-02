@@ -1,6 +1,6 @@
 {
   "name": "altaawon-hospital",
-  "description": "تطبيق مستشفى التعاون التخصصي لحجز وإدارة المواعيد الطبية",
+  "description": "تطبيق مستشفى حضرموت الحديث لحجز وإدارة المواعيد الطبية",
   "author": "Abdulrahman Ahmed Bin Saad",
   "main": "expo-router/entry",
   "version": "1.0.0",

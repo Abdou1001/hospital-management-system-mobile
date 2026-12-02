@@ -59,7 +59,13 @@ export const doctorSchema = z.object({
 
     consultation_fee: z.number(),
 
+    discount_amount: z.number().optional().default(0),
+
     is_hidden: z.boolean(),
+
+    is_booking_open: z.boolean().optional().default(true),
+
+    booking_reopen_at: z.string().nullable().optional(),
 
     doctor_department: z.array(doctorDepartmentSchema),
 

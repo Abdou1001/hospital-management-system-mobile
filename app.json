@@ -1,9 +1,9 @@
 {
   "expo": {
-    "name": "مستشفى التعاون",
+    "name": "مستشفى حضرموت الحديث",
     "slug": "altaawon-hospital",
     "version": "1.0.0",
-    "description": "تطبيق مستشفى التعاون التخصصي لحجز وإدارة المواعيد والخدمات الطبية",
+    "description": "تطبيق مستشفى حضرموت الحديث لحجز وإدارة المواعيد والخدمات الطبية",
     "orientation": "portrait",
     "icon": "./assets/icons/application_icon.png",
     "scheme": "altaawon",
@@ -17,7 +17,7 @@
       "bundleIdentifier": "com.altaawaonhospital.app",
       "buildNumber": "1",
       "infoPlist": {
-        "CFBundleDisplayName": "مستشفى التعاون",
+        "CFBundleDisplayName": "مستشفى حضرموت الحديث",
         "NSCameraUsageDescription": "يستخدم التطبيق الكاميرا لرفع صورة سند الدفع",
         "NSPhotoLibraryUsageDescription": "يستخدم التطبيق معرض الصور لاختيار صورة سند الدفع",
         "NSPhotoLibraryAddUsageDescription": "يستخدم التطبيق معرض الصور لحفظ الصور",

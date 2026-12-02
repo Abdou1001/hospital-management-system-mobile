@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import React, { useEffect } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { View } from "react-native";
 import Toast from "react-native-toast-message";
 import { toastConfig } from "@/components/ui/ToastConfig";
@@ -9,16 +10,13 @@ import { useThemeStore } from "../theme.store";
 import { registerForPushNotificationsAsync } from "@/services/notifications/registerForPushNotifications";
 import { initNetworkMonitoring, getIsOnline } from "@/store/network.store";
 import { initDatabase } from "@/services/database/sqlite";
-import {
-    getCachedUserOffline,
-    saveCachedUserOffline,
-    clearCachedUserOffline,
-} from "@/services/auth/offlineAuth";
+import { clearCachedUserOffline } from "@/services/auth/offlineAuth";
 import OfflineWarningBanner from "@/components/shared/OfflineWarningBanner";
 import OfflineActionModal from "@/components/shared/OfflineActionModal";
 
 const AppContent = () => {
     const { data: user, isLoading, isError } = useCurrentUser();
+    const queryClient = useQueryClient();
     const { isDark } = useThemeStore();
 
     const setUser = useAuthStore((state) => state.setUser);
@@ -29,13 +27,6 @@ const AppContent = () => {
         const unsubscribe = initNetworkMonitoring();
         initDatabase();
 
-        // Restore cached user for offline browsing if available
-        getCachedUserOffline().then((cachedUser) => {
-            if (cachedUser && !useAuthStore.getState().user) {
-                setUser(cachedUser);
-            }
-        });
-
         return () => {
             unsubscribe();
         };
@@ -44,19 +35,19 @@ const AppContent = () => {
     useEffect(() => {
         if (user) {
             setUser(user);
-            saveCachedUserOffline(user);
             registerForPushNotificationsAsync();
         }
 
         // Only clear user on actual server auth error when ONLINE
         if (isError && getIsOnline()) {
-            const currentUserId = useAuthStore.getState().user?.user_id;
+            queryClient.cancelQueries();
+            queryClient.removeQueries({ predicate: (query) => !String(query.queryKey[0]).startsWith("get-") && query.queryKey[0] !== "doctors" && query.queryKey[0] !== "departments" && query.queryKey[0] !== "ads" });
             clearUser();
-            clearCachedUserOffline(currentUserId);
+            void clearCachedUserOffline();
         }
 
         setLoading(isLoading);
-    }, [user, isLoading, isError]);
+    }, [user, isLoading, isError, queryClient, setUser, setLoading, clearUser]);
 
     return (
         <View className="flex-1 relative">

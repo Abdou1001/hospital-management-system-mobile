@@ -12,11 +12,14 @@ import Toast from "react-native-toast-message";
 import { useMemo } from "react";
 import { getIsOnline } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
+import { useAuthStore } from "@/store/auth.store";
 
 export const NOTIFICATIONS_QUERY_KEY = ["notifications"];
 
 export function useNotifications(filter: NotificationFilter = "all") {
     const queryClient = useQueryClient();
+    const userId = useAuthStore((state) => state.user?.user_id);
+    const notificationQueryKey = [...NOTIFICATIONS_QUERY_KEY, userId ?? "anonymous"];
     const storeNotifications = useNotificationStore((state) => state.notifications);
     const storeSetNotifications = useNotificationStore((state) => state.setNotifications);
     const storeSetUnreadCount = useNotificationStore((state) => state.setUnreadCount);
@@ -28,7 +31,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
 
     // Main Query: fetches real notifications from backend
     const query = useQuery({
-        queryKey: NOTIFICATIONS_QUERY_KEY,
+        queryKey: notificationQueryKey,
         queryFn: async () => {
             const response = await getNotificationsApi();
             const list = Array.isArray(response?.results) ? response.results : [];
@@ -101,13 +104,13 @@ export function useNotifications(filter: NotificationFilter = "all") {
                 err.isOfflineBlocked = true;
                 throw err;
             }
-            storeMarkAsRead(id);
             await markNotificationAsReadApi(id);
             return id;
         },
         onSuccess: (id) => {
+            storeMarkAsRead(id);
             queryClient.setQueryData<AppNotification[]>(
-                NOTIFICATIONS_QUERY_KEY,
+                notificationQueryKey,
                 (old) => (old ? old.map((n) => (n.id === id ? { ...n, is_read: true } : n)) : [])
             );
         },
@@ -122,12 +125,12 @@ export function useNotifications(filter: NotificationFilter = "all") {
                 err.isOfflineBlocked = true;
                 throw err;
             }
-            storeMarkAllAsRead();
             await markAllNotificationsAsReadApi();
         },
         onSuccess: () => {
+            storeMarkAllAsRead();
             queryClient.setQueryData<AppNotification[]>(
-                NOTIFICATIONS_QUERY_KEY,
+                notificationQueryKey,
                 (old) => (old ? old.map((n) => ({ ...n, is_read: true })) : [])
             );
             Toast.show({
@@ -147,13 +150,13 @@ export function useNotifications(filter: NotificationFilter = "all") {
                 err.isOfflineBlocked = true;
                 throw err;
             }
-            storeDelete(id);
             await deleteNotificationApi(id);
             return id;
         },
         onSuccess: (id) => {
+            storeDelete(id);
             queryClient.setQueryData<AppNotification[]>(
-                NOTIFICATIONS_QUERY_KEY,
+                notificationQueryKey,
                 (old) => (old ? old.filter((n) => n.id !== id) : [])
             );
             Toast.show({
@@ -173,11 +176,11 @@ export function useNotifications(filter: NotificationFilter = "all") {
                 err.isOfflineBlocked = true;
                 throw err;
             }
-            storeClearAll();
             await deleteAllNotificationsApi();
         },
         onSuccess: () => {
-            queryClient.setQueryData<AppNotification[]>(NOTIFICATIONS_QUERY_KEY, []);
+            storeClearAll();
+            queryClient.setQueryData<AppNotification[]>(notificationQueryKey, []);
             Toast.show({
                 type: "info",
                 text1: "تم المسح",

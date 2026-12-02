@@ -18,7 +18,16 @@ export async function saveDoctorSchedulesOffline(
         await db.withTransactionAsync(async () => {
             for (const sched of schedules) {
                 if (!sched.schedule_id) continue;
-                const rawJson = JSON.stringify({ ...sched, doctor_id: doctorId });
+                const rawJson = JSON.stringify({
+                    schedule_id: sched.schedule_id,
+                    doctor_id: doctorId,
+                    day_of_week: sched.day_of_week,
+                    shift_type: sched.shift_type,
+                    start_time: sched.start_time,
+                    end_time: sched.end_time,
+                    status: sched.status,
+                    max_patients: sched.max_patients,
+                });
                 await db.runAsync(
                     `INSERT OR REPLACE INTO doctor_schedules (
                         schedule_id, doctor_id, day_of_week, shift_type,
@@ -32,7 +41,7 @@ export async function saveDoctorSchedulesOffline(
                         sched.shift_type || "",
                         sched.start_time || "",
                         sched.end_time || "",
-                        sched.notes || null,
+                        null,
                         sched.status || "active",
                         sched.max_patients ?? 0,
                         rawJson,

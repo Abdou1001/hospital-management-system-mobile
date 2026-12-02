@@ -3,7 +3,6 @@ import { UpdateMyProfileSchema } from "@/validation/users/schemas/update-my-prof
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/lib/toast";
 import { useAuthStore } from "@/store/auth.store";
-import { saveCachedUserOffline } from "@/services/auth/offlineAuth";
 
 export const useUpdateMyProfile = () => {
     const queryClient = useQueryClient();
@@ -20,7 +19,6 @@ export const useUpdateMyProfile = () => {
             const updatedUser = data?.user || data?.results;
             if (updatedUser) {
                 setUser(updatedUser);
-                saveCachedUserOffline(updatedUser);
             } else if (currentUser) {
                 const mergedUser = {
                     ...currentUser,
@@ -30,7 +28,6 @@ export const useUpdateMyProfile = () => {
                     gender: variables.gender || currentUser.gender,
                 };
                 setUser(mergedUser);
-                saveCachedUserOffline(mergedUser);
             }
 
             // مسح الكاش وإعادة جلب البيانات الحديثة من السيرفر

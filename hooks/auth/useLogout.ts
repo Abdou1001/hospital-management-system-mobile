@@ -4,39 +4,39 @@ import { logout } from "@/api/auth.api";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "@/lib/toast";
 import { clearCachedUserOffline } from "@/services/auth/offlineAuth";
+import { useNotificationStore } from "@/store/notification.store";
 
 export const useLogout = () => {
     const router = useRouter();
     const queryClient = useQueryClient();
-    const { user, clearUser } = useAuth();
+    const { clearUser } = useAuth();
+    const clearNotifications = useNotificationStore((state) => state.clearAllNotifications);
+
+    const clearSession = async () => {
+        await queryClient.cancelQueries();
+        queryClient.clear();
+        clearNotifications();
+        clearUser();
+        await clearCachedUserOffline();
+    };
 
     return useMutation({
         mutationFn: logout,
 
-        onSuccess(data) {
-            const userId = user?.user_id;
-            clearUser();
-            clearCachedUserOffline(userId);
-            queryClient.removeQueries({ queryKey: ["current-user"] });
-            queryClient.removeQueries({ queryKey: ["my-appointments"] });
-            queryClient.removeQueries({ queryKey: ["notifications"] });
+        async onSuccess(data) {
+            await clearSession();
             toast.success(data?.message || "تم تسجيل الخروج بنجاح");
             router.replace("/(tabs)");
         },
 
-        onError(error: any) {
+        async onError(error: any) {
             // If offline, request was blocked and modal was shown; do not clear session
             if (error?.isOfflineBlocked) {
                 return;
             }
 
             // Even if server error occurs while online, clear local session
-            const userId = user?.user_id;
-            clearUser();
-            clearCachedUserOffline(userId);
-            queryClient.removeQueries({ queryKey: ["current-user"] });
-            queryClient.removeQueries({ queryKey: ["my-appointments"] });
-            queryClient.removeQueries({ queryKey: ["notifications"] });
+            await clearSession();
             toast.info("تم تسجيل الخروج محلياً");
         },
     });

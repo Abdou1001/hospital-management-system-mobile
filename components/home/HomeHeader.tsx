@@ -84,7 +84,7 @@ const HomeHeader = () => {
                     </View>
                 </View>
                 {/* الشعار */}
-                <Image source={icons.logo} className="home-avatar" />
+                <Image source={icons.logo} className="home-avatar" resizeMode="contain" />
             </View>
         </View>
     );

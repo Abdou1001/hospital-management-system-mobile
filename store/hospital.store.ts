@@ -5,5 +5,5 @@ interface hopitalName {
 }
 
 export const useHopitalName = create<hopitalName>((set) => ({
-    name: "متسشفى التعاون",
+    name: "مستشفى حضرموت الحديث",
 }));

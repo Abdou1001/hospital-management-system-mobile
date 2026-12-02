@@ -37,7 +37,7 @@ const HospitalInfoCard = () => {
                                 isDark ? "text-white" : "text-slate-900"
                             }`}
                             style={{ textAlign: "right" }}>
-                            مستشفى التعاون التخصصي
+                            مستشفى حضرموت الحديث
                         </Text>
                         <Text
                             className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400 mt-0.5"
