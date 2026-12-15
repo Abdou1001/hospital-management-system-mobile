@@ -27,6 +27,11 @@ export const doctorScheduleSchema = z.object({
 
     status: z.enum(STATUS),
 
+    is_active: z
+        .union([z.boolean(), z.number().int(), z.enum(["active", "inactive"])])
+        .nullable()
+        .optional(),
+
     max_patients: z.number(),
 
     notes: z.string().nullable().optional(),

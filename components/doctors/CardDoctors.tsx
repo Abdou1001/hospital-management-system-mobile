@@ -1,7 +1,8 @@
 import images from "@/constants/images";
-import { useThemeStore } from "@/store/theme.store";
+import CachedImage from "@/components/shared/CachedImage";
 import { useRouter } from "expo-router";
-import { Image, ImageSourcePropType, Pressable, Text, View } from "react-native";
+import {getDoctorBookingState} from "@/utils/doctorBooking";
+import { ImageSourcePropType, Pressable, Text, View } from "react-native";
 
 export interface DoctorData {
     doctor_id: string | number;
@@ -16,6 +17,8 @@ export interface DoctorData {
     email?: string | null;
     notes?: string | null;
     status?: string;
+    is_active?: boolean | number | "active" | "inactive" | null;
+    is_booking_open?: boolean | null;
     is_hidden?: boolean;
     doctor_department?: any[];
 }
@@ -29,6 +32,7 @@ export interface CardDoctorProps {
     onReadMorePress?: () => void;
 
     className?: string;
+    readOnly?: boolean;
 }
 
 const getDoctorImage = (doctor: DoctorData): ImageSourcePropType => {
@@ -54,11 +58,9 @@ const CardDoctors = ({
     onBookPress,
     onReadMorePress,
     className = "",
+    readOnly = false,
 }: CardDoctorProps) => {
     const router = useRouter();
-
-    // حالة الـ Dark Mode
-    const { isDark } = useThemeStore();
 
     // الضغط على الكارد
     const handlePress = () => {
@@ -91,6 +93,7 @@ const CardDoctors = ({
     };
 
     const imageSource = getDoctorImage(doctor);
+    const bookingState = getDoctorBookingState(doctor);
 
     const bio = doctor.bio?.trim() || "لا توجد نبذة عن الطبيب";
 
@@ -107,10 +110,8 @@ const CardDoctors = ({
                 border
                 p-3
                 shadow-sm
-                ${isDark
-                    ? "border-slate-700/60 bg-slate-800"
-                    : "border-slate-200 bg-white"
-                }
+                border-border
+                bg-card
                 ${className}
             `}>
             {/* الجزء العلوي */}
@@ -122,11 +123,13 @@ const CardDoctors = ({
                         w-28
                         overflow-hidden
                         rounded-2xl
-                        ${isDark ? "bg-slate-700" : "bg-slate-100"}
+                        bg-muted
                     `}>
-                    <Image
+                    <CachedImage
                         source={imageSource}
-                        resizeMode="cover"
+                        cacheKey={`doctor:${doctor.doctor_id}:${(doctor as any).image_updated_at || (doctor as any).updated_at || doctor.path_image || doctor.gender}`}
+                        fallbackSource={doctor.gender === "أنثى" ? images.femaleDoctor : images.maleDoctor}
+                        contentFit="cover"
                         className="size-full"
                     />
                 </View>
@@ -140,7 +143,7 @@ const CardDoctors = ({
                             text-right
                             text-lg
                             font-sans-bold
-                            ${isDark ? "text-slate-100" : "text-slate-800"}
+                            text-foreground
                         `}>
                         {doctor.full_name}
                     </Text>
@@ -155,19 +158,13 @@ const CardDoctors = ({
                                             rounded-full
                                             px-3
                                             py-1.5
-                                            ${isDark
-                                            ? "bg-green-900/40"
-                                            : "bg-green-50"
-                                        }
+                                            bg-primary-muted
                                         `}>
                                     <Text
                                         className={`
                                                 text-xs
                                                 font-sans-semibold
-                                                ${isDark
-                                                ? "text-green-300"
-                                                : "text-green-700"
-                                            }
+                                                text-primary
                                             `}>
                                         {department}
                                     </Text>
@@ -181,16 +178,13 @@ const CardDoctors = ({
                                     rounded-full
                                     px-3
                                     py-1.5
-                                    ${isDark ? "bg-slate-700" : "bg-slate-100"}
+                                    bg-muted
                                 `}>
                                 <Text
                                     className={`
                                         text-xs
                                         font-sans-medium
-                                        ${isDark
-                                            ? "text-slate-300"
-                                            : "text-slate-500"
-                                        }
+                                        text-muted-foreground
                                     `}>
                                     لا يوجد تخصص
                                 </Text>
@@ -207,7 +201,7 @@ const CardDoctors = ({
                             text-sm
                             font-sans-medium
                             leading-5
-                            ${isDark ? "text-slate-300" : "text-slate-500"}
+                            text-muted-foreground
                         `}>
                         {shortBio}
                     </Text>
@@ -215,29 +209,33 @@ const CardDoctors = ({
             </View>
 
             {/* الأزرار */}
-            <View className="mt-5 flex-row-reverse gap-4">
+            {!readOnly && <View className="mt-5 flex-row-reverse gap-4">
                 {/* Primary Button - حجز موعد */}
-                {doctor.status == "active" && (
+                {bookingState.supportsOnlineBooking && (
                     <Pressable
+                        disabled={!bookingState.canBook}
                         onPress={(event) => {
+                            if (!bookingState.canBook) return;
                             event.stopPropagation();
                             handleBookPress();
                         }}
-                        className="
+                        className={`
                         flex-1
                         items-center
                         justify-center
                         rounded-xl
-                        bg-main
                         py-3
-                    ">
+                        ${bookingState.canBook ? "bg-secondary" : "bg-disabled"}
+                    `}>
                         <Text
-                            className="
+                            className={`
                             text-sm
                             font-sans-bold
-                            text-white
-                        ">
-                            حجز موعد
+                            ${bookingState.canBook ? "text-secondary-foreground" : "text-disabled-foreground"}
+                        `}>
+                            {bookingState.canBook
+                                ? "حجز موعد"
+                                : "الحجز متوقف مؤقتًا"}
                         </Text>
                     </Pressable>)}
 
@@ -254,21 +252,18 @@ const CardDoctors = ({
                         rounded-xl
                         border
                         py-3
-                        ${isDark
-                            ? "border-green-400 bg-transparent"
-                            : "border-green-600 bg-transparent"
-                        }
+                        border-primary bg-transparent
                     `}>
                     <Text
                         className={`
                             text-sm
                             font-sans-bold
-                            ${isDark ? "text-green-400" : "text-green-600"}
+                            text-primary
                         `}>
                         اقرأ المزيد
                     </Text>
                 </Pressable>
-            </View>
+            </View>}
         </Pressable>
     );
 };
