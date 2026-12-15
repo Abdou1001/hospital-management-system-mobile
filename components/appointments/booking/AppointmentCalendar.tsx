@@ -1,9 +1,16 @@
 import {DoctorScheduleItem} from "@/api/doctor-schedules.api";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {BookingAppointmentFormValues} from "@/validation/appointments/schemas/booking-appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
-import React, {memo, useCallback, useMemo, useState} from "react";
+import React, {memo, useCallback, useEffect, useMemo, useState} from "react";
 import {Control, useWatch} from "react-hook-form";
 import {Pressable, Text, View} from "react-native";
+import {
+    addLocalDays,
+    getBookingDateRange,
+    isBookingDateAvailable,
+    useAdenToday,
+} from "@/utils/bookingDates";
 
 // ============================
 // أسماء الأيام العربية المختصرة
@@ -24,26 +31,13 @@ const MONTHS_AR = [
     "ديسمبر",
 ];
 
-// ============================
-// خريطة الأيام العربية إلى أرقام
-// ============================
-const DAY_NAME_TO_NUM: Record<string, number> = {
-    الاحد: 0,
-    الاثنين: 1,
-    الاتنين: 1,
-    الثلاثاء: 2,
-    الاربعاء: 3,
-    الخميس: 4,
-    الجمعة: 5,
-    السبت: 6,
-};
-
 interface AppointmentCalendarProps {
     schedules: DoctorScheduleItem[];
     control: Control<BookingAppointmentFormValues>;
     onSelectDate: (date: string) => void;
     errorMessage?: string;
-    isDark: boolean;
+    isDark?: boolean;
+    isDoctorAvailable?: boolean;
 }
 
 const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
@@ -51,8 +45,14 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
     control,
     onSelectDate,
     errorMessage,
-    isDark,
+    isDoctorAvailable = true,
 }) => {
+    const colors = useSemanticColors();
+    const today = useAdenToday();
+    const {startDate, endDate} = useMemo(
+        () => getBookingDateRange(today),
+        [today],
+    );
     const selectedScheduleId = useWatch({
         control,
         name: "schedule_id",
@@ -72,42 +72,19 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
 
     const selectedDayOfWeek = selectedSchedule?.day_of_week ?? null;
 
-    // ============================
-    // حساب الشهر الحالي والشهر التالي فقط
-    // ============================
-    const {currentYear, currentMonth, nextYear, nextMonth} = useMemo(() => {
-        const now = new Date();
-        const cYear = now.getFullYear();
-        const cMonth = now.getMonth();
-        const nYear = cMonth === 11 ? cYear + 1 : cYear;
-        const nMonth = cMonth === 11 ? 0 : cMonth + 1;
-        return {
-            currentYear: cYear,
-            currentMonth: cMonth,
-            nextYear: nYear,
-            nextMonth: nMonth,
-        };
-    }, []);
+    const [startYear, startMonth] = startDate.split("-").map(Number);
+    const [endYear, endMonth] = endDate.split("-").map(Number);
 
     const [calendarMonth, setCalendarMonth] = useState(() => ({
-        year: currentYear,
-        month: currentMonth,
+        year: startYear,
+        month: startMonth - 1,
     }));
 
-    const isCurrentMonth =
-        calendarMonth.year === currentYear &&
-        calendarMonth.month === currentMonth;
-
-    const isNextMonth =
-        calendarMonth.year === nextYear && calendarMonth.month === nextMonth;
-
-    // ============================
-    // حساب رقم اليوم المسموح
-    // ============================
-    const allowedDayNum = useMemo(() => {
-        if (!selectedDayOfWeek) return null;
-        return DAY_NAME_TO_NUM[selectedDayOfWeek] ?? null;
-    }, [selectedDayOfWeek]);
+    const startMonthKey = startYear * 12 + startMonth - 1;
+    const endMonthKey = endYear * 12 + endMonth - 1;
+    const calendarMonthKey = calendarMonth.year * 12 + calendarMonth.month;
+    const canGoPrevious = calendarMonthKey > startMonthKey;
+    const canGoNext = calendarMonthKey < endMonthKey;
 
     // معرفة عدد الايام في الشهر
     const calendarDays = useMemo(() => {
@@ -119,19 +96,51 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
         return {daysInMonth, firstDay};
     }, [calendarMonth]);
 
-    // الايام المسموح (فيه دوام)
     const isDayAllowed = useCallback(
         (dayNum: number) => {
-            if (allowedDayNum === null) return false;
             const {year, month} = calendarMonth;
-            const date = new Date(year, month, dayNum);
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            // يجب أن يكون تاريخ مستقبلي (بعد اليوم) ونفس يوم الدوام
-            return date >= today && date.getDay() === allowedDayNum;
+            const date = `${year}-${String(month + 1).padStart(2, "0")}-${String(dayNum).padStart(2, "0")}`;
+            return isBookingDateAvailable({
+                date,
+                dayOfWeek: selectedDayOfWeek,
+                isScheduleActive: selectedSchedule?.status === "active",
+                isDoctorAvailable,
+                today,
+            });
         },
-        [allowedDayNum, calendarMonth],
+        [calendarMonth, isDoctorAvailable, selectedDayOfWeek, selectedSchedule?.status, today],
     );
+
+    const hasAvailableDates = useMemo(() => {
+        for (let date = startDate; date && date <= endDate; date = addLocalDays(date, 1)) {
+            if (isBookingDateAvailable({
+                date,
+                dayOfWeek: selectedDayOfWeek,
+                isScheduleActive: selectedSchedule?.status === "active",
+                isDoctorAvailable,
+                today,
+            })) return true;
+        }
+        return false;
+    }, [endDate, isDoctorAvailable, selectedDayOfWeek, selectedSchedule?.status, startDate, today]);
+
+    useEffect(() => {
+        if (appointmentDate && !isBookingDateAvailable({
+            date: appointmentDate,
+            dayOfWeek: selectedDayOfWeek,
+            isScheduleActive: selectedSchedule?.status === "active",
+            isDoctorAvailable,
+            today,
+        })) {
+            onSelectDate("");
+        }
+    }, [appointmentDate, isDoctorAvailable, onSelectDate, selectedDayOfWeek, selectedSchedule?.status, today]);
+
+    useEffect(() => {
+        if (calendarMonthKey < startMonthKey || calendarMonthKey > endMonthKey) {
+            setCalendarMonth({year: startYear, month: startMonth - 1});
+        }
+    }, [calendarMonthKey, endMonthKey, startMonth, startMonthKey, startYear]);
 
     const handleSelectDate = (dayNum: number) => {
         const {year, month} = calendarMonth;
@@ -141,15 +150,19 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
     };
 
     const handleNextMonth = () => {
-        if (isCurrentMonth) {
-            setCalendarMonth({year: nextYear, month: nextMonth});
-        }
+        if (!canGoNext) return;
+        setCalendarMonth((current) => ({
+            year: current.month === 11 ? current.year + 1 : current.year,
+            month: current.month === 11 ? 0 : current.month + 1,
+        }));
     };
 
     const handlePrevMonth = () => {
-        if (isNextMonth) {
-            setCalendarMonth({year: currentYear, month: currentMonth});
-        }
+        if (!canGoPrevious) return;
+        setCalendarMonth((current) => ({
+            year: current.month === 0 ? current.year - 1 : current.year,
+            month: current.month === 0 ? 11 : current.month - 1,
+        }));
     };
 
     if (!selectedSchedule) return null;
@@ -157,67 +170,65 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
     return (
         <View className="mt-5">
             <Text
-                className={`mb-2 font-sans-bold text-sm ${
-                    isDark ? "text-slate-200" : "text-slate-700"
-                }`}
+                className="mb-2 font-sans-bold text-sm text-foreground"
                 style={{textAlign: "right"}}>
                 اختر تاريخ الموعد
             </Text>
 
             {/* ملاحظة اليوم المسموح */}
-            <View className="mb-3 flex-row-reverse items-center gap-2 rounded-xl border border-main/20 bg-main/10 p-3">
-                <Ionicons name="information-circle" size={18} color="#10b981" />
+            <View className="mb-3 flex-row-reverse items-center gap-2 rounded-xl border border-primary/20 bg-primary-muted p-3">
+                <Ionicons name="information-circle" size={18} color={colors.info} />
                 <Text
-                    className="flex-1 font-sans-medium text-xs text-main"
+                className="flex-1 font-sans-medium text-xs text-primary"
                     style={{textAlign: "right"}}>
-                    يمكنك فقط اختيار أيام{" "}
+                    يمكنك اختيار أيام{" "}
                     <Text className="font-sans-bold">{selectedDayOfWeek}</Text>{" "}
-                    المتاحة خلال الشهر الحالي والشهر القادم
+                    المتاحة خلال الأيام السبعة القادمة فقط
                 </Text>
             </View>
+
+            {!hasAvailableDates ? (
+                <Text
+                    className="mb-3 font-sans-medium text-xs text-muted-foreground"
+                    style={{textAlign: "right"}}>
+                    لا توجد مواعيد متاحة لهذا الدوام خلال فترة الحجز الحالية
+                </Text>
+            ) : null}
 
             {/* بطاقة التقويم */}
             <View
                 className={`rounded-2xl border p-4 ${
                     errorMessage
-                        ? "border-red-500/50"
-                        : isDark
-                          ? "border-slate-700 bg-slate-900/60"
-                          : "border-slate-200 bg-slate-50"
+                        ? "border-error bg-error-muted/20"
+                        : "border-border bg-muted"
                 }`}>
-                {/* التنقل بين الشهرين فقط */}
+                {/* التنقل بين الأشهر الواقعة ضمن نطاق الحجز فقط */}
                 <View className="mb-3 flex-row-reverse items-center justify-between">
                     <Text
-                        className={`font-sans-bold text-base ${
-                            isDark ? "text-white" : "text-slate-800"
-                        }`}>
+                        className="font-sans-bold text-base text-foreground">
                         {MONTHS_AR[calendarMonth.month]} {calendarMonth.year}
                     </Text>
                     <View className="flex-row items-center gap-2">
                         {/* زر الشهر التالي */}
                         <Pressable
-                            disabled={isNextMonth}
+                            disabled={!canGoNext}
                             onPress={handleNextMonth}
-                            className={`size-8 items-center justify-center rounded-lg ${
-                                isDark ? "bg-slate-800" : "bg-white"
-                            } ${isNextMonth ? "opacity-30" : "active:opacity-70"}`}>
+                            className={`size-8 items-center justify-center rounded-lg bg-card ${!canGoNext ? "opacity-30" : "active:opacity-70"}`}>
                             <Ionicons
                                 name="chevron-forward"
                                 size={16}
-                                color={isDark ? "#fff" : "#1e293b"}
+                                color={colors.foreground}
                             />
                         </Pressable>
                         {/* زر الشهر السابق */}
                         <Pressable
-                            disabled={isCurrentMonth}
+                            disabled={!canGoPrevious}
                             onPress={handlePrevMonth}
-                            className={`size-8 items-center justify-center rounded-lg ${
-                                isDark ? "bg-slate-800" : "bg-white"
-                            } ${isCurrentMonth ? "opacity-30" : "active:opacity-70"}`}>
+                            className={`size-8 items-center justify-center rounded-lg bg-card ${!canGoPrevious ? "opacity-30" : "active:opacity-70"}`}>
                             <Ionicons
                                 name="chevron-back"
                                 size={16}
-                                color={isDark ? "#fff" : "#1e293b"}
+                                color={colors.foreground}
                             />
                         </Pressable>
                     </View>
@@ -227,7 +238,7 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
                 <View className="mb-2 flex-row-reverse justify-between">
                     {DAYS_AR_SHORT.map((day, idx) => (
                         <View key={idx} className="w-10 items-center">
-                            <Text className="font-sans-bold text-xs text-slate-400">
+                            <Text className="font-sans-bold text-xs text-muted-foreground">
                                 {day}
                             </Text>
                         </View>
@@ -261,24 +272,18 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
                                         onPress={() => handleSelectDate(dayNum)}
                                         className={`size-10 items-center justify-center rounded-xl ${
                                             isSelected
-                                                ? "bg-main shadow-md"
+                                                ? "bg-primary shadow-md"
                                                 : allowed
-                                                  ? isDark
-                                                      ? "bg-slate-800"
-                                                      : "bg-white"
+                                                  ? "bg-card"
                                                   : "bg-transparent"
                                         }`}>
                                         <Text
                                             className={`font-sans-bold text-sm ${
                                                 isSelected
-                                                    ? "text-white"
+                                                    ? "text-primary-foreground"
                                                     : allowed
-                                                      ? isDark
-                                                          ? "text-green-400"
-                                                          : "text-green-700"
-                                                      : isDark
-                                                        ? "text-slate-700"
-                                                        : "text-slate-300"
+                                                      ? "text-primary"
+                                                      : "text-disabled-foreground"
                                             }`}>
                                             {dayNum}
                                         </Text>
@@ -292,13 +297,13 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
 
             {/* التاريخ المختار */}
             {appointmentDate ? (
-                <View className="mt-2 flex-row-reverse items-center gap-2 rounded-xl border border-main/20 bg-main/10 px-3 py-2">
+                <View className="mt-2 flex-row-reverse items-center gap-2 rounded-xl border border-primary/20 bg-primary-muted px-3 py-2">
                     <Ionicons
                         name="checkmark-circle"
                         size={16}
-                        color="#10b981"
+                        color={colors.primary}
                     />
-                    <Text className="font-sans-bold text-sm text-main">
+                    <Text className="font-sans-bold text-sm text-primary">
                         التاريخ المختار: {appointmentDate}
                     </Text>
                 </View>
@@ -306,7 +311,7 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
 
             {errorMessage ? (
                 <Text
-                    className="mt-1 font-sans-medium text-xs text-red-500"
+                    className="mt-1 font-sans-medium text-xs text-error"
                     style={{textAlign: "right"}}>
                     {errorMessage}
                 </Text>

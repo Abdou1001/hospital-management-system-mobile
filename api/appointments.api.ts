@@ -47,7 +47,7 @@ export interface CreateAppointmentPayload {
     payment_receipt?: {
         uri: string;
         name: string;
-        type: string;
+        type: "image/jpeg";
     };
 }
 
@@ -122,7 +122,7 @@ export interface UpdateAppointmentPayload {
     payment_receipt?: {
         uri: string;
         name: string;
-        type: string;
+        type: "image/jpeg";
     } | null;
 }
 

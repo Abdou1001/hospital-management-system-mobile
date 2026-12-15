@@ -1,4 +1,5 @@
 import React, { memo } from "react";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import { Control, Controller, FieldErrors } from "react-hook-form";
 import { Pressable, Text, TextInput, View } from "react-native";
 import { BookingAppointmentFormValues } from "@/validation/appointments/schemas/booking-appointment.schema";
@@ -6,14 +7,14 @@ import { BookingAppointmentFormValues } from "@/validation/appointments/schemas/
 interface PatientInfoFormProps {
     control: Control<BookingAppointmentFormValues>;
     errors: FieldErrors<BookingAppointmentFormValues>;
-    isDark: boolean;
+    isDark?: boolean;
 }
 
 const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
     control,
     errors,
-    isDark,
 }) => {
+    const colors = useSemanticColors();
     return (
         <>
             {/* ============================
@@ -21,9 +22,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
             ============================ */}
             <View className="mt-5">
                 <Text
-                    className={`mb-2 font-sans-bold text-sm ${
-                        isDark ? "text-slate-200" : "text-slate-700"
-                    }`}
+                className="mb-2 font-sans-bold text-sm text-foreground"
                     style={{ textAlign: "right" }}>
                     اسم المريض الكامل
                 </Text>
@@ -34,22 +33,16 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                         <View
                             className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
                                 errors.patient_name
-                                    ? "border-red-500 bg-red-50/20"
-                                    : isDark
-                                      ? "border-slate-700 bg-slate-900/60"
-                                      : "border-slate-200 bg-slate-50"
+                                    ? "border-error bg-error-muted/20"
+                                    : "border-border bg-input"
                             }`}>
                             <TextInput
                                 value={value}
                                 onChangeText={onChange}
                                 onBlur={onBlur}
                                 placeholder="أدخل الاسم الكامل للمريض"
-                                placeholderTextColor={
-                                    isDark ? "#64748b" : "#94a3b8"
-                                }
-                                className={`flex-1 font-sans-medium text-base ${
-                                    isDark ? "text-white" : "text-slate-900"
-                                }`}
+                                placeholderTextColor={colors.mutedForeground}
+                                className="flex-1 font-sans-medium text-base text-foreground"
                                 style={{ textAlign: "right" }}
                             />
                         </View>
@@ -57,7 +50,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                 />
                 {errors.patient_name?.message ? (
                     <Text
-                        className="mt-1 font-sans-medium text-xs text-red-500"
+                        className="mt-1 font-sans-medium text-xs text-error"
                         style={{ textAlign: "right" }}>
                         {errors.patient_name.message}
                     </Text>
@@ -69,9 +62,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
             ============================ */}
             <View className="mt-4">
                 <Text
-                    className={`mb-2 font-sans-bold text-sm ${
-                        isDark ? "text-slate-200" : "text-slate-700"
-                    }`}
+                className="mb-2 font-sans-bold text-sm text-foreground"
                     style={{ textAlign: "right" }}>
                     رقم هاتف المريض
                 </Text>
@@ -82,23 +73,17 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                         <View
                             className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
                                 errors.patient_phone
-                                    ? "border-red-500 bg-red-50/20"
-                                    : isDark
-                                      ? "border-slate-700 bg-slate-900/60"
-                                      : "border-slate-200 bg-slate-50"
+                                    ? "border-error bg-error-muted/20"
+                                    : "border-border bg-input"
                             }`}>
                             <TextInput
                                 value={value}
                                 onChangeText={onChange}
                                 onBlur={onBlur}
                                 placeholder="7xxxxxxxx"
-                                placeholderTextColor={
-                                    isDark ? "#64748b" : "#94a3b8"
-                                }
+                                placeholderTextColor={colors.mutedForeground}
                                 keyboardType="phone-pad"
-                                className={`flex-1 font-sans-medium text-base ${
-                                    isDark ? "text-white" : "text-slate-900"
-                                }`}
+                                className="flex-1 font-sans-medium text-base text-foreground"
                                 style={{ textAlign: "right" }}
                             />
                         </View>
@@ -106,7 +91,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                 />
                 {errors.patient_phone?.message ? (
                     <Text
-                        className="mt-1 font-sans-medium text-xs text-red-500"
+                        className="mt-1 font-sans-medium text-xs text-error"
                         style={{ textAlign: "right" }}>
                         {errors.patient_phone.message}
                     </Text>
@@ -120,9 +105,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                 {/* العمر */}
                 <View className="flex-1">
                     <Text
-                        className={`mb-2 font-sans-bold text-sm ${
-                            isDark ? "text-slate-200" : "text-slate-700"
-                        }`}
+                        className="mb-2 font-sans-bold text-sm text-foreground"
                         style={{ textAlign: "right" }}>
                         العمر
                     </Text>
@@ -133,23 +116,17 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
                                     errors.patient_age
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                          ? "border-slate-700 bg-slate-900/60"
-                                          : "border-slate-200 bg-slate-50"
+                                        ? "border-error bg-error-muted/20"
+                                        : "border-border bg-input"
                                 }`}>
                                 <TextInput
                                     value={value}
                                     onChangeText={onChange}
                                     onBlur={onBlur}
                                     placeholder="العمر"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
+                                    placeholderTextColor={colors.mutedForeground}
                                     keyboardType="number-pad"
-                                    className={`flex-1 font-sans-medium text-base ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{ textAlign: "right" }}
                                 />
                             </View>
@@ -157,7 +134,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                     />
                     {errors.patient_age?.message ? (
                         <Text
-                            className="mt-1 font-sans-medium text-xs text-red-500"
+                            className="mt-1 font-sans-medium text-xs text-error"
                             style={{ textAlign: "right" }}>
                             {errors.patient_age.message}
                         </Text>
@@ -167,9 +144,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                 {/* الجنس */}
                 <View className="flex-1">
                     <Text
-                        className={`mb-2 font-sans-bold text-sm ${
-                            isDark ? "text-slate-200" : "text-slate-700"
-                        }`}
+                        className="mb-2 font-sans-bold text-sm text-foreground"
                         style={{ textAlign: "right" }}>
                         الجنس
                     </Text>
@@ -184,18 +159,14 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                                         onPress={() => onChange(g)}
                                         className={`h-14 flex-1 items-center justify-center rounded-2xl border ${
                                             value === g
-                                                ? "border-main bg-main/10"
-                                                : isDark
-                                                  ? "border-slate-700 bg-slate-900/60"
-                                                  : "border-slate-200 bg-slate-50"
+                                                ? "border-primary bg-primary-muted"
+                                                : "border-border bg-input"
                                         }`}>
                                         <Text
                                             className={`font-sans-bold text-sm ${
                                                 value === g
-                                                    ? "text-main"
-                                                    : isDark
-                                                      ? "text-slate-300"
-                                                      : "text-slate-600"
+                                                    ? "text-primary"
+                                                    : "text-muted-foreground"
                                             }`}>
                                             {g}
                                         </Text>
@@ -206,7 +177,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                     />
                     {errors.patient_gender?.message ? (
                         <Text
-                            className="mt-1 font-sans-medium text-xs text-red-500"
+                            className="mt-1 font-sans-medium text-xs text-error"
                             style={{ textAlign: "right" }}>
                             {errors.patient_gender.message}
                         </Text>

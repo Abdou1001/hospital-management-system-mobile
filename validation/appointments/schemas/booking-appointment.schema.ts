@@ -1,4 +1,5 @@
 import { z } from "zod";
+import {isDateInBookingRange} from "@/utils/bookingDates";
 
 export const bookingAppointmentSchema = z.object({
     patient_name: z
@@ -28,14 +29,17 @@ export const bookingAppointmentSchema = z.object({
         .positive("يرجى اختيار موعد الدوام"),
     appointment_date: z
         .string("يرجى اختيار تاريخ الموعد")
-        .min(1, "يرجى اختيار تاريخ الموعد"),
+        .min(1, "يرجى اختيار تاريخ الموعد")
+        .refine(isDateInBookingRange, {
+            message: "اختر تاريخاً من اليوم حتى اليوم السابع فقط",
+        }),
     notes: z.string().optional(),
     payment_receipt: z
         .object(
             {
                 uri: z.string(),
                 name: z.string(),
-                type: z.string(),
+                type: z.literal("image/jpeg"),
             },
             {
                 error: "يرجى رفع صورة سند الدفع",
@@ -44,7 +48,11 @@ export const bookingAppointmentSchema = z.object({
         .nullable()
         .refine((val) => val !== null && !!val?.uri, {
             message: "يرجى رفع صورة سند الدفع",
-        }),
+        })
+        .refine(
+            (val) => val === null || val.name.toLowerCase().endsWith(".jpg"),
+            { message: "تعذر تجهيز سند الدفع بصيغة JPEG، اختر صورة أخرى" },
+        ),
 });
 
 export type BookingAppointmentFormValues = z.infer<

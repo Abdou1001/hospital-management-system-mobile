@@ -3,7 +3,7 @@ import {Ionicons} from "@expo/vector-icons";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useLocalSearchParams, useRouter} from "expo-router";
 import {styled} from "nativewind";
-import {useCallback, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useState} from "react";
 import {useForm} from "react-hook-form";
 import {
     ActivityIndicator,
@@ -18,6 +18,7 @@ import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 
 import {getDoctorImageSource} from "@/components/doctors/ShowDoctors";
 import {icons} from "@/constants/icons";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {useCreateAppointment} from "@/hooks/appointments/useCreateAppointment";
 import {useAuth} from "@/hooks/auth/useAuth";
 import {useDoctor} from "@/hooks/doctors/useDoctor";
@@ -25,7 +26,10 @@ import {useDoctorSchedulesByDoctor} from "@/hooks/doctorSchedules/useDoctorSched
 import {useBankAccounts} from "@/hooks/shared/useBankAccounts";
 import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {toast} from "@/lib/toast";
-import {useThemeStore} from "@/store/theme.store";
+import {getDoctorFees} from "@/utils/fees";
+import {isBookingDateAvailable} from "@/utils/bookingDates";
+import {getDoctorBookingState} from "@/utils/doctorBooking";
+import {cleanupPaymentReceiptImage, PaymentReceiptImage} from "@/utils/paymentReceiptImage";
 import {
     BookingAppointmentFormValues,
     bookingAppointmentSchema,
@@ -46,7 +50,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 const AppointmentBookingScreen = () => {
     const {id} = useLocalSearchParams<{id: string}>();
     const router = useRouter();
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const {user, isAuthenticated, isLoading} = useAuth();
     const { checkOnline } = useOnlineGuard();
 
@@ -77,6 +81,7 @@ const AppointmentBookingScreen = () => {
         control,
         handleSubmit,
         setValue,
+        getValues,
         formState: {errors},
     } = useForm<BookingAppointmentFormValues>({
         resolver: zodResolver(bookingAppointmentSchema),
@@ -93,6 +98,16 @@ const AppointmentBookingScreen = () => {
     });
 
     const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [isReceiptProcessing, setIsReceiptProcessing] = useState(false);
+
+    useEffect(
+        () => () => {
+            void cleanupPaymentReceiptImage(
+                getValues("payment_receipt") as PaymentReceiptImage | null,
+            );
+        },
+        [getValues],
+    );
 
     // ============================
     // دوال اختيار الحقول بكفاءة
@@ -113,7 +128,7 @@ const AppointmentBookingScreen = () => {
     );
 
     const handleSelectPaymentImage = useCallback(
-        (img: {uri: string; name: string; type: string} | null) => {
+        (img: PaymentReceiptImage | null) => {
             setValue("payment_receipt", img, {shouldValidate: true});
         },
         [setValue],
@@ -135,6 +150,29 @@ const AppointmentBookingScreen = () => {
     const onSubmit = useCallback(
         (data: BookingAppointmentFormValues) => {
             if (!checkOnline()) return;
+            const bookingState = getDoctorBookingState(doctor ?? {});
+            if (!bookingState.canBook) {
+                toast.error(
+                    bookingState.isPaused
+                        ? "الحجز متوقف مؤقتًا لهذا الطبيب"
+                        : "هذا الطبيب لا يقدم خدمة الحجز الإلكتروني",
+                );
+                return;
+            }
+            const schedule = schedules.find(
+                (item) => item.schedule_id === data.schedule_id,
+            );
+            const isDateAvailable = isBookingDateAvailable({
+                date: data.appointment_date,
+                dayOfWeek: schedule?.day_of_week,
+                isScheduleActive: schedule?.status === "active",
+                isDoctorAvailable: bookingState.canBook,
+            });
+            if (!isDateAvailable) {
+                setValue("appointment_date", "", {shouldValidate: true});
+                toast.error("اختر تاريخاً متاحاً من اليوم حتى اليوم السابع");
+                return;
+            }
             Keyboard.dismiss();
             createAppointment(
                 {
@@ -149,12 +187,15 @@ const AppointmentBookingScreen = () => {
                 },
                 {
                     onSuccess: () => {
+                        void cleanupPaymentReceiptImage(
+                            getValues("payment_receipt") as PaymentReceiptImage | null,
+                        );
                         setShowSuccessModal(true);
                     },
                 },
             );
         },
-        [checkOnline, createAppointment],
+        [checkOnline, createAppointment, doctor, getValues, schedules, setValue],
     );
 
     const onError = useCallback((formErrors: typeof errors) => {
@@ -167,11 +208,10 @@ const AppointmentBookingScreen = () => {
         }
     }, []);
 
-    // رسوم الطبيب
-    const appFeeRaw = process.env.PLATFORM_FEE || "500";
-    const appFee = Number(appFeeRaw) || 0;
-    const doctorFee = doctor?.consultation_fee || 0;
-    const totalFee = doctorFee + appFee;
+    const bookingFees = useMemo(
+        () => getDoctorFees(doctor ?? {}),
+        [doctor],
+    );
 
     const imageSource = useMemo(
         () => (doctor ? getDoctorImageSource(doctor) : null),
@@ -187,27 +227,20 @@ const AppointmentBookingScreen = () => {
 
     if (!doctor) {
         return (
-            <SafeAreaView className="flex-1 bg-background dark:bg-slate-900 p-5">
+            <SafeAreaView className="flex-1 bg-background p-5">
                 {/* Left Side: Back Arrow Button */}
                 <Pressable
                     onPress={() => router.back()}
                     hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                    className={`size-11 items-center justify-center rounded-2xl border ${
-                        isDark
-                            ? "border-slate-800 bg-slate-800/80 active:bg-slate-700"
-                            : "border-slate-200/80 bg-white/80 shadow-xs active:bg-slate-100"
-                    }`}>
+                    className="size-11 items-center justify-center rounded-2xl border border-border bg-card shadow-xs active:bg-muted">
                     <Ionicons
                         name="chevron-back"
                         size={22}
-                        color={isDark ? "#ffffff" : "#081126"}
+                        color={colors.foreground}
                     />
                 </Pressable>
                 <View className="flex-1 items-center justify-center">
-                    <Text
-                        className={`font-sans-bold text-lg ${
-                            isDark ? "text-white" : "text-primary"
-                        }`}>
+                    <Text className="font-sans-bold text-lg text-foreground">
                         الطبيب غير متاح
                     </Text>
                 </View>
@@ -217,48 +250,35 @@ const AppointmentBookingScreen = () => {
 
     if (!isAuthenticated) {
         return (
-            <SafeAreaView className="flex-1 bg-background dark:bg-slate-900 p-5">
+            <SafeAreaView className="flex-1 bg-background p-5">
                 <Pressable
                     onPress={() => router.back()}
-                    className={`mb-4 size-10 items-center justify-center rounded-full ${
-                        isDark ? "bg-slate-800 active:bg-slate-700" : "bg-slate-100 active:bg-slate-200"
-                    }`}>
+                    className="mb-4 size-10 items-center justify-center rounded-full bg-muted active:bg-disabled">
                     <Image
                         source={icons.back}
                         className="size-5"
                         resizeMode="contain"
-                        style={{tintColor: isDark ? "#ffffff" : "#1e293b"}}
+                        style={{tintColor: colors.foreground}}
                     />
                 </Pressable>
-                <View
-                    className={`flex-1 items-center justify-center rounded-3xl border p-6 ${
-                        isDark
-                            ? "border-slate-800 bg-slate-850"
-                            : "border-slate-100 bg-white"
-                    }`}>
+                <View className="flex-1 items-center justify-center rounded-3xl border border-border bg-card p-6">
                     <Ionicons
                         name="lock-closed-outline"
                         size={48}
-                        color="#10b981"
+                        color={colors.primary}
                     />
-                    <Text
-                        className={`mt-4 text-center font-sans-bold text-lg ${
-                            isDark ? "text-white" : "text-primary"
-                        }`}>
+                    <Text className="mt-4 text-center font-sans-bold text-lg text-foreground">
                         يجب تسجيل الدخول أولاً
                     </Text>
-                    <Text
-                        className={`mt-2 text-center font-sans-medium text-sm ${
-                            isDark ? "text-slate-400" : "text-muted-foreground"
-                        }`}>
+                    <Text className="mt-2 text-center font-sans-medium text-sm text-muted-foreground">
                         لحجز موعد يرجى تسجيل الدخول أو إنشاء حساب جديد
                     </Text>
 
                     {/* زر تسجيل الدخول */}
                     <Pressable
                         onPress={() => router.push("/(auth)/login")}
-                        className="mt-5 w-full items-center justify-center rounded-xl bg-main py-3.5 active:opacity-80">
-                        <Text className="text-base font-sans-bold text-white">
+                        className="mt-5 w-full items-center justify-center rounded-xl bg-primary py-3.5 active:opacity-80">
+                        <Text className="text-base font-sans-bold text-primary-foreground">
                             تسجيل الدخول
                         </Text>
                     </Pressable>
@@ -266,11 +286,8 @@ const AppointmentBookingScreen = () => {
                     {/* زر إنشاء حساب جديد */}
                     <Pressable
                         onPress={() => router.push("/(auth)/register")}
-                        className={`mt-5 w-full items-center justify-center rounded-xl border-2 border-main bg-transparent py-3.5 active:opacity-80`}>
-                        <Text
-                            className={`text-base font-sans-bold ${
-                                isDark ? "text-emerald-400" : "text-main"
-                            }`}>
+                        className="mt-5 w-full items-center justify-center rounded-xl border-2 border-primary bg-transparent py-3.5 active:opacity-80">
+                        <Text className="text-base font-sans-bold text-primary">
                             إنشاء حساب جديد
                         </Text>
                     </Pressable>
@@ -282,7 +299,7 @@ const AppointmentBookingScreen = () => {
     return (
         <SafeAreaView
             edges={["top", "left", "right"]}
-            className="flex-1 bg-background dark:bg-slate-900">
+            className="flex-1 bg-background">
             <ScrollView
                 className="flex-1"
                 contentContainerStyle={{flexGrow: 1, paddingBottom: 50}}
@@ -299,21 +316,14 @@ const AppointmentBookingScreen = () => {
                         <Pressable
                             onPress={() => router.back()}
                             hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                            className={`size-11 items-center justify-center rounded-2xl border ${
-                                isDark
-                                    ? "border-slate-800 bg-slate-800/80 active:bg-slate-700"
-                                    : "border-slate-200/80 bg-white/80 shadow-xs active:bg-slate-100"
-                            }`}>
+                            className="size-11 items-center justify-center rounded-2xl border border-border bg-card shadow-xs active:bg-muted">
                             <Ionicons
                                 name="chevron-back"
                                 size={22}
-                                color={isDark ? "#ffffff" : "#081126"}
+                                color={colors.foreground}
                             />
                         </Pressable>
-                        <Text
-                            className={`font-sans-bold text-xl ${
-                                isDark ? "text-white" : "text-slate-800"
-                            }`}>
+                        <Text className="font-sans-bold text-xl text-foreground">
                             حجز موعد
                         </Text>
                         <View className="w-10" />
@@ -323,30 +333,20 @@ const AppointmentBookingScreen = () => {
                     <DoctorMiniCard
                         doctor={doctor}
                         imageSource={imageSource}
-                        totalFee={totalFee}
-                        isDark={isDark}
+                        totalFee={bookingFees.totalAmount}
                     />
 
                     {/* ============================
                             كارت نموذج الحجز
                         ============================ */}
-                    <View
-                        className={`rounded-3xl border p-5 shadow-sm ${
-                            isDark
-                                ? "border-slate-800 bg-slate-850"
-                                : "border-slate-100 bg-white"
-                        }`}>
+                    <View className="rounded-3xl border border-border bg-card p-5 shadow-sm">
                         <Text
-                            className={`font-sans-bold text-xl ${
-                                isDark ? "text-white" : "text-slate-800"
-                            }`}
+                            className="font-sans-bold text-xl text-foreground"
                             style={{textAlign: "right"}}>
                             بيانات المريض
                         </Text>
                         <Text
-                            className={`mt-1 font-sans-medium text-xs ${
-                                isDark ? "text-slate-400" : "text-muted-foreground"
-                            }`}
+                            className="mt-1 font-sans-medium text-xs text-muted-foreground"
                             style={{textAlign: "right"}}>
                             يرجى ملء البيانات التالية لإتمام الحجز
                         </Text>
@@ -355,7 +355,6 @@ const AppointmentBookingScreen = () => {
                         <PatientInfoForm
                             control={control}
                             errors={errors}
-                            isDark={isDark}
                         />
 
                         {/* اختيار الدوام */}
@@ -365,7 +364,6 @@ const AppointmentBookingScreen = () => {
                             control={control}
                             onSelectSchedule={handleSelectSchedule}
                             errorMessage={errors.schedule_id?.message}
-                            isDark={isDark}
                         />
 
                         {/* التقويم لاختيار التاريخ */}
@@ -374,15 +372,14 @@ const AppointmentBookingScreen = () => {
                             control={control}
                             onSelectDate={handleSelectDate}
                             errorMessage={errors.appointment_date?.message}
-                            isDark={isDark}
+                            isDoctorAvailable={getDoctorBookingState(doctor).canBook}
                         />
 
                         {/* الحسابات البنكية */}
                         <BankAccountsSection
                             bankAccounts={bankAccounts}
                             isLoading={isBankAccountsLoading}
-                            totalFee={totalFee}
-                            isDark={isDark}
+                            totalFee={bookingFees.totalAmount}
                         />
 
                         {/* رفع سند الدفع */}
@@ -390,37 +387,29 @@ const AppointmentBookingScreen = () => {
                             control={control}
                             onSelectImage={handleSelectPaymentImage}
                             errorMessage={errors.payment_receipt?.message}
-                            isDark={isDark}
+                            isUploading={isPending}
+                            onProcessingChange={setIsReceiptProcessing}
                         />
 
                         {/* ملاحظات */}
-                        <BookingNotesInput control={control} isDark={isDark} />
+                        <BookingNotesInput control={control} />
 
                         {/* ملاحظة مهمة حول سند الدفع */}
-                        <View
-                            className={`mt-5 rounded-2xl border p-4 ${
-                                isDark
-                                    ? "border-amber-500/20 bg-amber-500/10"
-                                    : "border-amber-200 bg-amber-50"
-                            }`}>
+                        <View className="mt-5 rounded-2xl border border-warning/20 bg-warning-muted p-4">
                             <View className="flex-row-reverse items-start gap-2">
                                 <Ionicons
                                     name="warning-outline"
                                     size={20}
-                                    color="#f59e0b"
+                                    color={colors.warning}
                                 />
                                 <View className="flex-1">
                                     <Text
-                                        className={`font-sans-bold text-sm ${
-                                            isDark ? "text-amber-400" : "text-amber-700"
-                                        }`}
+                                        className="font-sans-bold text-sm text-warning"
                                         style={{textAlign: "right"}}>
                                         تنبيه مهم
                                     </Text>
                                     <Text
-                                        className={`mt-1 font-sans-medium text-xs leading-6 ${
-                                            isDark ? "text-amber-300" : "text-amber-600"
-                                        }`}
+                                        className="mt-1 font-sans-medium text-xs leading-6 text-warning"
                                         style={{textAlign: "right"}}>
                                         • حافظ على سند الدفع وأحضره معك عند
                                         مراجعة الطبيب{"\n"}• اذا كان موعدك
@@ -436,26 +425,25 @@ const AppointmentBookingScreen = () => {
 
                         {/* ملخص الرسوم */}
                         <FeesSummary
-                            doctorFee={doctorFee}
-                            appFee={appFee}
-                            totalFee={totalFee}
-                            isDark={isDark}
+                            doctorFee={bookingFees.consultationFee}
+                            discountAmount={bookingFees.discountAmount}
+                            totalAmount={bookingFees.totalAmount}
                         />
 
                         {/* زر تأكيد الحجز */}
                         <Pressable
                             onPress={handleSubmit(onSubmit, onError)}
-                            disabled={isPending}
+                            disabled={isPending || isReceiptProcessing}
                             className={`mt-6 h-14 items-center justify-center rounded-2xl shadow-md ${
-                                isPending ? "bg-main/60" : "bg-main"
+                                isPending || isReceiptProcessing ? "bg-disabled" : "bg-secondary"
                             } active:opacity-90`}>
-                            {isPending ? (
+                            {isPending || isReceiptProcessing ? (
                                 <ActivityIndicator
                                     size="small"
-                                    color="#ffffff"
+                                    color={colors.secondaryForeground}
                                 />
                             ) : (
-                                <Text className="font-sans-bold text-base text-white">
+                                <Text className="font-sans-bold text-base text-secondary-foreground">
                                     تأكيد الحجز
                                 </Text>
                             )}
@@ -469,7 +457,6 @@ const AppointmentBookingScreen = () => {
                 visible={showSuccessModal}
                 onViewAppointments={handleViewAppointments}
                 onGoBack={handleGoBack}
-                isDark={isDark}
             />
         </SafeAreaView>
     );

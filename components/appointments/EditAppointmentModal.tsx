@@ -17,11 +17,13 @@ import PatientInfoForm from "@/components/appointments/booking/PatientInfoForm";
 import SchedulePicker from "@/components/appointments/booking/SchedulePicker";
 import AppointmentCalendar from "@/components/appointments/booking/AppointmentCalendar";
 import PaymentReceiptUploader from "@/components/appointments/booking/PaymentReceiptUploader";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import { useThemeStore } from "@/store/theme.store";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
 import { useDoctorSchedulesByDoctor } from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
 import { useUpdateAppointment } from "@/hooks/appointments/useUpdateAppointment";
 import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
+import { cleanupPaymentReceiptImage, PaymentReceiptImage } from "@/utils/paymentReceiptImage";
 
 const editFormSchema = z.object({
     patient_name: z
@@ -55,10 +57,14 @@ const editFormSchema = z.object({
         .object({
             uri: z.string(),
             name: z.string(),
-            type: z.string(),
+            type: z.literal("image/jpeg"),
         })
         .nullable()
-        .optional(),
+        .optional()
+        .refine(
+            (value) => value == null || value.name.toLowerCase().endsWith(".jpg"),
+            { message: "تعذر تجهيز سند الدفع بصيغة JPEG، اختر صورة أخرى" },
+        ),
 });
 
 type EditFormValues = z.infer<typeof editFormSchema>;
@@ -75,6 +81,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
     appointment,
 }) => {
     const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     const { checkOnline } = useOnlineGuard();
     const updateMutation = useUpdateAppointment();
 
@@ -96,6 +103,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
         handleSubmit,
         setValue,
         reset,
+        getValues,
         formState: { errors },
     } = useForm<EditFormValues>({
         resolver: zodResolver(editFormSchema),
@@ -110,6 +118,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
             payment_receipt: null,
         },
     });
+    const [isReceiptProcessing, setIsReceiptProcessing] = useState(false);
 
     useEffect(() => {
         if (appointment && visible) {
@@ -139,9 +148,16 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
     };
 
     const handleSelectPaymentImage = (
-        img: { uri: string; name: string; type: string } | null
+        img: PaymentReceiptImage | null
     ) => {
         setValue("payment_receipt", img, { shouldValidate: true });
+    };
+
+    const handleClose = () => {
+        void cleanupPaymentReceiptImage(
+            getValues("payment_receipt") as PaymentReceiptImage | null,
+        );
+        onClose();
     };
 
     const onSubmit = (data: EditFormValues) => {
@@ -165,6 +181,9 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
             },
             {
                 onSuccess: () => {
+                    void cleanupPaymentReceiptImage(
+                        getValues("payment_receipt") as PaymentReceiptImage | null,
+                    );
                     onClose();
                 },
             }
@@ -177,18 +196,18 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
         <ExpandableModal
             visible={visible}
             onClose={() => {
-                if (!updateMutation.isPending) onClose();
+                if (!updateMutation.isPending && !isReceiptProcessing) handleClose();
             }}
             title="تعديل الحجز"
             subtitle={`طلب حجز رقم #${appointment.appointment_id}`}
             iconName="create-outline"
-            iconColor="#3b82f6"
-            iconBgClass="bg-blue-500/15">
+            iconColor={colors.primary}
+            iconBgClass="bg-primary-muted">
             <View className="p-4 space-y-4 pb-30">
                 {/* تنبيه الحالة المعلقة */}
-                <View className="flex-row-reverse items-center gap-2 rounded-2xl bg-amber-500/10 border border-amber-500/20 p-3 mb-2">
-                    <Ionicons name="information-circle" size={20} color="#f59e0b" />
-                    <Text className="flex-1 font-sans-medium text-xs text-amber-800 dark:text-amber-300 text-right leading-5">
+                <View className="flex-row-reverse items-center gap-2 rounded-2xl bg-warning-muted border border-warning/20 p-3 mb-2">
+                    <Ionicons name="information-circle" size={20} color={colors.warning} />
+                    <Text className="flex-1 font-sans-medium text-xs text-warning text-right leading-5">
                         يمكنك تعديل بيانات الحجز أو تغيير موعد الدوام طالما أن الحجز لا يزال قيد المراجعة.
                     </Text>
                 </View>
@@ -222,15 +241,13 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                 {/* سند الدفع (اختياري عند التعديل) */}
                 <View className="mt-4">
                     <Text
-                        className={`mb-2 font-sans-bold text-sm ${
-                            isDark ? "text-slate-200" : "text-slate-700"
-                        }`}
+                        className="mb-2 font-sans-bold text-sm text-foreground"
                         style={{ textAlign: "right" }}>
                         سند الدفع المرفق (اختياري للاستبدال)
                     </Text>
                     {appointment.payment_receipt ? (
-                        <View className="mb-3 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 flex-row-reverse items-center justify-between">
-                            <Text className="font-sans-medium text-xs text-slate-600 dark:text-slate-300">
+                        <View className="mb-3 p-3 rounded-2xl border border-border bg-muted flex-row-reverse items-center justify-between">
+                            <Text className="font-sans-medium text-xs text-muted-foreground">
                                 يوجد سند دفع مرفق بالفعل مسبقاً
                             </Text>
                             <Image
@@ -245,6 +262,8 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                         control={control as any}
                         onSelectImage={handleSelectPaymentImage}
                         errorMessage={errors.payment_receipt?.message}
+                        isUploading={updateMutation.isPending}
+                        onProcessingChange={setIsReceiptProcessing}
                         isDark={isDark}
                     />
                 </View>
@@ -253,18 +272,18 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                 <View className="mt-6 flex-row-reverse items-center gap-3">
                     <Pressable
                         onPress={handleSubmit(onSubmit)}
-                        disabled={updateMutation.isPending}
-                        className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-main py-3.5 shadow-sm active:opacity-80">
+                        disabled={updateMutation.isPending || isReceiptProcessing}
+                        className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 shadow-sm active:opacity-80">
                         {updateMutation.isPending ? (
-                            <ActivityIndicator size="small" color="#ffffff" />
+                            <ActivityIndicator size="small" color={colors.primaryForeground} />
                         ) : (
                             <>
                                 <Ionicons
                                     name="checkmark-done"
                                     size={18}
-                                    color="#ffffff"
+                                    color={colors.primaryForeground}
                                 />
-                                <Text className="font-sans-bold text-sm text-white">
+                                <Text className="font-sans-bold text-sm text-primary-foreground">
                                     حفظ التعديلات
                                 </Text>
                             </>
@@ -272,17 +291,10 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                     </Pressable>
 
                     <Pressable
-                        onPress={onClose}
-                        disabled={updateMutation.isPending}
-                        className={`rounded-2xl border px-5 py-3.5 ${
-                            isDark
-                                ? "border-slate-700 bg-slate-800 text-white"
-                                : "border-slate-200 bg-slate-100"
-                        }`}>
-                        <Text
-                            className={`font-sans-bold text-sm ${
-                                isDark ? "text-slate-300" : "text-slate-700"
-                            }`}>
+                        onPress={handleClose}
+                        disabled={updateMutation.isPending || isReceiptProcessing}
+                        className="rounded-2xl border border-border bg-muted px-5 py-3.5">
+                        <Text className="font-sans-bold text-sm text-foreground">
                             إلغاء
                         </Text>
                     </Pressable>

@@ -1,4 +1,4 @@
-import {useThemeStore} from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {Ionicons} from "@expo/vector-icons";
 import {
     Gesture,
@@ -52,7 +52,7 @@ const PaymentReceiptModal = ({
     appointment: any;
     inModal?: boolean;
 }) => {
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
 
     // ==========================================
     // Zoom
@@ -208,37 +208,29 @@ const PaymentReceiptModal = ({
     const content = (
         <View
             style={inModal ? StyleSheet.absoluteFill : {flex: 1}}
-            className="z-50 items-center justify-center bg-black/80 p-5">
-            <View
-                className={`w-full max-w-lg overflow-hidden rounded-3xl border p-5 ${
-                    isDark
-                        ? "border-slate-700 bg-slate-900"
-                        : "border-slate-100 bg-white"
-                }`}>
+            className="z-50 items-center justify-center bg-foreground/80 p-5">
+            <View className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card p-5">
                 {/* Header */}
 
-                <View className="flex-row-reverse items-center justify-between border-b border-border pb-3 dark:border-slate-800">
-                    <Text
-                        className={`font-sans-bold text-base ${
-                            isDark ? "text-white" : "text-slate-900"
-                        }`}>
+                <View className="flex-row-reverse items-center justify-between border-b border-border pb-3">
+                    <Text className="font-sans-bold text-base text-foreground">
                         سند الدفع الإلكتروني
                     </Text>
 
                     <Pressable
                         onPress={handleClose}
-                        className="size-8 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
+                        className="size-8 items-center justify-center rounded-full bg-muted">
                         <Ionicons
                             name="close"
                             size={18}
-                            color={isDark ? "#94a3b8" : "#64748b"}
+                            color={colors.mutedForeground}
                         />
                     </Pressable>
                 </View>
 
                 {/* Receipt */}
 
-                <View className="my-4 h-150 w-full overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
+                <View className="my-4 h-150 w-full overflow-hidden rounded-2xl bg-muted">
                     {receiptSource ? (
                         <GestureDetector gesture={composedGesture}>
                             <AnimatedImage
@@ -266,8 +258,8 @@ const PaymentReceiptModal = ({
 
                 <Pressable
                     onPress={handleClose}
-                    className="h-12 w-full items-center justify-center rounded-2xl bg-main">
-                    <Text className="font-sans-bold text-sm text-white">
+                    className="h-12 w-full items-center justify-center rounded-2xl bg-primary">
+                    <Text className="font-sans-bold text-sm text-primary-foreground">
                         إغلاق
                     </Text>
                 </Pressable>

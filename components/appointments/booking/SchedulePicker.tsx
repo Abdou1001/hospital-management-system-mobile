@@ -1,4 +1,5 @@
 import {DoctorScheduleItem} from "@/api/doctor-schedules.api";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {BookingAppointmentFormValues} from "@/validation/appointments/schemas/booking-appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
 import React, {memo, useState} from "react";
@@ -12,7 +13,7 @@ interface SchedulePickerProps {
     control: Control<BookingAppointmentFormValues>;
     onSelectSchedule: (id: number) => void;
     errorMessage?: string;
-    isDark: boolean;
+    isDark?: boolean;
 }
 
 const SchedulePicker: React.FC<SchedulePickerProps> = ({
@@ -21,8 +22,8 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
     control,
     onSelectSchedule,
     errorMessage,
-    isDark,
 }) => {
+    const colors = useSemanticColors();
     const [showDropdown, setShowDropdown] = useState(false);
     const selectedScheduleId = useWatch({
         control,
@@ -36,23 +37,14 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
     return (
         <View className="mt-5">
             <Text
-                className={`mb-2 font-sans-bold text-sm ${
-                    isDark ? "text-slate-200" : "text-slate-700"
-                }`}
+                className="mb-2 font-sans-bold text-sm text-foreground"
                 style={{textAlign: "right"}}>
                 اختر موعد الدوام
             </Text>
 
             {isLoading ? (
                 <SkeletonWrapper>
-                    <View
-                        style={{
-                            height: 56,
-                            width: "100%",
-                            borderRadius: 16,
-                            backgroundColor: "#000",
-                        }}
-                    />
+                    <View className="h-14 w-full rounded-2xl bg-muted" />
                 </SkeletonWrapper>
             ) : (
                 <>
@@ -60,20 +52,14 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                         onPress={() => setShowDropdown((prev) => !prev)}
                         className={`h-14 w-full flex-row-reverse items-center justify-between rounded-2xl border px-4 ${
                             errorMessage
-                                ? "border-red-500 bg-red-50/20"
-                                : isDark
-                                  ? "border-slate-700 bg-slate-900/60"
-                                  : "border-slate-200 bg-slate-50"
+                                ? "border-error bg-error-muted/20"
+                                : "border-border bg-input"
                         }`}>
                         <Text
                             className={`font-sans-medium text-base ${
                                 selectedSchedule
-                                    ? isDark
-                                        ? "text-white"
-                                        : "text-slate-900"
-                                    : isDark
-                                      ? "text-slate-500"
-                                      : "text-slate-400"
+                                    ? "text-foreground"
+                                    : "text-muted-foreground"
                             }`}>
                             {selectedSchedule
                                 ? `${selectedSchedule.day_of_week} - ${selectedSchedule.shift_type} (${selectedSchedule.start_time.slice(0, 5)} - ${selectedSchedule.end_time.slice(0, 5)})`
@@ -82,13 +68,13 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                         <Ionicons
                             name={showDropdown ? "chevron-up" : "chevron-down"}
                             size={20}
-                            color={isDark ? "#94a3b8" : "#64748b"}
+                            color={colors.mutedForeground}
                         />
                     </Pressable>
 
                     {errorMessage ? (
                         <Text
-                            className="mt-1 font-sans-medium text-xs text-red-500"
+                            className="mt-1 font-sans-medium text-xs text-error"
                             style={{textAlign: "right"}}>
                             {errorMessage}
                         </Text>
@@ -96,12 +82,7 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
 
                     {/* قائمة الدوامات */}
                     {showDropdown && schedules.length > 0 && (
-                        <View
-                            className={`mt-2 overflow-hidden rounded-2xl border ${
-                                isDark
-                                    ? "border-slate-700 bg-slate-800"
-                                    : "border-slate-200 bg-white"
-                            }`}>
+                        <View className="mt-2 overflow-hidden rounded-2xl border border-border bg-card">
                             {schedules
                                 .filter((s) => s.status === "active")
                                 .map((sched, idx, arr) => {
@@ -119,28 +100,24 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                                                 setShowDropdown(false);
                                             }}
                                             className={`flex-row-reverse items-center justify-between p-4 ${
-                                                isSelected ? "bg-main/10" : ""
-                                            } ${!isLast ? (isDark ? "border-b border-slate-700" : "border-b border-slate-100") : ""}`}>
+                                                isSelected ? "bg-primary-muted" : ""
+                                            } ${!isLast ? "border-b border-border" : ""}`}>
                                             <View className="flex-1 flex-row-reverse items-center gap-2">
                                                 <Ionicons
                                                     name="calendar-outline"
                                                     size={18}
                                                     color={
                                                         isSelected
-                                                            ? "#10b981"
-                                                            : isDark
-                                                              ? "#94a3b8"
-                                                              : "#64748b"
+                                                            ? colors.primary
+                                                            : colors.mutedForeground
                                                     }
                                                 />
                                                 <View className="flex-1">
                                                     <Text
                                                         className={`font-sans-bold text-sm ${
                                                             isSelected
-                                                                ? "text-main"
-                                                                : isDark
-                                                                  ? "text-white"
-                                                                  : "text-slate-800"
+                                                                ? "text-primary"
+                                                                : "text-foreground"
                                                         }`}
                                                         style={{
                                                             textAlign: "right",
@@ -149,7 +126,7 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                                                         {sched.shift_type}
                                                     </Text>
                                                     <Text
-                                                        className="mt-1 font-sans-medium text-xs text-muted-foreground dark:text-slate-400"
+                                                        className="mt-1 font-sans-medium text-xs text-muted-foreground"
                                                         style={{
                                                             textAlign: "right",
                                                         }}>
@@ -167,7 +144,7 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
 
                                                     {sched.notes ? (
                                                         <Text
-                                                            className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400"
+                                                            className="font-sans-medium text-xs text-muted-foreground"
                                                             style={{
                                                                 textAlign:
                                                                     "right",
@@ -182,7 +159,7 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                                                 <Ionicons
                                                     name="checkmark-circle"
                                                     size={22}
-                                                    color="#10b981"
+                                                    color={colors.primary}
                                                 />
                                             )}
                                         </Pressable>
@@ -194,13 +171,8 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                     {showDropdown &&
                         schedules.filter((s) => s.status === "active")
                             .length === 0 && (
-                            <View
-                                className={`mt-2 items-center rounded-2xl border p-4 ${
-                                    isDark
-                                        ? "border-slate-700 bg-slate-800"
-                                        : "border-slate-200 bg-white"
-                                }`}>
-                                <Text className="font-sans-medium text-sm text-muted-foreground dark:text-slate-400">
+                            <View className="mt-2 items-center rounded-2xl border border-border bg-card p-4">
+                                <Text className="font-sans-medium text-sm text-muted-foreground">
                                     لا توجد دوامات متاحة حالياً
                                 </Text>
                             </View>

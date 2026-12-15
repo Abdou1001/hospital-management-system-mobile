@@ -78,7 +78,7 @@ export const appointmentSchema = z.object({
 
     doctor_fee: z.number(),
 
-    platform_fee: z.number(),
+    discount_amount: z.number().nullable().optional().transform((value) => value ?? 0),
 
     total_amount: z.number(),
 

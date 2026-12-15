@@ -8,8 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "http://192.168.1.103:5175/api",
-        "PLATFORM_FEE": "500"
+        "EXPO_PUBLIC_API_URL": "http://192.168.1.103:5175/api"
       }
     },
     "preview": {
@@ -20,8 +19,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://hospital-management-system-backend-production-4e9c.up.railway.app/api",
-        "EXPO_PUBLIC_STORAGE_URL": "https://hospital-management-system-backend-production-4e9c.up.railway.app",
-        "PLATFORM_FEE": "500"
+        "EXPO_PUBLIC_STORAGE_URL": "https://hospital-management-system-backend-production-4e9c.up.railway.app"
       }
     },
     "production": {
@@ -34,8 +32,7 @@
       },
       "env": {
         "EXPO_PUBLIC_API_URL": "https://hospital-management-system-backend-production-4e9c.up.railway.app/api",
-        "EXPO_PUBLIC_STORAGE_URL": "https://hospital-management-system-backend-production-4e9c.up.railway.app",
-        "PLATFORM_FEE": "500"
+        "EXPO_PUBLIC_STORAGE_URL": "https://hospital-management-system-backend-production-4e9c.up.railway.app"
       }
     }
   },
