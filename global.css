@@ -5,18 +5,34 @@
 @import "nativewind/theme";
 
 @theme {
-    --color-background: var(--color-bg, #F5F5F5);
-    --color-foreground: var(--color-fg, #081126);
-    --color-main: #16a34a;
-    --color-card: var(--color-card-bg, #fff8e7);
-    --color-muted: var(--color-muted-bg, #f6eecf);
-    --color-muted-foreground: var(--color-muted-fg, rgba(0, 0, 0, 0.4));
-    --color-primary: var(--color-primary-text, #081126);
-    --color-border: var(--color-border-line, rgba(0, 0, 0, 0.1));
-    --color-success: #16a34a;
-    --color-destructive: #dc2626;
-    --color-subscription: #8fd1bd;
-
+    /* Semantic app tokens. ThemeProvider supplies their active values from isDark. */
+    --color-background: var(--app-background);
+    --color-foreground: var(--app-foreground);
+    --color-card: var(--app-card);
+    --color-input: var(--app-input);
+    --color-muted: var(--app-muted);
+    --color-muted-foreground: var(--app-muted-foreground);
+    --color-border: var(--app-border);
+    --color-disabled: var(--app-disabled);
+    --color-disabled-foreground: var(--app-disabled-foreground);
+    --color-primary: var(--app-primary);
+    --color-primary-foreground: var(--app-primary-foreground);
+    --color-primary-text: var(--app-primary-text);
+    --color-primary-muted: var(--app-primary-muted);
+    --color-secondary: var(--app-secondary);
+    --color-secondary-foreground: var(--app-secondary-foreground);
+    --color-secondary-text: var(--app-secondary-text);
+    --color-secondary-muted: var(--app-secondary-muted);
+    --color-success: var(--app-success);
+    --color-success-muted: var(--app-success-muted);
+    --color-warning: var(--app-warning);
+    --color-warning-text: var(--app-warning-text);
+    --color-warning-muted: var(--app-warning-muted);
+    --color-error: var(--app-error);
+    --color-error-text: var(--app-error-text);
+    --color-error-muted: var(--app-error-muted);
+    --color-info: var(--app-info);
+    --color-info-muted: var(--app-info-muted);
     --spacing-0: 0px;
     --spacing-1: 4px;
     --spacing-2: 8px;
@@ -47,23 +63,34 @@
 }
 
 :root {
-    --color-bg: #F5F5F5;
-    --color-fg: #081126;
-    --color-card-bg: #fff8e7;
-    --color-muted-bg: #f6eecf;
-    --color-muted-fg: rgba(0, 0, 0, 0.4);
-    --color-primary-text: #081126;
-    --color-border-line: rgba(0, 0, 0, 0.1);
-}
-
-.dark {
-    --color-bg: #0f172a;
-    --color-fg: #f8fafc;
-    --color-card-bg: #1e293b;
-    --color-muted-bg: #334155;
-    --color-muted-fg: rgba(255, 255, 255, 0.6);
-    --color-primary-text: #f8fafc;
-    --color-border-line: rgba(255, 255, 255, 0.15);
+    --app-primary: #007AC2;
+    --app-primary-foreground: #FFFFFF;
+    --app-primary-text: #0369A1;
+    --app-primary-muted: #EAF5FF;
+    --app-secondary: #15803D;
+    --app-secondary-foreground: #FFFFFF;
+    --app-secondary-text: #166534;
+    --app-secondary-muted: #E8F5EC;
+    --app-background: #F3F4F6;
+    --app-card: #FFFFFF;
+    --app-input: #FFFFFF;
+    --app-foreground: #0F172A;
+    --app-muted: #F8FAFC;
+    --app-muted-foreground: #64748B;
+    --app-border: #E2E8F0;
+    --app-success: #15803D;
+    --app-success-muted: #E8F5EC;
+    --app-warning: #D97706;
+    --app-warning-text: #92400E;
+    --app-warning-muted: #FEF3C7;
+    --app-error: #DC2626;
+    --app-error-text: #991B1B;
+    --app-error-muted: #FEE2E2;
+    --app-info: #007AC2;
+    --app-info-muted: #EAF5FF;
+    --app-disabled: #E2E8F0;
+    --app-disabled-foreground: #64748B;
+    --app-shadow: #0F172A;
 }
 
 @layer components {
@@ -76,7 +103,7 @@
     }
 
     .tabs-active {
-        @apply bg-main;
+        @apply bg-primary;
     }
 
     .tabs-glyph {
@@ -100,11 +127,11 @@
     }
 
     .home-user-name {
-        @apply mr-2 text-sm text-right font-sans-bold text-primary dark:text-white;
+        @apply mr-2 text-sm text-right font-sans-bold text-foreground;
     }
 
     .home-user-number {
-        @apply mr-2 text-sm text-right font-sans-bold text-muted-foreground dark:text-slate-400;
+        @apply mr-2 text-sm text-right font-sans-bold text-muted-foreground;
     }
 
     .home-icons {
@@ -116,15 +143,15 @@
     }
     
     .input {
-        @apply rounded-2xl border border-border bg-background dark:bg-slate-800 dark:border-slate-700 pl-4 pr-10 py-4 text-base font-sans-medium text-primary dark:text-white placeholder:text-muted-foreground dark:placeholder:text-slate-400;
+        @apply rounded-2xl border border-border bg-input pl-4 pr-10 py-4 text-base font-sans-medium text-foreground placeholder:text-muted-foreground focus:border-primary;
     }
 
     .home-balance-card {
-        @apply my-2.5 min-h-50 justify-between gap-5 rounded-bl-4xl rounded-tr-4xl bg-main p-6;
+        @apply my-2.5 min-h-50 justify-between gap-5 rounded-bl-4xl rounded-tr-4xl bg-primary p-6;
     }
 
     .home-balance-label {
-        @apply text-xl font-sans-semibold text-white/80;
+        @apply text-xl font-sans-semibold text-primary-foreground/80;
     }
 
     .home-balance-row {
@@ -132,11 +159,11 @@
     }
 
     .home-balance-amount {
-        @apply text-4xl font-sans-extrabold text-white;
+        @apply text-4xl font-sans-extrabold text-primary-foreground;
     }
 
     .home-balance-date {
-        @apply text-xl font-sans-medium text-white;
+        @apply text-xl font-sans-medium text-primary-foreground;
     }
 
     .list-head {
@@ -144,11 +171,11 @@
     }
 
     .list-title {
-        @apply text-2xl font-sans-bold text-primary;
+        @apply text-2xl font-sans-bold text-foreground;
     }
 
     .list-action {
-        @apply rounded-full border border-black/20 px-4 py-1;
+        @apply rounded-full border border-border px-4 py-1;
     }
 
     .list-action-text {
@@ -156,7 +183,7 @@
     }
 
     .upcoming-card {
-        @apply mr-4 w-44 rounded-2xl border border-black/10 bg-background p-4;
+        @apply mr-4 w-44 rounded-2xl border border-border bg-card p-4;
     }
 
     .upcoming-row {
@@ -184,7 +211,7 @@
     }
 
     .sub-card-expanded {
-        @apply bg-subscription;
+        @apply bg-primary-muted;
     }
 
     .sub-head {
@@ -260,7 +287,7 @@
     }
 
     .home-empty-state {
-        @apply py-4 text-sm font-sans-medium text-black/60;
+        @apply py-4 text-sm font-sans-medium text-muted-foreground;
     }
 
     .auth-safe-area {
@@ -288,7 +315,7 @@
     }
 
     .auth-logo-mark {
-        @apply relative size-14 items-center justify-center rounded-2xl bg-main;
+        @apply relative size-14 items-center justify-center rounded-2xl bg-primary;
     }
 
     .auth-logo-mark-text {
@@ -296,7 +323,7 @@
     }
 
     .auth-wordmark {
-        @apply text-3xl font-sans-extrabold text-primary;
+        @apply text-3xl font-sans-extrabold text-foreground;
     }
 
     .auth-wordmark-sub {
@@ -304,15 +331,11 @@
     }
 
     .auth-title {
-        @apply text-3xl font-sans-bold text-primary;
+        @apply text-3xl font-sans-bold text-foreground;
     }
 
     .auth-subtitle {
         @apply mt-2 max-w-[320px] text-center text-base font-sans-medium text-muted-foreground;
-    }
-
-    .bg-card{
-        @apply bg-background
     }
 
     .auth-card {
@@ -328,17 +351,17 @@
     }
 
     .auth-label {
-        @apply text-sm font-sans-semibold text-primary;
+        @apply text-sm font-sans-semibold text-foreground;
     }
 
     
 
     .auth-input-error {
-        @apply border-destructive;
+        @apply border-error;
     }
 
     .auth-error {
-        @apply text-xs font-sans-medium text-destructive;
+        @apply text-xs font-sans-medium text-error;
     }
 
     .auth-helper {
@@ -346,23 +369,23 @@
     }
 
     .auth-button {
-        @apply mt-1 items-center rounded-2xl bg-main py-4;
+        @apply mt-1 items-center rounded-2xl bg-primary py-4;
     }
 
     .auth-button-disabled {
-        @apply bg-main/45;
+        @apply bg-disabled;
     }
 
     .auth-button-text {
-        @apply text-base font-sans-bold text-primary;
+        @apply text-base font-sans-bold text-primary-foreground;
     }
 
     .auth-secondary-button {
-        @apply items-center rounded-2xl border border-main/30 bg-main/10 py-3;
+        @apply items-center rounded-2xl border border-primary bg-primary-muted py-3;
     }
 
     .auth-secondary-button-text {
-        @apply text-sm font-sans-semibold text-main;
+        @apply text-sm font-sans-semibold text-primary;
     }
 
     .auth-divider-row {
@@ -386,11 +409,11 @@
     }
 
     .auth-link {
-        @apply text-sm font-sans-bold text-main;
+        @apply text-sm font-sans-bold text-primary;
     }
 
     .modal-overlay {
-        @apply flex-1 bg-black/50;
+        @apply flex-1 bg-foreground/55;
     }
 
     .modal-container {
@@ -426,7 +449,7 @@
     }
 
     .picker-option-active {
-        @apply border-main bg-main/10;
+        @apply border-primary bg-primary-muted;
     }
 
     .picker-option-text {
@@ -434,7 +457,7 @@
     }
 
     .picker-option-text-active {
-        @apply text-main;
+        @apply text-primary;
     }
 
     .category-scroll {
@@ -446,7 +469,7 @@
     }
 
     .category-chip-active {
-        @apply border-main bg-main/10;
+        @apply border-primary bg-primary-muted;
     }
 
     .category-chip-text {
@@ -454,6 +477,67 @@
     }
 
     .category-chip-text-active {
-        @apply text-main;
+        @apply text-primary;
     }
+}
+
+/*
+ * The persisted Zustand theme is synchronized to NativeWind's color scheme in
+ * ThemeProvider. These literal dark rules deliberately override the semantic
+ * utility classes after Tailwind compiles the light palette.
+ */
+@media (prefers-color-scheme: dark) {
+    .bg-background { background-color: #0F172A; }
+    .bg-card { background-color: #1E293B; }
+    .bg-input { background-color: #172033; }
+    .bg-muted { background-color: #172033; }
+    .bg-primary { background-color: #38BDF8; }
+    .bg-primary-muted { background-color: #172F46; }
+    .bg-secondary { background-color: #4ADE80; }
+    .bg-secondary-muted { background-color: #15382D; }
+    .bg-success { background-color: #4ADE80; }
+    .bg-success-muted { background-color: #15382D; }
+    .bg-warning { background-color: #FBBF24; }
+    .bg-warning-muted { background-color: #422D0B; }
+    .bg-error { background-color: #FB7185; }
+    .bg-error-muted { background-color: #4C1D2A; }
+    .bg-info { background-color: #38BDF8; }
+    .bg-info-muted { background-color: #172F46; }
+    .bg-disabled { background-color: #334155; }
+    .bg-foreground { background-color: #F8FAFC; }
+
+    .text-foreground { color: #F8FAFC; }
+    .text-muted-foreground, .text-muted { color: #94A3B8; }
+    .text-primary { color: #7DD3FC; }
+    .text-primary-text { color: #7DD3FC; }
+    .text-primary-foreground, .text-secondary-foreground { color: #0F172A; }
+    .text-secondary { color: #86EFAC; }
+    .text-success { color: #4ADE80; }
+    .text-warning { color: #FBBF24; }
+    .text-error { color: #FB7185; }
+    .text-info { color: #38BDF8; }
+    .text-disabled, .text-disabled-foreground { color: #94A3B8; }
+
+    .border-background { border-color: #0F172A; }
+    .border-border { border-color: #334155; }
+    .border-primary { border-color: #38BDF8; }
+    .border-secondary { border-color: #4ADE80; }
+    .border-success { border-color: #4ADE80; }
+    .border-warning { border-color: #FBBF24; }
+    .border-error { border-color: #FB7185; }
+    .border-info { border-color: #38BDF8; }
+
+    .input { background-color: #172033; border-color: #334155; color: #F8FAFC; }
+    .home-user-name, .list-title, .auth-wordmark, .auth-title, .auth-label { color: #F8FAFC; }
+    .home-user-number, .home-empty-state, .auth-wordmark-sub, .auth-subtitle,
+    .auth-helper, .auth-link-copy, .picker-option-text, .category-chip-text { color: #94A3B8; }
+    .upcoming-card, .sub-card, .auth-card, .modal-container { background-color: #1E293B; border-color: #334155; }
+    .sub-card-expanded, .picker-option-active, .category-chip-active { background-color: #172F46; border-color: #38BDF8; }
+    .sub-title, .sub-price, .upcoming-price, .upcoming-name, .list-action-text,
+    .modal-title, .modal-close-text, .picker-option-text-active, .category-chip-text-active { color: #7DD3FC; }
+    .sub-meta, .sub-billing, .sub-label, .auth-divider-text { color: #94A3B8; }
+    .modal-close { background-color: #172033; }
+    .modal-header { border-color: #334155; }
+    .auth-divider-line { background-color: #334155; }
+    .auth-safe-area, .auth-screen { background-color: #0F172A; }
 }

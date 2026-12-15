@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, Pressable, ActivityIndicator } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useThemeStore } from "@/store/theme.store";
+import { useSemanticColors } from "@/constants/semantic-colors";
 
 interface NotificationErrorStateProps {
     onRetry: () => void;
@@ -14,31 +14,26 @@ const NotificationErrorState: React.FC<NotificationErrorStateProps> = ({
     isRetrying = false,
     errorMessage,
 }) => {
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
 
     return (
-        <View
-            className={`mt-6 items-center justify-center rounded-3xl border p-8 ${
-                isDark
-                    ? "border-red-500/20 bg-red-950/20"
-                    : "border-red-200 bg-red-50/50"
-            }`}>
+        <View className="mt-6 items-center justify-center rounded-3xl border border-error bg-error-muted p-8">
             {/* Error Icon */}
-            <View className="size-20 rounded-full bg-red-500/10 border-2 border-red-500/20 items-center justify-center mb-4">
+            <View className="size-20 rounded-full bg-error-muted border-2 border-error items-center justify-center mb-4">
                 <Ionicons
                     name="alert-circle-outline"
                     size={38}
-                    color="#ef4444"
+                    color={colors.error}
                 />
             </View>
 
             {/* Error Title */}
-            <Text className="text-center font-sans-bold text-lg text-red-500">
+            <Text className="text-center font-sans-bold text-lg text-error">
                 تعذر تحميل الإشعارات
             </Text>
 
             {/* Error Message */}
-            <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground dark:text-slate-400 max-w-xs leading-5">
+            <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground max-w-xs leading-5">
                 {errorMessage ||
                     "حدث خطأ أثناء جلب قائمة الإشعارات من الخادم. يرجى التحقق من اتصال الإنترنت وإعادة المحاولة."}
             </Text>
@@ -47,13 +42,13 @@ const NotificationErrorState: React.FC<NotificationErrorStateProps> = ({
             <Pressable
                 onPress={onRetry}
                 disabled={isRetrying}
-                className="mt-6 flex-row items-center gap-2 rounded-2xl bg-red-500 px-6 py-3 active:bg-red-600">
+                className="mt-6 flex-row items-center gap-2 rounded-2xl bg-error px-6 py-3 active:opacity-80">
                 {isRetrying ? (
-                    <ActivityIndicator size="small" color="#ffffff" />
+                    <ActivityIndicator size="small" color={colors.primaryForeground} />
                 ) : (
-                    <Ionicons name="refresh-outline" size={18} color="#ffffff" />
+                    <Ionicons name="refresh-outline" size={18} color={colors.primaryForeground} />
                 )}
-                <Text className="font-sans-bold text-xs text-white">
+                <Text className="font-sans-bold text-xs text-primary-foreground">
                     {isRetrying ? "جارٍ المحاولة..." : "إعادة المحاولة"}
                 </Text>
             </Pressable>

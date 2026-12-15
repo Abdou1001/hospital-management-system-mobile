@@ -9,6 +9,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import React, { useCallback, useState } from "react";
 import { Keyboard, RefreshControl, ScrollView, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
+import { useSemanticColors } from "@/constants/semantic-colors";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -17,6 +18,7 @@ export default function App() {
     const [refreshing, setRefreshing] = useState(false);
     const router = useRouter();
     const queryClient = useQueryClient();
+    const colors = useSemanticColors();
 
     const handleSearch = useCallback(() => {
         const query = searchQuery.trim();
@@ -45,7 +47,7 @@ export default function App() {
     }, [queryClient]);
 
     return (
-        <View className="flex-1 bg-background dark:bg-slate-900">
+        <View className="flex-1 bg-background">
             <SafeAreaView className="flex-1 p-5 pb-20">
                 {/* Header and Search */}
                 <UpperSection
@@ -66,6 +68,8 @@ export default function App() {
                         <RefreshControl
                             refreshing={refreshing}
                             onRefresh={handleRefresh}
+                            colors={[colors.primary]}
+                            tintColor={colors.primary}
                         />
                     }>
                     {/* Ads */}

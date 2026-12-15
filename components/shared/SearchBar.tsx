@@ -1,6 +1,6 @@
 import Icon from "@/components/ui/icons/Icon";
 import { icons } from "@/constants/icons";
-import { useThemeStore } from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import { Ionicons } from "@expo/vector-icons";
 import React, { memo } from "react";
 import {
@@ -32,8 +32,7 @@ const SearchBar: React.FC<SearchBarProps> = ({
     autoFocus = false,
     className = "",
 }) => {
-    const { isDark } = useThemeStore();
-
+    const colors = useSemanticColors();
     const handleClear = () => {
         if (onChangeText) {
             onChangeText("");
@@ -58,18 +57,12 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 onSubmitEditing={handleSubmit}
                 returnKeyType="search"
                 autoFocus={autoFocus}
-                className={`w-full rounded-2xl border pr-12 pl-12 py-3.5 text-base font-sans-medium ${
-                    isDark
-                        ? "bg-slate-800 text-white border-slate-700 focus:border-main"
-                        : "bg-background text-primary border-border focus:border-main"
-                }`}
+                className="w-full rounded-2xl border border-border bg-input py-3.5 pl-12 pr-12 text-base font-sans-medium text-foreground focus:border-primary"
                 style={{
                     textAlign: "right",
                 }}
                 placeholder={placeholder}
-                placeholderTextColor={
-                    isDark ? "#94a3b8" : "rgba(0, 0, 0, 0.4)"
-                }
+                placeholderTextColor={colors.mutedForeground}
             />
 
             {/* أيقونة البحث في اليمين */}
@@ -79,24 +72,24 @@ const SearchBar: React.FC<SearchBarProps> = ({
                 <Icon
                     icon={icons.SearchIcon}
                     size={22}
-                    className="text-muted-foreground dark:text-slate-400"
-                    color={isDark ? "#94a3b8" : "#6b7280"}
+                    className="text-muted-foreground"
+                    color={colors.mutedForeground}
                 />
             </Pressable>
 
             {/* أيقونة مسح النص أو مؤشر التحميل في اليسار */}
             <View className="absolute left-3.5 z-10 flex-row items-center">
                 {isLoading ? (
-                    <ActivityIndicator size="small" color="#10b981" />
+                    <ActivityIndicator size="small" color={colors.primary} />
                 ) : value.length > 0 ? (
                     <Pressable
                         onPress={handleClear}
                         hitSlop={8}
-                        className="p-1 items-center justify-center rounded-full bg-slate-200/80 dark:bg-slate-700">
+                        className="items-center justify-center rounded-full bg-muted p-1">
                         <Ionicons
                             name="close"
                             size={16}
-                            color={isDark ? "#cbd5e1" : "#64748b"}
+                            color={colors.mutedForeground}
                         />
                     </Pressable>
                 ) : null}

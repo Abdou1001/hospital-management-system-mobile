@@ -16,13 +16,13 @@ import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 import AuthHeader from "@/components/shared/AuthHeader";
 import {useForgetPassword} from "@/hooks/auth/useForgetPassword";
 import {toast} from "@/lib/toast";
-import {useThemeStore} from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 const ForgetPasswordScreen = () => {
     const router = useRouter();
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const {mutate: forgetPasswordMutate, isPending} = useForgetPassword();
 
     const [phoneNumber, setPhoneNumber] = useState("");
@@ -59,7 +59,7 @@ const ForgetPasswordScreen = () => {
     };
 
     return (
-        <View className="flex-1 bg-background dark:bg-slate-900">
+        <View className="flex-1 bg-background">
             <ScrollView
                 contentContainerStyle={{flexGrow: 1}}
                 keyboardShouldPersistTaps="handled"
@@ -70,23 +70,16 @@ const ForgetPasswordScreen = () => {
 
                 {/* كارت الفورم */}
                 <SafeAreaView className="flex-1 px-6 -mt-8 pb-50">
-                    <View
-                        className={`w-full rounded-3xl border p-6 shadow-sm ${
-                            isDark
-                                ? "border-slate-800 bg-slate-800/90"
-                                : "border-slate-100 bg-white"
-                        }`}>
+                    <View className="w-full rounded-3xl border border-border bg-card p-6 shadow-sm">
                         {/* العنوان */}
                         <Text
-                            className={`font-sans-bold text-2xl ${
-                                isDark ? "text-white" : "text-slate-800"
-                            }`}
+                            className="font-sans-bold text-2xl text-foreground"
                             style={{textAlign: "right"}}>
                             نسيت كلمة السر؟
                         </Text>
 
                         <Text
-                            className="mt-2 font-sans-medium text-sm leading-6 text-muted-foreground dark:text-slate-400"
+                            className="mt-2 font-sans-medium text-sm leading-6 text-muted-foreground"
                             style={{textAlign: "right"}}>
                             أدخل رقم هاتفك المسجل وسنرسل لك رمز إعادة تعيين كلمة
                             السر
@@ -94,11 +87,11 @@ const ForgetPasswordScreen = () => {
 
                         {/* أيقونة توضيحية */}
                         <View className="my-6 items-center">
-                            <View className="size-20 items-center justify-center rounded-full bg-main/10 border-2 border-main/20">
+                            <View className="size-20 items-center justify-center rounded-full bg-secondary-muted border-2 border-secondary">
                                 <Ionicons
                                     name="lock-open-outline"
                                     size={38}
-                                    color="#10b981"
+                                    color={colors.secondary}
                                 />
                             </View>
                         </View>
@@ -106,42 +99,32 @@ const ForgetPasswordScreen = () => {
                         {/* حقل رقم الهاتف */}
                         <View>
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-700"
-                                }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{textAlign: "right"}}>
                                 رقم الهاتف
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
-                                    error
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                          ? "border-slate-700 bg-slate-900/60"
-                                          : "border-slate-200 bg-slate-50"
+                                    error ? "border-error bg-error-muted" : "border-border bg-input"
                                 }`}>
                                 <TextInput
                                     value={phoneNumber}
                                     onChangeText={setPhoneNumber}
                                     placeholder="7xxxxxxxx"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
+                                    placeholderTextColor={colors.mutedForeground}
                                     keyboardType="phone-pad"
-                                    className={`flex-1 font-sans-medium text-base ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{textAlign: "right"}}
                                 />
                                 <Ionicons
                                     name="phone-portrait-outline"
                                     size={20}
-                                    color={isDark ? "#64748b" : "#94a3b8"}
+                                    color={colors.mutedForeground}
                                 />
                             </View>
                             {error ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{textAlign: "right"}}>
                                     {error}
                                 </Text>
@@ -152,32 +135,32 @@ const ForgetPasswordScreen = () => {
                         <Pressable
                             disabled={isPending}
                             onPress={handleSubmit}
-                            className={`mt-6 h-14 w-full items-center justify-center rounded-2xl bg-main shadow-md ${
+                            className={`mt-6 h-14 w-full items-center justify-center rounded-2xl bg-primary shadow-md ${
                                 isPending ? "opacity-70" : ""
                             }`}>
                             {isPending ? (
                                 <ActivityIndicator
                                     size="small"
-                                    color="#ffffff"
+                                    color={colors.primaryForeground}
                                 />
                             ) : (
-                                <Text className="font-sans-bold text-base text-white">
+                                <Text className="font-sans-bold text-base text-primary-foreground">
                                     إرسال رمز التحقق
                                 </Text>
                             )}
                         </Pressable>
 
                         {/* العودة لتسجيل الدخول */}
-                        <View className="mt-6 pt-5 border-t border-border dark:border-slate-700/80 items-center">
+                        <View className="mt-6 pt-5 border-t border-border items-center">
                             <Pressable
                                 onPress={() => router.back()}
                                 className="flex-row-reverse items-center gap-2">
                                 <Ionicons
                                     name="arrow-back-outline"
                                     size={16}
-                                    color={isDark ? "#94a3b8" : "#64748b"}
+                                    color={colors.mutedForeground}
                                 />
-                                <Text className="font-sans-bold text-sm text-muted-foreground dark:text-slate-400">
+                                <Text className="font-sans-bold text-sm text-muted-foreground">
                                     العودة لتسجيل الدخول
                                 </Text>
                             </Pressable>

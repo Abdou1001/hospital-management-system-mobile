@@ -16,7 +16,7 @@ import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import AuthHeader from "@/components/shared/AuthHeader";
 import { useResetPassword } from "@/hooks/auth/useResetPassword";
 import { toast } from "@/lib/toast";
-import { useThemeStore } from "@/store/theme.store";
+import { useSemanticColors } from "@/constants/semantic-colors";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -26,7 +26,7 @@ const ResetPasswordScreen = () => {
         phone_number?: string;
         resetCode?: string;
     }>();
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     const { mutate: resetMutate, isPending } = useResetPassword();
 
     const [newPassword, setNewPassword] = useState("");
@@ -65,7 +65,7 @@ const ResetPasswordScreen = () => {
     };
 
     return (
-        <View className="flex-1 bg-background dark:bg-slate-900">
+        <View className="flex-1 bg-background">
             <ScrollView
                 contentContainerStyle={{ flexGrow: 1 }}
                 keyboardShouldPersistTaps="handled"
@@ -76,32 +76,27 @@ const ResetPasswordScreen = () => {
 
                 {/* كارت الفورم */}
                 <SafeAreaView className="flex-1 px-6 -mt-8 pb-55">
-                    <View
-                        className={`w-full rounded-3xl border p-6 shadow-sm ${isDark
-                                ? "border-slate-800 bg-slate-800/90"
-                                : "border-slate-100 bg-white"
-                            }`}>
+                    <View className="w-full rounded-3xl border border-border bg-card p-6 shadow-sm">
                         {/* العنوان */}
                         <Text
-                            className={`font-sans-bold text-2xl ${isDark ? "text-white" : "text-slate-800"
-                                }`}
+                            className="font-sans-bold text-2xl text-foreground"
                             style={{ textAlign: "right" }}>
                             تعيين كلمة مرور جديدة
                         </Text>
 
                         <Text
-                            className="mt-2 font-sans-medium text-sm leading-6 text-muted-foreground dark:text-slate-400"
+                            className="mt-2 font-sans-medium text-sm leading-6 text-muted-foreground"
                             style={{ textAlign: "right" }}>
                             أدخل كلمة المرور الجديدة وتأكيدها لإتمام عملية الاسترداد
                         </Text>
 
                         {/* أيقونة توضيحية */}
                         <View className="my-5 items-center">
-                            <View className="size-20 items-center justify-center rounded-full bg-main/10 border-2 border-main/20">
+                            <View className="size-20 items-center justify-center rounded-full bg-secondary-muted border-2 border-secondary">
                                 <Ionicons
                                     name="shield-checkmark-outline"
                                     size={38}
-                                    color="#10b981"
+                                    color={colors.secondary}
                                 />
                             </View>
                         </View>
@@ -109,26 +104,22 @@ const ResetPasswordScreen = () => {
                         {/* حقل كلمة المرور الجديدة */}
                         <View>
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${isDark ? "text-slate-200" : "text-slate-700"
-                                    }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{ textAlign: "right" }}>
                                 كلمة المرور الجديدة
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${errors.password
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                            ? "border-slate-700 bg-slate-900/60"
-                                            : "border-slate-200 bg-slate-50"
+                                        ? "border-error bg-error-muted"
+                                        : "border-border bg-input"
                                     }`}>
                                 <TextInput
                                     value={newPassword}
                                     onChangeText={setNewPassword}
                                     placeholder="••••••••"
-                                    placeholderTextColor={isDark ? "#64748b" : "#94a3b8"}
+                                    placeholderTextColor={colors.mutedForeground}
                                     secureTextEntry={!showPassword}
-                                    className={`flex-1 font-sans-medium text-base ${isDark ? "text-white" : "text-slate-900"
-                                        }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{ textAlign: "right" }}
                                 />
                                 <Pressable
@@ -137,13 +128,13 @@ const ResetPasswordScreen = () => {
                                     <Ionicons
                                         name={showPassword ? "eye-outline" : "eye-off-outline"}
                                         size={22}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
+                                        color={colors.mutedForeground}
                                     />
                                 </Pressable>
                             </View>
                             {errors.password ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{ textAlign: "right" }}>
                                     {errors.password}
                                 </Text>
@@ -153,26 +144,22 @@ const ResetPasswordScreen = () => {
                         {/* حقل تأكيد كلمة المرور */}
                         <View className="mt-4">
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${isDark ? "text-slate-200" : "text-slate-700"
-                                    }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{ textAlign: "right" }}>
                                 تأكيد كلمة المرور
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${errors.confirmPassword
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                            ? "border-slate-700 bg-slate-900/60"
-                                            : "border-slate-200 bg-slate-50"
+                                        ? "border-error bg-error-muted"
+                                        : "border-border bg-input"
                                     }`}>
                                 <TextInput
                                     value={confirmPassword}
                                     onChangeText={setConfirmPassword}
                                     placeholder="••••••••"
-                                    placeholderTextColor={isDark ? "#64748b" : "#94a3b8"}
+                                    placeholderTextColor={colors.mutedForeground}
                                     secureTextEntry={!showConfirmPassword}
-                                    className={`flex-1 font-sans-medium text-base ${isDark ? "text-white" : "text-slate-900"
-                                        }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{ textAlign: "right" }}
                                 />
                                 <Pressable
@@ -181,13 +168,13 @@ const ResetPasswordScreen = () => {
                                     <Ionicons
                                         name={showConfirmPassword ? "eye-outline" : "eye-off-outline"}
                                         size={22}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
+                                        color={colors.mutedForeground}
                                     />
                                 </Pressable>
                             </View>
                             {errors.confirmPassword ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{ textAlign: "right" }}>
                                     {errors.confirmPassword}
                                 </Text>
@@ -198,12 +185,12 @@ const ResetPasswordScreen = () => {
                         <Pressable
                             disabled={isPending}
                             onPress={handleReset}
-                            className={`mt-6 h-14 w-full items-center justify-center rounded-2xl bg-main shadow-md ${isPending ? "opacity-70" : ""
+                            className={`mt-6 h-14 w-full items-center justify-center rounded-2xl bg-primary shadow-md ${isPending ? "opacity-70" : ""
                                 }`}>
                             {isPending ? (
-                                <ActivityIndicator size="small" color="#ffffff" />
+                                <ActivityIndicator size="small" color={colors.primaryForeground} />
                             ) : (
-                                <Text className="font-sans-bold text-base text-white">
+                                <Text className="font-sans-bold text-base text-primary-foreground">
                                     حفظ كلمة المرور الجديدة
                                 </Text>
                             )}

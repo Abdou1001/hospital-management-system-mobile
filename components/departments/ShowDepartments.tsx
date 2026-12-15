@@ -1,6 +1,4 @@
 import DepartmentCardSkeleton from "@/components/skeletons/DepartmentCardSkeleton";
-import images from "@/constants/images";
-import {useThemeStore} from "@/store/theme.store";
 import React from "react";
 import {Text, View} from "react-native";
 import CardDepartment from "./CardDepartment";
@@ -39,7 +37,6 @@ const ShowDepartments: React.FC<ShowDepartmentsProps> = ({
     isLoading,
     limit,
 }) => {
-    const {isDark} = useThemeStore();
     // Loading
     if (isLoading) {
         return <DepartmentCardSkeleton count={limit || 6} />;
@@ -56,15 +53,12 @@ const ShowDepartments: React.FC<ShowDepartmentsProps> = ({
     // لا توجد أقسام
     if (list.length === 0) {
         return (
-            <View
-                className={`mt-4 items-center justify-center rounded-3xl border ${isDark ? "border-white/50 bg-slate-800" : "border-border bg-card"}  px-6 py-8`}>
-                <Text
-                    className={`mt-3 text-lg font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
+            <View className="mt-4 items-center justify-center rounded-3xl border border-border bg-card px-6 py-8">
+                <Text className="mt-3 text-lg font-sans-bold text-foreground">
                     لا توجد أقسام
                 </Text>
 
-                <Text
-                    className={`mt-1 text-center text-sm font-sans-medium  ${isDark ? "text-gray-400" : "text-muted-foreground"}`}>
+                <Text className="mt-1 text-center text-sm font-sans-medium text-muted-foreground">
                     لا توجد أقسام متاحة حاليًا
                 </Text>
             </View>
@@ -86,6 +80,7 @@ const ShowDepartments: React.FC<ShowDepartmentsProps> = ({
                         id={id}
                         name={name}
                         image={imageSource}
+                        imageCacheKey={`department:${id}:${item.image_updated_at || item.updated_at || item.path_image || item.image_url || item.image || "default"}`}
                     />
                 );
             })}

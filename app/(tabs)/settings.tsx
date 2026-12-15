@@ -13,12 +13,14 @@ import React from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
+import { useSemanticColors } from "@/constants/semantic-colors";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 const Settings = () => {
     const { user, isAuthenticated, isLoading } = useAuth();
     const { refetch, isRefetching } = useCurrentUser();
+    const colors = useSemanticColors();
 
     return (
         <ScrollView
@@ -27,11 +29,11 @@ const Settings = () => {
                 <RefreshControl
                     refreshing={isRefetching}
                     onRefresh={refetch}
-                    colors={["#10b981"]}
-                    tintColor="#10b981"
+                    colors={[colors.primary]}
+                    tintColor={colors.primary}
                 />
             }
-            className="flex-1 bg-background dark:bg-slate-900 p-5">
+            className="flex-1 bg-background p-5">
             <SafeAreaView className="flex-1 mb-20">
                 {/* العنوان الرئيسي */}
                 <SectionTitle title="الإعدادات" icon={icons.setting} />

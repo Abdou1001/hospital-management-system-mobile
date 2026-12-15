@@ -1,138 +1,41 @@
 import React from "react";
-import { View } from "react-native";
+import {View} from "react-native";
 import SkeletonWrapper from "./SkeletonWrapper";
-import { useThemeStore } from "@/store/theme.store";
 
 interface DoctorCardSkeletonProps {
     count?: number;
 }
 
-const SingleDoctorSkeleton = ({ isDark }: { isDark: boolean }) => (
-    <View
-        className={`w-full overflow-hidden rounded-3xl mt-3 border p-3.5 ${
-            isDark ? "border-slate-700/60 bg-slate-800/40" : "border-slate-100 bg-white"
-        }`}>
-        {/* Top row */}
-        <View style={{ flexDirection: "row-reverse", alignItems: "flex-start" }}>
-            {/* Image placeholder */}
-            <View
-                style={{
-                    width: 105,
-                    height: 120,
-                    borderRadius: 16,
-                    backgroundColor: "#000",
-                }}
-            />
+const Block = ({className}: {className: string}) => <View className={`bg-foreground ${className}`}/>;
 
-            {/* Info placeholder */}
-            <View style={{ marginRight: 12, flex: 1 }}>
-                {/* Doctor Name */}
-                <View
-                    style={{
-                        width: "75%",
-                        height: 18,
-                        borderRadius: 6,
-                        backgroundColor: "#000",
-                        marginBottom: 10,
-                        alignSelf: "flex-end",
-                    }}
-                />
-
-                {/* Department badge */}
-                <View
-                    style={{
-                        width: 90,
-                        height: 22,
-                        borderRadius: 11,
-                        backgroundColor: "#000",
-                        marginBottom: 10,
-                        alignSelf: "flex-end",
-                    }}
-                />
-
-                {/* Rating / Experience pills */}
-                <View
-                    style={{
-                        flexDirection: "row-reverse",
-                        gap: 6,
-                        marginBottom: 8,
-                    }}>
-                    <View
-                        style={{
-                            width: 60,
-                            height: 18,
-                            borderRadius: 6,
-                            backgroundColor: "#000",
-                        }}
-                    />
-                    <View
-                        style={{
-                            width: 70,
-                            height: 18,
-                            borderRadius: 6,
-                            backgroundColor: "#000",
-                        }}
-                    />
+const SingleDoctorSkeleton = () => (
+    <View className="mt-3 w-full overflow-hidden rounded-3xl border border-border bg-card p-3.5">
+        <View className="flex-row-reverse items-start">
+            <Block className="h-[120px] w-[105px] rounded-2xl"/>
+            <View className="mr-3 flex-1">
+                <Block className="mb-2.5 h-[18px] w-3/4 self-end rounded-md"/>
+                <Block className="mb-2.5 h-[22px] w-[90px] self-end rounded-full"/>
+                <View className="mb-2 flex-row-reverse gap-1.5">
+                    <Block className="h-[18px] w-[60px] rounded-md"/>
+                    <Block className="h-[18px] w-[70px] rounded-md"/>
                 </View>
-
-                {/* Fee text */}
-                <View
-                    style={{
-                        width: "50%",
-                        height: 14,
-                        borderRadius: 4,
-                        backgroundColor: "#000",
-                        alignSelf: "flex-end",
-                    }}
-                />
+                <Block className="h-3.5 w-1/2 self-end rounded"/>
             </View>
         </View>
-
-        {/* Bio text lines */}
-        <View style={{ marginTop: 12, gap: 6 }}>
-            <View
-                style={{
-                    width: "100%",
-                    height: 12,
-                    borderRadius: 4,
-                    backgroundColor: "#000",
-                }}
-            />
-            <View
-                style={{
-                    width: "70%",
-                    height: 12,
-                    borderRadius: 4,
-                    backgroundColor: "#000",
-                    alignSelf: "flex-end",
-                }}
-            />
+        <View className="mt-3 gap-1.5">
+            <Block className="h-3 w-full rounded"/>
+            <Block className="h-3 w-[70%] self-end rounded"/>
         </View>
-
-        {/* Action Button */}
-        <View
-            style={{
-                marginTop: 12,
-                height: 42,
-                borderRadius: 16,
-                backgroundColor: "#000",
-                width: "100%",
-            }}
-        />
+        <Block className="mt-3 h-[42px] w-full rounded-2xl"/>
     </View>
 );
 
-export const DoctorCardSkeleton: React.FC<DoctorCardSkeletonProps> = ({ count = 1 }) => {
-    const { isDark } = useThemeStore();
-    const items = Array.from({ length: count });
+export const DoctorCardSkeleton: React.FC<DoctorCardSkeletonProps> = ({count = 1}) => {
+    const items = Array.from({length: count});
 
     return (
         <View className="w-full gap-4">
-            {items.map((_, index) => (
-                <SkeletonWrapper key={index}>
-                    <SingleDoctorSkeleton isDark={isDark} />
-                </SkeletonWrapper>
-            ))}
+            {items.map((_, index) => <SkeletonWrapper key={index}><SingleDoctorSkeleton/></SkeletonWrapper>)}
         </View>
     );
 };

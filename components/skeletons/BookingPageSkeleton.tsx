@@ -1,171 +1,34 @@
 import React from "react";
-import { View, ScrollView } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import {StyleProp, View, ViewStyle} from "react-native";
+import {SafeAreaView} from "react-native-safe-area-context";
 import SkeletonWrapper from "./SkeletonWrapper";
-import { useThemeStore } from "@/store/theme.store";
 
-export const BookingPageSkeleton: React.FC = () => {
-    const { isDark } = useThemeStore();
+const Block = ({className, style}: {className: string; style?: StyleProp<ViewStyle>}) => <View className={`bg-foreground ${className}`} style={style}/>;
 
-    return (
-        <View className="flex-1 bg-background dark:bg-slate-900">
-            <SafeAreaView className="flex-1 p-5">
-                <SkeletonWrapper>
-                    <View className="flex-1">
-                        {/* Header bar */}
-                        <View
-                            style={{
-                                flexDirection: "row",
-                                alignItems: "center",
-                                justifyContent: "space-between",
-                                marginBottom: 16,
-                            }}>
-                            <View
-                                style={{
-                                    width: 40,
-                                    height: 40,
-                                    borderRadius: 20,
-                                    backgroundColor: "#000",
-                                }}
-                            />
-                            <View
-                                style={{
-                                    width: 110,
-                                    height: 22,
-                                    borderRadius: 6,
-                                    backgroundColor: "#000",
-                                }}
-                            />
-                            <View style={{ width: 40 }} />
-                        </View>
-
-                        {/* Doctor Mini Card */}
-                        <View
-                            className={`rounded-3xl border p-4 mb-5 ${
-                                isDark
-                                    ? "border-slate-700/60 bg-slate-800/40"
-                                    : "border-slate-100 bg-white"
-                            }`}>
-                            <View
-                                style={{
-                                    flexDirection: "row-reverse",
-                                    alignItems: "center",
-                                    gap: 14,
-                                }}>
-                                <View
-                                    style={{
-                                        width: 64,
-                                        height: 64,
-                                        borderRadius: 16,
-                                        backgroundColor: "#000",
-                                    }}
-                                />
-                                <View style={{ flex: 1 }}>
-                                    <View
-                                        style={{
-                                            width: "70%",
-                                            height: 18,
-                                            borderRadius: 6,
-                                            backgroundColor: "#000",
-                                            alignSelf: "flex-end",
-                                            marginBottom: 8,
-                                        }}
-                                    />
-                                    <View
-                                        style={{
-                                            width: "45%",
-                                            height: 14,
-                                            borderRadius: 4,
-                                            backgroundColor: "#000",
-                                            alignSelf: "flex-end",
-                                        }}
-                                    />
-                                </View>
-                            </View>
-                        </View>
-
-                        {/* Form Skeleton Card */}
-                        <View
-                            className={`rounded-3xl border p-5 ${
-                                isDark
-                                    ? "border-slate-700/60 bg-slate-800/40"
-                                    : "border-slate-100 bg-white"
-                            }`}>
-                            {/* Schedule picker input */}
-                            <View
-                                style={{
-                                    width: 100,
-                                    height: 14,
-                                    borderRadius: 4,
-                                    backgroundColor: "#000",
-                                    alignSelf: "flex-end",
-                                    marginBottom: 8,
-                                }}
-                            />
-                            <View
-                                style={{
-                                    height: 52,
-                                    borderRadius: 16,
-                                    backgroundColor: "#000",
-                                    marginBottom: 16,
-                                }}
-                            />
-
-                            {/* Date input */}
-                            <View
-                                style={{
-                                    width: 90,
-                                    height: 14,
-                                    borderRadius: 4,
-                                    backgroundColor: "#000",
-                                    alignSelf: "flex-end",
-                                    marginBottom: 8,
-                                }}
-                            />
-                            <View
-                                style={{
-                                    height: 52,
-                                    borderRadius: 16,
-                                    backgroundColor: "#000",
-                                    marginBottom: 16,
-                                }}
-                            />
-
-                            {/* Patient Name input */}
-                            <View
-                                style={{
-                                    width: 80,
-                                    height: 14,
-                                    borderRadius: 4,
-                                    backgroundColor: "#000",
-                                    alignSelf: "flex-end",
-                                    marginBottom: 8,
-                                }}
-                            />
-                            <View
-                                style={{
-                                    height: 52,
-                                    borderRadius: 16,
-                                    backgroundColor: "#000",
-                                    marginBottom: 16,
-                                }}
-                            />
-
-                            {/* Submit Button */}
-                            <View
-                                style={{
-                                    height: 52,
-                                    borderRadius: 16,
-                                    backgroundColor: "#000",
-                                    marginTop: 10,
-                                }}
-                            />
+export const BookingPageSkeleton: React.FC = () => (
+    <View className="flex-1 bg-background">
+        <SafeAreaView className="flex-1 p-5">
+            <SkeletonWrapper>
+                <View className="flex-1">
+                    <View className="mb-4 flex-row items-center justify-between">
+                        <Block className="size-10 rounded-full"/>
+                        <Block className="h-[22px] w-[110px] rounded-md"/>
+                        <View className="w-10"/>
+                    </View>
+                    <View className="mb-5 rounded-3xl border border-border bg-card p-4">
+                        <View className="flex-row-reverse items-center gap-3.5">
+                            <Block className="size-16 rounded-2xl"/>
+                            <View className="flex-1"><Block className="mb-2 h-[18px] w-[70%] self-end rounded-md"/><Block className="h-3.5 w-[45%] self-end rounded"/></View>
                         </View>
                     </View>
-                </SkeletonWrapper>
-            </SafeAreaView>
-        </View>
-    );
-};
+                    <View className="rounded-3xl border border-border bg-card p-5">
+                        {[100, 90, 80].map((width) => <View key={width} className="mb-4"><Block className="mb-2 h-3.5 rounded" style={{width}}/><Block className="h-[52px] w-full rounded-2xl"/></View>)}
+                        <Block className="mt-2 h-[52px] w-full rounded-2xl"/>
+                    </View>
+                </View>
+            </SkeletonWrapper>
+        </SafeAreaView>
+    </View>
+);
 
 export default BookingPageSkeleton;

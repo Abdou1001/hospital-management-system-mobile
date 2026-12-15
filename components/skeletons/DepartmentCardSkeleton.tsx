@@ -1,54 +1,28 @@
 import React from "react";
-import { View } from "react-native";
+import {View} from "react-native";
 import SkeletonWrapper from "./SkeletonWrapper";
-import { useThemeStore } from "@/store/theme.store";
 
 interface DepartmentCardSkeletonProps {
     count?: number;
 }
 
-const SingleDepartmentSkeleton = ({ isDark }: { isDark: boolean }) => (
-    <View
-        className={`w-[30%] items-center justify-center py-3.5 px-1 rounded-2xl border ${
-            isDark
-                ? "border-slate-700/60 bg-slate-800/40"
-                : "border-slate-100 bg-white"
-        }`}>
-        {/* Icon placeholder */}
-        <View
-            style={{
-                width: 46,
-                height: 46,
-                borderRadius: 12,
-                backgroundColor: "#000",
-                marginBottom: 8,
-            }}
-        />
-        {/* Name line */}
-        <View
-            style={{
-                width: "75%",
-                height: 10,
-                borderRadius: 4,
-                backgroundColor: "#000",
-            }}
-        />
+const Block = ({className}: {className: string}) => <View className={`bg-foreground ${className}`}/>;
+
+const SingleDepartmentSkeleton = () => (
+    <View className="w-[30%] items-center justify-center rounded-2xl border border-border bg-card px-1 py-3.5">
+        <Block className="mb-2 size-[46px] rounded-xl"/>
+        <Block className="h-2.5 w-3/4 rounded"/>
     </View>
 );
 
-export const DepartmentCardSkeleton: React.FC<DepartmentCardSkeletonProps> = ({
-    count = 6,
-}) => {
-    const { isDark } = useThemeStore();
-    const items = Array.from({ length: count });
+export const DepartmentCardSkeleton: React.FC<DepartmentCardSkeletonProps> = ({count = 6}) => {
+    const items = Array.from({length: count});
 
     return (
         <View className="w-full">
             <SkeletonWrapper>
                 <View className="flex-row-reverse flex-wrap justify-between gap-y-4">
-                    {items.map((_, index) => (
-                        <SingleDepartmentSkeleton key={index} isDark={isDark} />
-                    ))}
+                    {items.map((_, index) => <SingleDepartmentSkeleton key={index}/>) }
                 </View>
             </SkeletonWrapper>
         </View>

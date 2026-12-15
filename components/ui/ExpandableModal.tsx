@@ -1,4 +1,4 @@
-import {useThemeStore} from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {Ionicons} from "@expo/vector-icons";
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import Toast from "react-native-toast-message";
@@ -58,14 +58,14 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
     onClose,
     title,
     iconName = "create-outline",
-    iconColor = "#10b981",
-    iconBgClass = "bg-main/15",
+    iconColor,
+    iconBgClass = "bg-primary-muted",
     children,
     subtitle,
     allowManualExpand = true,
     overlay,
 }) => {
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const insets = useSafeAreaInsets();
     const {height: screenHeight} = useWindowDimensions();
 
@@ -300,7 +300,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                     <TouchableWithoutFeedback onPress={handleBackdropPress}>
                         <Animated.View
                             style={backdropAnimatedStyle}
-                            className="absolute inset-0 bg-black/60"
+                            className="absolute inset-0 bg-foreground/60"
                         />
                     </TouchableWithoutFeedback>
 
@@ -313,21 +313,17 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                                     height: screenHeight,
                                 },
                             ]}
-                            className={`w-full border-t px-6 ${
-                                isDark
-                                    ? "border-slate-800 bg-slate-900"
-                                    : "border-slate-100 bg-white"
-                            }`}>
+                            className="w-full border-t border-border bg-card px-6">
                             {/* Gesture Drag Handle Header Area */}
                             <GestureDetector gesture={panGesture}>
                                 <View className="w-full">
                                     {/* Top Indicator Pill */}
                                     <View className="items-center justify-center pb-2.5 pt-1.5">
-                                        <View className="h-1.5 w-14 rounded-full bg-slate-300 dark:bg-slate-700" />
+                                        <View className="h-1.5 w-14 rounded-full bg-disabled" />
                                     </View>
 
                                     {/* Modal Header */}
-                                    <View className="flex-row-reverse items-center justify-between pb-3.5 border-b border-border/60 dark:border-slate-800">
+                                    <View className="flex-row-reverse items-center justify-between border-b border-border/60 pb-3.5">
                                         {/* Right Side: Icon + Title */}
                                         <View className="flex-row-reverse items-center gap-2.5 flex-1 pl-2">
                                             <View
@@ -335,27 +331,23 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                                                 <Ionicons
                                                     name={iconName}
                                                     size={22}
-                                                    color={iconColor}
+                                                    color={iconColor ?? colors.primary}
                                                 />
                                             </View>
                                             <View className="items-end flex-1">
                                                 <Text
                                                     numberOfLines={1}
-                                                    className={`font-sans-bold text-lg ${
-                                                        isDark
-                                                            ? "text-white"
-                                                            : "text-slate-900"
-                                                    }`}>
+                                                    className="font-sans-bold text-lg text-foreground">
                                                     {title}
                                                 </Text>
                                                 {subtitle ? (
                                                     <Text
                                                         numberOfLines={1}
-                                                        className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400">
+                                                        className="font-sans-medium text-xs text-muted-foreground">
                                                         {subtitle}
                                                     </Text>
                                                 ) : (
-                                                    <Text className="font-sans-medium text-[11px] text-muted-foreground/70 dark:text-slate-500">
+                                                    <Text className="font-sans-medium text-[11px] text-muted-foreground/70">
                                                         {isFullscreen
                                                             ? "اسحب للأسفل للتصغير"
                                                             : "اسحب للأعلى للتكبير"}
@@ -375,7 +367,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                                                         left: 8,
                                                         right: 8,
                                                     }}
-                                                    className="size-9 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center active:opacity-70">
+                                                    className="size-9 items-center justify-center rounded-full bg-muted active:opacity-70">
                                                     <Ionicons
                                                         name={
                                                             isFullscreen
@@ -383,11 +375,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                                                                 : "expand-outline"
                                                         }
                                                         size={18}
-                                                        color={
-                                                            isDark
-                                                                ? "#94a3b8"
-                                                                : "#64748b"
-                                                        }
+                                                        color={colors.mutedForeground}
                                                     />
                                                 </Pressable>
                                             )}
@@ -400,15 +388,11 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                                                     left: 8,
                                                     right: 8,
                                                 }}
-                                                className="size-9 rounded-full bg-slate-100 dark:bg-slate-800 items-center justify-center active:opacity-70">
+                                                className="size-9 items-center justify-center rounded-full bg-muted active:opacity-70">
                                                 <Ionicons
                                                     name="close"
                                                     size={20}
-                                                    color={
-                                                        isDark
-                                                            ? "#94a3b8"
-                                                            : "#64748b"
-                                                    }
+                                                    color={colors.mutedForeground}
                                                 />
                                             </Pressable>
                                         </View>

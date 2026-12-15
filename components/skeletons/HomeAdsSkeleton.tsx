@@ -1,5 +1,5 @@
 import React from "react";
-import { View } from "react-native";
+import {View} from "react-native";
 import SkeletonWrapper from "./SkeletonWrapper";
 
 interface HomeAdsSkeletonProps {
@@ -7,62 +7,19 @@ interface HomeAdsSkeletonProps {
     height?: number;
 }
 
-export const HomeAdsSkeleton: React.FC<HomeAdsSkeletonProps> = ({
-    width,
-    height = 160,
-}) => {
-    return (
-        <View className="mt-3 w-full">
-            <SkeletonWrapper>
-                <View className="w-full">
-                    {/* Main Banner Card */}
-                    <View
-                        style={{
-                            width: width || "100%",
-                            height: height,
-                            borderRadius: 24,
-                            backgroundColor: "#000",
-                        }}
-                    />
-
-                    {/* Pagination Dots */}
-                    <View
-                        style={{
-                            flexDirection: "row",
-                            justifyContent: "center",
-                            alignItems: "center",
-                            marginTop: 12,
-                            gap: 8,
-                        }}>
-                        <View
-                            style={{
-                                width: 20,
-                                height: 8,
-                                borderRadius: 4,
-                                backgroundColor: "#000",
-                            }}
-                        />
-                        <View
-                            style={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: 4,
-                                backgroundColor: "#000",
-                            }}
-                        />
-                        <View
-                            style={{
-                                width: 8,
-                                height: 8,
-                                borderRadius: 4,
-                                backgroundColor: "#000",
-                            }}
-                        />
-                    </View>
+export const HomeAdsSkeleton: React.FC<HomeAdsSkeletonProps> = ({width, height = 160}) => (
+    <View className="mt-3 w-full">
+        <SkeletonWrapper>
+            <View className="w-full">
+                <View className="w-full rounded-3xl bg-foreground" style={{width: width || "100%", height}}/>
+                <View className="mt-3 flex-row items-center justify-center gap-2">
+                    <View className="h-2 w-5 rounded bg-foreground"/>
+                    <View className="size-2 rounded bg-foreground"/>
+                    <View className="size-2 rounded bg-foreground"/>
                 </View>
-            </SkeletonWrapper>
-        </View>
-    );
-};
+            </View>
+        </SkeletonWrapper>
+    </View>
+);
 
 export default HomeAdsSkeleton;

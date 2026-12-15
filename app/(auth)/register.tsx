@@ -18,14 +18,14 @@ import DatePickerInput from "@/components/ui/DatePickerInput";
 import {useRegister} from "@/hooks/auth/useRegister";
 import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {toast} from "@/lib/toast";
-import {useThemeStore} from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {registerSchema} from "@/validation/auth/schemas/register.schema";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
 const RegisterScreen = () => {
     const router = useRouter();
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const {mutate: registerMutate, isPending} = useRegister();
     const {checkOnline} = useOnlineGuard();
 
@@ -104,7 +104,7 @@ const RegisterScreen = () => {
     };
 
     return (
-        <View className="flex-1 bg-background dark:bg-slate-900">
+        <View className="flex-1 bg-background">
             <ScrollView
                 contentContainerStyle={{flexGrow: 1}}
                 keyboardShouldPersistTaps="handled"
@@ -115,23 +115,16 @@ const RegisterScreen = () => {
 
                 {/* كارت فورم إنشاء الحساب */}
                 <SafeAreaView className="flex-1 px-6 -mt-8 pb-10">
-                    <View
-                        className={`w-full rounded-3xl border p-6 shadow-sm ${
-                            isDark
-                                ? "border-slate-800 bg-slate-800/90"
-                                : "border-slate-100 bg-white"
-                        }`}>
+                    <View className="w-full rounded-3xl border border-border bg-card p-6 shadow-sm">
                         {/* العنوان */}
                         <Text
-                            className={`font-sans-bold text-2xl ${
-                                isDark ? "text-white" : "text-slate-800"
-                            }`}
+                            className="font-sans-bold text-2xl text-foreground"
                             style={{textAlign: "right"}}>
                             إنشاء حساب جديد
                         </Text>
 
                         <Text
-                            className="mt-1.5 font-sans-medium text-sm text-muted-foreground dark:text-slate-400"
+                            className="mt-1.5 font-sans-medium text-sm text-muted-foreground"
                             style={{textAlign: "right"}}>
                             يرجى أدخال البيانات التالية لإنشاء حسابك
                         </Text>
@@ -139,36 +132,26 @@ const RegisterScreen = () => {
                         {/* حقل 1: الاسم الكامل */}
                         <View className="mt-5">
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-700"
-                                }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{textAlign: "right"}}>
                                 الاسم الكامل (الاسم الرباعي)
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
-                                    errors.full_name
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                          ? "border-slate-700 bg-slate-900/60"
-                                          : "border-slate-200 bg-slate-50"
+                                    errors.full_name ? "border-error bg-error-muted" : "border-border bg-input"
                                 }`}>
                                 <TextInput
                                     value={fullName}
                                     onChangeText={setFullName}
                                     placeholder="أدخل الاسم الكامل"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
-                                    className={`flex-1 font-sans-medium text-base ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}
+                                    placeholderTextColor={colors.mutedForeground}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{textAlign: "right"}}
                                 />
                             </View>
                             {errors.full_name ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{textAlign: "right"}}>
                                     {errors.full_name}
                                 </Text>
@@ -178,37 +161,27 @@ const RegisterScreen = () => {
                         {/* حقل 2: رقم الهاتف */}
                         <View className="mt-4">
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-700"
-                                }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{textAlign: "right"}}>
                                 رقم الهاتف
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
-                                    errors.phone_number
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                          ? "border-slate-700 bg-slate-900/60"
-                                          : "border-slate-200 bg-slate-50"
+                                    errors.phone_number ? "border-error bg-error-muted" : "border-border bg-input"
                                 }`}>
                                 <TextInput
                                     value={phoneNumber}
                                     onChangeText={setPhoneNumber}
                                     placeholder="7xxxxxxxx"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
+                                    placeholderTextColor={colors.mutedForeground}
                                     keyboardType="phone-pad"
-                                    className={`flex-1 font-sans-medium text-base ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{textAlign: "right"}}
                                 />
                             </View>
                             {errors.phone_number ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{textAlign: "right"}}>
                                     {errors.phone_number}
                                 </Text>
@@ -218,38 +191,28 @@ const RegisterScreen = () => {
                         {/* حقل 3: البريد الإلكتروني (اختياري) */}
                         <View className="mt-4">
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-700"
-                                }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{textAlign: "right"}}>
                                 البريد الإلكتروني (اختياري)
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
-                                    errors.email
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                          ? "border-slate-700 bg-slate-900/60"
-                                          : "border-slate-200 bg-slate-50"
+                                    errors.email ? "border-error bg-error-muted" : "border-border bg-input"
                                 }`}>
                                 <TextInput
                                     value={email}
                                     onChangeText={setEmail}
                                     placeholder="example@domain.com"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
+                                    placeholderTextColor={colors.mutedForeground}
                                     keyboardType="email-address"
                                     autoCapitalize="none"
-                                    className={`flex-1 font-sans-medium text-base ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{textAlign: "right"}}
                                 />
                             </View>
                             {errors.email ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{textAlign: "right"}}>
                                     {errors.email}
                                 </Text>
@@ -272,29 +235,21 @@ const RegisterScreen = () => {
                             {/* النوع */}
                             <View className="flex-1">
                                 <Text
-                                    className={`mb-2 font-sans-bold text-sm ${
-                                        isDark
-                                            ? "text-slate-200"
-                                            : "text-slate-700"
-                                    }`}
+                                    className="mb-2 font-sans-bold text-sm text-foreground"
                                     style={{textAlign: "right"}}>
                                     النوع
                                 </Text>
-                                <View className="h-14 w-full flex-row rounded-2xl bg-slate-100 dark:bg-slate-900/60 p-1 border border-slate-200 dark:border-slate-700">
+                                <View className="h-14 w-full flex-row rounded-2xl bg-muted p-1 border border-border">
                                     <Pressable
                                         onPress={() => setGender("أنثى")}
                                         className={`flex-1 items-center justify-center rounded-xl ${
                                             gender === "أنثى"
-                                                ? "bg-main shadow-sm"
+                                                ? "bg-primary shadow-sm"
                                                 : "bg-transparent"
                                         }`}>
                                         <Text
                                             className={`font-sans-bold text-sm ${
-                                                gender === "أنثى"
-                                                    ? "text-white"
-                                                    : isDark
-                                                      ? "text-slate-400"
-                                                      : "text-slate-600"
+                                                gender === "أنثى" ? "text-primary-foreground" : "text-muted-foreground"
                                             }`}>
                                             أنثى
                                         </Text>
@@ -303,16 +258,12 @@ const RegisterScreen = () => {
                                         onPress={() => setGender("ذكر")}
                                         className={`flex-1 items-center justify-center rounded-xl ${
                                             gender === "ذكر"
-                                                ? "bg-main shadow-sm"
+                                                ? "bg-primary shadow-sm"
                                                 : "bg-transparent"
                                         }`}>
                                         <Text
                                             className={`font-sans-bold text-sm ${
-                                                gender === "ذكر"
-                                                    ? "text-white"
-                                                    : isDark
-                                                      ? "text-slate-400"
-                                                      : "text-slate-600"
+                                                gender === "ذكر" ? "text-primary-foreground" : "text-muted-foreground"
                                             }`}>
                                             ذكر
                                         </Text>
@@ -320,7 +271,7 @@ const RegisterScreen = () => {
                                 </View>
                                 {errors.gender ? (
                                     <Text
-                                        className="mt-1 font-sans-medium text-xs text-red-500"
+                                        className="mt-1 font-sans-medium text-xs text-error"
                                         style={{textAlign: "right"}}>
                                         {errors.gender}
                                     </Text>
@@ -331,31 +282,21 @@ const RegisterScreen = () => {
                         {/* حقل 5: كلمة المرور */}
                         <View className="mt-4">
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-700"
-                                }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{textAlign: "right"}}>
                                 كلمة المرور
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
-                                    errors.password
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                          ? "border-slate-700 bg-slate-900/60"
-                                          : "border-slate-200 bg-slate-50"
+                                    errors.password ? "border-error bg-error-muted" : "border-border bg-input"
                                 }`}>
                                 <TextInput
                                     value={password}
                                     onChangeText={setPassword}
                                     placeholder="••••••••"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
+                                    placeholderTextColor={colors.mutedForeground}
                                     secureTextEntry={!showPassword}
-                                    className={`flex-1 font-sans-medium text-base ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{textAlign: "right"}}
                                 />
                                 <Pressable
@@ -370,13 +311,13 @@ const RegisterScreen = () => {
                                                 : "eye-off-outline"
                                         }
                                         size={22}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
+                                        color={colors.mutedForeground}
                                     />
                                 </Pressable>
                             </View>
                             {errors.password ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{textAlign: "right"}}>
                                     {errors.password}
                                 </Text>
@@ -386,31 +327,21 @@ const RegisterScreen = () => {
                         {/* حقل 6: تأكيد كلمة المرور */}
                         <View className="mt-4">
                             <Text
-                                className={`mb-2 font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-700"
-                                }`}
+                                className="mb-2 font-sans-bold text-sm text-foreground"
                                 style={{textAlign: "right"}}>
                                 تأكيد كلمة المرور
                             </Text>
                             <View
                                 className={`h-14 w-full flex-row-reverse items-center rounded-2xl border px-4 ${
-                                    errors.confirmPassword
-                                        ? "border-red-500 bg-red-50/20"
-                                        : isDark
-                                          ? "border-slate-700 bg-slate-900/60"
-                                          : "border-slate-200 bg-slate-50"
+                                    errors.confirmPassword ? "border-error bg-error-muted" : "border-border bg-input"
                                 }`}>
                                 <TextInput
                                     value={confirmPassword}
                                     onChangeText={setConfirmPassword}
                                     placeholder="••••••••"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
+                                    placeholderTextColor={colors.mutedForeground}
                                     secureTextEntry={!showConfirmPassword}
-                                    className={`flex-1 font-sans-medium text-base ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}
+                                    className="flex-1 font-sans-medium text-base text-foreground"
                                     style={{textAlign: "right"}}
                                 />
                                 <Pressable
@@ -427,13 +358,13 @@ const RegisterScreen = () => {
                                                 : "eye-off-outline"
                                         }
                                         size={22}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
+                                        color={colors.mutedForeground}
                                     />
                                 </Pressable>
                             </View>
                             {errors.confirmPassword ? (
                                 <Text
-                                    className="mt-1 font-sans-medium text-xs text-red-500"
+                                    className="mt-1 font-sans-medium text-xs text-error"
                                     style={{textAlign: "right"}}>
                                     {errors.confirmPassword}
                                 </Text>
@@ -444,24 +375,24 @@ const RegisterScreen = () => {
                         <Pressable
                             disabled={isPending}
                             onPress={handleRegister}
-                            className={`mt-6 h-14 w-full items-center justify-center rounded-2xl bg-main shadow-md ${
+                            className={`mt-6 h-14 w-full items-center justify-center rounded-2xl bg-primary shadow-md ${
                                 isPending ? "opacity-70" : ""
                             }`}>
                             {isPending ? (
                                 <ActivityIndicator
                                     size="small"
-                                    color="#ffffff"
+                                    color={colors.primaryForeground}
                                 />
                             ) : (
-                                <Text className="font-sans-bold text-base text-white">
+                                <Text className="font-sans-bold text-base text-primary-foreground">
                                     إنشاء حساب جديد
                                 </Text>
                             )}
                         </Pressable>
 
                         {/* فاصل والعودة لتسجيل الدخول */}
-                        <View className="mt-6 pt-5 border-t border-border dark:border-slate-700/80 items-center">
-                            <Text className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400">
+                        <View className="mt-6 pt-5 border-t border-border items-center">
+                            <Text className="font-sans-medium text-xs text-muted-foreground">
                                 لديك حساب بالفعل؟
                             </Text>
 
@@ -469,8 +400,8 @@ const RegisterScreen = () => {
                                 onPress={() =>
                                     router.push("/(auth)/login" as any)
                                 }
-                                className="mt-3 h-13 w-full items-center justify-center rounded-2xl border-2 border-main bg-transparent py-3.5">
-                                <Text className="font-sans-bold text-sm text-main dark:text-green-400">
+                                className="mt-3 h-13 w-full items-center justify-center rounded-2xl border-2 border-primary bg-transparent py-3.5">
+                                <Text className="font-sans-bold text-sm text-primary">
                                     تسجيل الدخول
                                 </Text>
                             </Pressable>

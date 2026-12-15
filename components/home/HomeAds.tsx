@@ -4,13 +4,13 @@ import { useThemeStore } from "@/store/theme.store";
 import React, { useEffect, useRef, useState } from "react";
 import {
     FlatList,
-    Image,
     NativeScrollEvent,
     NativeSyntheticEvent,
     Pressable,
     View,
 } from "react-native";
 import HomeAdsSkeleton from "@/components/skeletons/HomeAdsSkeleton";
+import CachedImage from "@/components/shared/CachedImage";
 import AdImageModal from "./AdImageModal";
 import { getAdImageSource } from "@/utils/adImage";
 export { getAdImageSource };
@@ -128,14 +128,18 @@ const HomeAds = () => {
                                 }}>
                                 <Pressable
                                     onPress={() => handlePress(item)}
-                                    className="overflow-hidden rounded-3xl bg-slate-200 dark:bg-slate-800"
+                                    className={`overflow-hidden rounded-3xl ${
+                                        isDark ? "bg-slate-800" : "bg-slate-200"
+                                    }`}
                                     style={{
                                         width: CARD_WIDTH,
                                         height: CARD_HEIGHT,
                                     }}>
-                                    <Image
+                                    <CachedImage
                                         source={getAdImageSource(item)}
-                                        resizeMode="cover"
+                                        fallbackSource={images.ad_1}
+                                        cacheKey={`ad:${item.ad_id || item.id || "fallback"}:${item.image_updated_at || item.updated_at || item.image_url || item.path_image || item.image || item.url || "default"}`}
+                                        contentFit="cover"
                                         className="size-full"
                                     />
                                 </Pressable>

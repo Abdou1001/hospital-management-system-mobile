@@ -1,5 +1,5 @@
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {User} from "@/store/auth.store";
-import {useThemeStore} from "@/store/theme.store";
 import {Ionicons} from "@expo/vector-icons";
 import React, {useState} from "react";
 import {Pressable, Text, View} from "react-native";
@@ -12,8 +12,7 @@ interface UserProfileCardProps {
 }
 
 const UserProfileCard: React.FC<UserProfileCardProps> = ({user}) => {
-    const {isDark} = useThemeStore();
-
+    const colors = useSemanticColors();
     const [isEditProfileOpen, setIsEditProfileOpen] = useState(false);
     const [isChangePhoneOpen, setIsChangePhoneOpen] = useState(false);
     const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
@@ -34,229 +33,93 @@ const UserProfileCard: React.FC<UserProfileCardProps> = ({user}) => {
 
     return (
         <>
-            <Text className="text-sm font-sans-semibold text-muted-foreground dark:text-slate-400 text-right mb-3 px-1">
+            <Text className="mb-3 px-1 text-right font-sans-semibold text-sm text-muted-foreground">
                 معلومات عن الحساب
             </Text>
-            <View
-                className={`w-full rounded-3xl border p-5 shadow-sm mb-5 ${
-                    isDark
-                        ? "border-slate-800 bg-slate-800/90"
-                        : "border-slate-100 bg-white"
-                }`}>
-                {/* Header: Avatar, Name & Role */}
-                <View className="flex-row-reverse items-center gap-4 pb-4 border-b border-border dark:border-slate-700/70">
-                    <View className="size-16 rounded-2xl bg-main/15 border-2 border-main/30 items-center justify-center">
-                        <Ionicons name="person" size={32} color="#10b981" />
+            <View className="mb-5 w-full rounded-3xl border border-border bg-card p-5 shadow-sm">
+                <View className="flex-row-reverse items-center gap-4 border-b border-border pb-4">
+                    <View className="size-16 items-center justify-center rounded-2xl border-2 border-primary/30 bg-primary-muted">
+                        <Ionicons name="person" size={32} color={colors.primary}/>
                     </View>
-
                     <View className="flex-1 items-end">
-                        <Text
-                            className={`font-sans-bold text-lg ${
-                                isDark ? "text-white" : "text-slate-900"
-                            }`}
-                            style={{textAlign: "right"}}>
+                        <Text className="font-sans-bold text-lg text-foreground" style={{textAlign: "right"}}>
                             {user.full_name || "مستخدم"}
                         </Text>
-
-                        {/* Role & Status Badges */}
-                        <View className="flex-row-reverse items-center gap-2 mt-1">
-                            <View className="rounded-full bg-main/15 px-2 py-0.5 border border-main/30">
-                                <Text className="font-sans-medium text-[11px] text-main dark:text-emerald-400">
-                                    {getRoleTitle(user.role)}
-                                </Text>
+                        <View className="mt-1 flex-row-reverse items-center gap-2">
+                            <View className="rounded-full border border-primary/30 bg-primary-muted px-2 py-0.5">
+                                <Text className="font-sans-medium text-[11px] text-primary">{getRoleTitle(user.role)}</Text>
                             </View>
-
-                            {user.is_active && (
-                                <View className="rounded-full bg-blue-500/10 px-2 py-0.5 border border-blue-500/20">
-                                    <Text className="font-sans-medium text-[11px] text-blue-600 dark:text-blue-400">
-                                        {user.is_active === "active"
-                                            ? "حساب نشط"
-                                            : user.is_active}
+                            {user.is_active ? (
+                                <View className="rounded-full border border-success/20 bg-success-muted px-2 py-0.5">
+                                    <Text className="font-sans-medium text-[11px] text-success">
+                                        {user.is_active === "active" ? "حساب نشط" : user.is_active}
                                     </Text>
                                 </View>
-                            )}
+                            ) : null}
                         </View>
                     </View>
                 </View>
 
-                {/* Details List */}
-                <View className="pt-4 space-y-3 gap-2.5">
-                    {/* Phone Number */}
-                    <View className="flex-row-reverse items-center justify-between">
-                        <View className="flex-row-reverse items-center gap-2">
-                            <View className="size-8 rounded-xl bg-slate-100 dark:bg-slate-700/60 items-center justify-center">
-                                <Ionicons
-                                    name="phone-portrait-outline"
-                                    size={16}
-                                    color={isDark ? "#94a3b8" : "#64748b"}
-                                />
-                            </View>
-                            <Text className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400">
-                                رقم الهاتف:
-                            </Text>
-                        </View>
-                        <Text
-                            className={`font-sans-bold text-sm ${
-                                isDark ? "text-slate-200" : "text-slate-800"
-                            }`}>
-                            {user.phone_number || "—"}
-                        </Text>
-                    </View>
-
-                    {/* Email (if exists) */}
-                    {user.email ? (
-                        <View className="flex-row-reverse items-center justify-between">
-                            <View className="flex-row-reverse items-center gap-2">
-                                <View className="size-8 rounded-xl bg-slate-100 dark:bg-slate-700/60 items-center justify-center">
-                                    <Ionicons
-                                        name="mail-outline"
-                                        size={16}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
-                                    />
-                                </View>
-                                <Text className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400">
-                                    البريد الإلكتروني:
-                                </Text>
-                            </View>
-                            <Text
-                                className={`font-sans-bold text-xs ${
-                                    isDark ? "text-slate-200" : "text-slate-800"
-                                }`}>
-                                {user.email}
-                            </Text>
-                        </View>
-                    ) : null}
-
-                    {/* Date of Birth */}
-                    {user.date_of_birth ? (
-                        <View className="flex-row-reverse items-center justify-between">
-                            <View className="flex-row-reverse items-center gap-2">
-                                <View className="size-8 rounded-xl bg-slate-100 dark:bg-slate-700/60 items-center justify-center">
-                                    <Ionicons
-                                        name="calendar-outline"
-                                        size={16}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
-                                    />
-                                </View>
-                                <Text className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400">
-                                    تاريخ الميلاد:
-                                </Text>
-                            </View>
-                            <Text
-                                className={`font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-800"
-                                }`}>
-                                {user.date_of_birth}
-                            </Text>
-                        </View>
-                    ) : null}
-
-                    {/* Gender */}
-                    {user.gender ? (
-                        <View className="flex-row-reverse items-center justify-between">
-                            <View className="flex-row-reverse items-center gap-2">
-                                <View className="size-8 rounded-xl bg-slate-100 dark:bg-slate-700/60 items-center justify-center">
-                                    <Ionicons
-                                        name="male-female-outline"
-                                        size={16}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
-                                    />
-                                </View>
-                                <Text className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400">
-                                    الجنس:
-                                </Text>
-                            </View>
-                            <Text
-                                className={`font-sans-bold text-sm ${
-                                    isDark ? "text-slate-200" : "text-slate-800"
-                                }`}>
-                                {user.gender}
-                            </Text>
-                        </View>
-                    ) : null}
+                <View className="gap-2.5 space-y-3 pt-4">
+                    <ProfileField label="رقم الهاتف:" value={user.phone_number || "—"} icon="phone-portrait-outline" colors={colors}/>
+                    {user.email ? <ProfileField label="البريد الإلكتروني:" value={user.email} icon="mail-outline" colors={colors} smallValue/> : null}
+                    {user.date_of_birth ? <ProfileField label="تاريخ الميلاد:" value={user.date_of_birth} icon="calendar-outline" colors={colors}/> : null}
+                    {user.gender ? <ProfileField label="الجنس:" value={user.gender} icon="male-female-outline" colors={colors}/> : null}
                 </View>
 
-                {/* Account Actions Buttons */}
-                <View className="mt-5 pt-4 border-t border-border dark:border-slate-700/70 gap-2.5">
-                    {/* تعديل البيانات الشخصية */}
-                    <Pressable
-                        onPress={() => setIsEditProfileOpen(true)}
-                        className="h-12 w-full flex-row-reverse items-center justify-between rounded-2xl bg-main/10 border border-main/20 px-4">
+                <View className="mt-5 gap-2.5 border-t border-border pt-4">
+                    <Pressable onPress={() => setIsEditProfileOpen(true)} className="h-12 w-full flex-row-reverse items-center justify-between rounded-2xl border border-primary/20 bg-primary-muted px-4">
                         <View className="flex-row-reverse items-center gap-2.5">
-                            <Ionicons
-                                name="create-outline"
-                                size={18}
-                                color="#10b981"
-                            />
-                            <Text className="font-sans-bold text-sm text-main dark:text-emerald-400">
-                                تعديل البيانات الشخصية
-                            </Text>
+                            <Ionicons name="create-outline" size={18} color={colors.primary}/>
+                            <Text className="font-sans-bold text-sm text-primary">تعديل البيانات الشخصية</Text>
                         </View>
-                        <Ionicons
-                            name="chevron-back-outline"
-                            size={16}
-                            color="#10b981"
-                        />
+                        <Ionicons name="chevron-back-outline" size={16} color={colors.primary}/>
                     </Pressable>
 
-                    {/* أزرار الحساب في صف واحد: تغيير رقم الهاتف + تغيير كلمة المرور */}
                     <View className="flex-row-reverse items-center gap-2.5">
-                        {/* تغيير رقم الهاتف */}
-                        <Pressable
-                            onPress={() => setIsChangePhoneOpen(true)}
-                            className="flex-1 h-11 flex-row-reverse items-center justify-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3">
-                            <Ionicons
-                                name="phone-portrait-outline"
-                                size={16}
-                                color={isDark ? "#94a3b8" : "#64748b"}
-                            />
-                            <Text
-                                className={`font-sans-bold text-xs ${
-                                    isDark ? "text-slate-300" : "text-slate-700"
-                                }`}>
-                                تغيير رقم الهاتف
-                            </Text>
+                        <Pressable onPress={() => setIsChangePhoneOpen(true)} className="h-11 flex-1 flex-row-reverse items-center justify-center gap-2 rounded-2xl border border-border bg-muted px-3">
+                            <Ionicons name="phone-portrait-outline" size={16} color={colors.primary}/>
+                            <Text className="font-sans-bold text-xs text-primary">تغيير رقم الهاتف</Text>
                         </Pressable>
-
-                        {/* تغيير كلمة المرور */}
-                        <Pressable
-                            onPress={() => setIsChangePasswordOpen(true)}
-                            className="flex-1 h-11 flex-row-reverse items-center justify-center gap-2 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60 px-3">
-                            <Ionicons
-                                name="lock-closed-outline"
-                                size={16}
-                                color={isDark ? "#94a3b8" : "#64748b"}
-                            />
-                            <Text
-                                className={`font-sans-bold text-xs ${
-                                    isDark ? "text-slate-300" : "text-slate-700"
-                                }`}>
-                                تغيير كلمة المرور
-                            </Text>
+                        <Pressable onPress={() => setIsChangePasswordOpen(true)} className="h-11 flex-1 flex-row-reverse items-center justify-center gap-2 rounded-2xl border border-border bg-muted px-3">
+                            <Ionicons name="lock-closed-outline" size={16} color={colors.primary}/>
+                            <Text className="font-sans-bold text-xs text-primary">تغيير كلمة المرور</Text>
                         </Pressable>
                     </View>
                 </View>
             </View>
 
-            {/* Modals */}
-            <EditProfileModal
-                visible={isEditProfileOpen}
-                onClose={() => setIsEditProfileOpen(false)}
-                user={user}
-            />
-
-            <ChangePhoneModal
-                visible={isChangePhoneOpen}
-                onClose={() => setIsChangePhoneOpen(false)}
-                currentPhone={user.phone_number}
-            />
-
-            <ChangePasswordModal
-                visible={isChangePasswordOpen}
-                onClose={() => setIsChangePasswordOpen(false)}
-            />
+            <EditProfileModal visible={isEditProfileOpen} onClose={() => setIsEditProfileOpen(false)} user={user}/>
+            <ChangePhoneModal visible={isChangePhoneOpen} onClose={() => setIsChangePhoneOpen(false)} currentPhone={user.phone_number}/>
+            <ChangePasswordModal visible={isChangePasswordOpen} onClose={() => setIsChangePasswordOpen(false)}/>
         </>
     );
 };
+
+function ProfileField({
+    label,
+    value,
+    icon,
+    colors,
+    smallValue = false,
+}: {
+    label: string;
+    value: string;
+    icon: React.ComponentProps<typeof Ionicons>["name"];
+    colors: ReturnType<typeof useSemanticColors>;
+    smallValue?: boolean;
+}) {
+    return (
+        <View className="flex-row-reverse items-center justify-between">
+            <View className="flex-row-reverse items-center gap-2">
+                <View className="size-8 items-center justify-center rounded-xl bg-muted">
+                    <Ionicons name={icon} size={16} color={colors.mutedForeground}/>
+                </View>
+                <Text className="font-sans-medium text-xs text-muted-foreground">{label}</Text>
+            </View>
+            <Text className={`font-sans-bold ${smallValue ? "text-xs" : "text-sm"} text-foreground`}>{value}</Text>
+        </View>
+    );
+}
 
 export default UserProfileCard;

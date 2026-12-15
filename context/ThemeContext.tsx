@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { StatusBar } from "expo-status-bar";
 import { useColorScheme } from "nativewind";
 import { useThemeStore, ThemeMode } from "@/store/theme.store";
 
@@ -10,7 +11,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         setColorScheme(colorScheme);
     }, [colorScheme, setColorScheme]);
 
-    return <>{children}</>;
+    return (
+        <>
+            <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+            {children}
+        </>
+    );
 };
 
 export const useTheme = () => {

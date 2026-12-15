@@ -3,7 +3,7 @@ import React from "react";
 import { Text, View } from "react-native";
 import Icon, { IconProps } from "../ui/icons/Icon";
 import { icons } from "@/constants/icons";
-import { useThemeStore } from "@/store/theme.store";
+import { useSemanticColors } from "@/constants/semantic-colors";
 
 export interface TitleSectionProps {
     title: string;
@@ -16,7 +16,7 @@ const TitleSection: React.FC<TitleSectionProps> = ({
     path,
     icon,
 }) => {
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     return (
         <View className="mt-5 flex-row-reverse justify-between items-center">
             <View className="flex-row-reverse items-center justify-center gap-2">
@@ -24,12 +24,11 @@ const TitleSection: React.FC<TitleSectionProps> = ({
                     <Icon
                         icon={icon}
                         size={30}
-                        className="text-muted-foreground dark:text-slate-400"
-                        color={isDark ? "#94a3b8" : "#6b7280"}
+                        className="text-primary"
+                        color={colors.primary}
                     />
                 )}
-                <Text
-                    className={`text-xl font-sans-bold mt-2 ${isDark ? "text-white" : "text-primary"}`}>
+                <Text className="text-xl font-sans-bold mt-2 text-primary">
                     {title}
                 </Text>
             </View>
@@ -38,10 +37,10 @@ const TitleSection: React.FC<TitleSectionProps> = ({
                     icon={icons.leftArrow}
                     size={12}
                     style={{marginTop: 4}}
-                    className="text-main mt-2"
-                    color={"#16a34a"}
+                    className="text-primary mt-2"
+                    color={colors.primary}
                 />
-                <Link href={path} className="text-main font-sans-bold text-xs mt-2">
+                <Link href={path} className="text-primary font-sans-bold text-xs mt-2">
                     عرض المزيد
                 </Link>
             </View>

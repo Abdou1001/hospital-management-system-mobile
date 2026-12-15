@@ -1,5 +1,5 @@
 import { components } from "@/constants/theme";
-import { useThemeStore } from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import React, { useEffect, useRef } from "react";
 import {
     Animated,
@@ -35,6 +35,7 @@ export interface AnimatedTabBarProps {
     currentIndex: number;
     /** Called when the user presses a tab */
     onTabPress: (index: number, name: string) => void;
+    reverse?: boolean;
 }
 
 // ─── Component ───────────────────────────────────────────────────────────────
@@ -42,8 +43,9 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
     tabs,
     currentIndex,
     onTabPress,
+    reverse = false,
 }) => {
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     const insets = useSafeAreaInsets();
 
     const [barWidth, setBarWidth] = React.useState(0);
@@ -56,7 +58,7 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
         if (tabWidth === 0) return;
 
         const targetX =
-            currentIndex * tabWidth + tabWidth / 2 - ACTIVE_SIZE / 1.9;
+            (reverse ? tabs.length - 1 - currentIndex : currentIndex) * tabWidth + tabWidth / 2 - ACTIVE_SIZE / 1.9;
 
         Animated.spring(animatedX, {
             toValue: targetX,
@@ -65,7 +67,7 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
             stiffness: 180,
             mass: 0.7,
         }).start();
-    }, [currentIndex, tabWidth]);
+    }, [animatedX, currentIndex, reverse, tabWidth, tabs.length]);
 
     const handleLayout = (e: LayoutChangeEvent) => {
         setBarWidth(e.nativeEvent.layout.width);
@@ -74,11 +76,7 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
     return (
         <View
             onLayout={handleLayout}
-            className={`absolute overflow-hidden rounded-3xl border shadow-xl ${
-                isDark
-                    ? "bg-[#1e293b] border-slate-700/60"
-                    : "bg-white border-black/10"
-            }`}
+            className="absolute overflow-hidden rounded-3xl border border-border bg-card shadow-xl"
             style={{
                 left: tabBar.horizontalInset,
                 right: tabBar.horizontalInset,
@@ -90,7 +88,7 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
             {barWidth > 0 && (
                 <Animated.View
                     pointerEvents="none"
-                    className="absolute rounded-full bg-main"
+                    className="absolute rounded-full bg-primary"
                     style={{
                         width: ACTIVE_SIZE,
                         height: ACTIVE_SIZE,
@@ -101,21 +99,17 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
             )}
 
             {/* Tab items */}
-            <View className="flex-1 flex-row">
+            <View className={`flex-1 ${reverse ? "flex-row-reverse" : "flex-row"}`}>
                 {tabs.map((tab, index) => {
                     const isActive = index === currentIndex;
 
                     const iconColor = isActive
-                        ? "#ffffff"
-                        : isDark
-                        ? "rgba(255, 255, 255, 0.7)"
-                        : "#334155";
+                        ? colors.primaryForeground
+                        : colors.mutedForeground;
 
                     const textStyle = isActive
-                        ? "text-white font-sans-bold"
-                        : isDark
-                        ? "text-slate-400 font-sans-medium"
-                        : "text-slate-700 font-sans-medium";
+                        ? "text-primary-foreground font-sans-bold"
+                        : "text-muted-foreground font-sans-medium";
 
                     return (
                         <TouchableOpacity
@@ -130,8 +124,8 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
 
                                     {tab.badge !== undefined &&
                                         tab.badge > 0 && (
-                                            <View className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-amber-500 items-center justify-center">
-                                                <Text className="font-sans-bold text-[9px] text-white">
+                                            <View className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-warning items-center justify-center">
+                                                <Text className="font-sans-bold text-[9px] text-primary-foreground">
                                                     {tab.badge > 99
                                                         ? "99+"
                                                         : tab.badge}

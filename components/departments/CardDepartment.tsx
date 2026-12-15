@@ -1,9 +1,8 @@
-import { useThemeStore } from "@/store/theme.store";
 import {useRouter} from "expo-router";
 import React from "react";
+import CachedImage from "@/components/shared/CachedImage";
+import {icons} from "@/constants/icons";
 import {
-    Image,
-    ImageSourcePropType,
     Text,
     TouchableOpacity,
     View,
@@ -13,6 +12,7 @@ export interface CardDepartmentProps {
     id?: string | number;
     name: string;
     image: any;
+    imageCacheKey?: string;
     onPress?: () => void;
     className?: string;
 }
@@ -21,13 +21,11 @@ const CardDepartment: React.FC<CardDepartmentProps> = ({
     id,
     name,
     image,
+    imageCacheKey,
     onPress,
     className = "",
 }) => {
     const router = useRouter();
-    // حالة الـ Dark Mode
-        const {isDark} = useThemeStore();
-
     const handlePress = () => {
         if (onPress) {
             onPress();
@@ -40,21 +38,19 @@ const CardDepartment: React.FC<CardDepartmentProps> = ({
         <TouchableOpacity
             activeOpacity={0.75}
             onPress={handlePress}
-            className={`w-[30%] items-center justify-center shadow-sm py-3.5 px-1 rounded-2xl bg-white dark:bg-slate-800 border ${
-                isDark
-                    ? "border-slate-700/60 bg-slate-800"
-                    : "border-slate-200 bg-white"
-            } ${className}`}>
+            className={`w-[30%] items-center justify-center rounded-2xl border border-border bg-card px-1 py-3.5 shadow-sm ${className}`}>
             <View className="w-15 h-15 items-center justify-center mb-2">
-                <Image
+                <CachedImage
                     source={image}
+                    cacheKey={imageCacheKey}
+                    fallbackSource={icons.logo}
                     className="size-14"
-                    resizeMode="contain"
+                    contentFit="contain"
                 />
             </View>
             <Text
                 numberOfLines={1}
-                className="text-sm font-sans-bold text-slate-800 dark:text-slate-100 text-center mt-1">
+                className="mt-1 text-center font-sans-bold text-sm text-foreground">
                 {name}
             </Text>
         </TouchableOpacity>

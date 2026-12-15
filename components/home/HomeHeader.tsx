@@ -2,6 +2,7 @@ import { icons } from "@/constants/icons";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useThemeStore } from "@/store/theme.store";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
+import { useSemanticColors } from "@/constants/semantic-colors";
 import { useRouter } from "expo-router";
 import React from "react";
 import { Image, Pressable, Text, View } from "react-native";
@@ -14,7 +15,9 @@ const HomeHeader = () => {
     const { isAuthenticated, isLoading, role } = useAuth();
     const router = useRouter();
     const { unreadCount } = useNotifications();
+    const colors = useSemanticColors();
     const isReception = role === "reception" || role === "admin";
+    const isDoctor = role === "doctor";
 
     return (
         <View className="home-header">
@@ -25,8 +28,8 @@ const HomeHeader = () => {
                     <Icon
                         icon={isDark ? icons.sun : icons.moon}
                         size={22}
-                        className={isDark ? "text-amber-400" : "text-primary"}
-                        color={isDark ? "#f59e0b" : "#081126"}
+                        className={isDark ? "text-warning" : "text-primary"}
+                        color={isDark ? colors.warning : colors.primary}
                     />
                 </Pressable>
                 <Pressable
@@ -36,10 +39,10 @@ const HomeHeader = () => {
                         icon={icons.bell}
                         size={22}
                         className="home-icons"
-                        color={isDark ? "#ffffff" : "#081126"}
+                        color={colors.foreground}
                     />
                     {unreadCount > 0 && (
-                        <View className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-emerald-500 border border-background dark:border-slate-900" />
+                        <View className="absolute top-1.5 right-1.5 size-2.5 rounded-full bg-secondary border border-background" />
                     )}
                 </Pressable>
                 {isReception && (
@@ -50,8 +53,13 @@ const HomeHeader = () => {
                         <Ionicons
                             name="desktop-outline"
                             size={20}
-                            color={isDark ? "#34d399" : "#10b981"}
+                            color={colors.primary}
                         />
+                    </Pressable>
+                )}
+                {isDoctor && (
+                    <Pressable onPress={() => router.push("/(doctor)" as any)} className="header-buttons p-2 rounded-full active:opacity-60" accessibilityLabel="لوحة الطبيب">
+                        <Ionicons name="medkit-outline" size={20} color={colors.primary} />
                     </Pressable>
                 )}
                 {!isAuthenticated && !isLoading && (
@@ -62,7 +70,7 @@ const HomeHeader = () => {
                             icon={icons.doctors}
                             size={22}
                             className="home-icons"
-                            color={isDark ? "#ffffff" : "#081126"}
+                            color={colors.foreground}
                         />
                     </Pressable>
                 )}
@@ -74,11 +82,11 @@ const HomeHeader = () => {
                 <View>
                     <View>
                         <Text
-                            className={`mr-2 text-xs text-right font-sans-bold ${isDark ? "text-slate-400" : "text-muted-foreground"}`}>
+                            className="mr-2 text-xs text-right font-sans-bold text-muted-foreground">
                             مرحبا بكم في تطبيق
                         </Text>
                         <Text
-                            className={`mr-2 text-md text-right font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
+                            className="mr-2 text-md text-right font-sans-bold text-primary">
                             مستشفى حضرموت الحديث
                         </Text>
                     </View>

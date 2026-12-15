@@ -72,7 +72,10 @@ const Doctors = () => {
     }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
     return (
-        <SafeAreaView className="flex-1 bg-background dark:bg-slate-900 p-5 pb-20">
+        <SafeAreaView
+            className={`flex-1 p-5 pb-20 ${
+                isDark ? "bg-slate-900" : "bg-background"
+            }`}>
             <View className="mb-4">
                 {/* الهيدر والبحث */}
                 <UpperSection
@@ -132,8 +135,12 @@ const Doctors = () => {
                         </View>
                     ) : (
                         <View
-                            className={`mt-4 items-center justify-center rounded-3xl border ${isDark ? "border-white/50 bg-slate-800 text-white" : "border-border bg-card"} px-6 py-8`}>
-                            <View className="size-20 rounded-full bg-main/10 border-2 border-main/20 items-center justify-center mb-4">
+                            className={`mt-4 items-center justify-center rounded-3xl border px-6 py-8 ${
+                                isDark
+                                    ? "border-white/50 bg-slate-800"
+                                    : "border-border bg-card"
+                            }`}>
+                            <View className="mb-4 size-20 items-center justify-center rounded-full border-2 border-green-500/20 bg-green-500/10">
                                 <Ionicons
                                     name={!isOnline ? "cloud-offline-outline" : "person-outline"}
                                     size={36}
@@ -141,7 +148,9 @@ const Doctors = () => {
                                 />
                             </View>
                             <Text
-                                className={`mt-3 text-lg font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
+                                className={`mt-3 text-lg font-sans-bold ${
+                                    isDark ? "text-white" : "text-slate-900"
+                                }`}>
                                 {!isOnline
                                     ? "لا يتوفر اتصال بالإنترنت"
                                     : debouncedSearch.trim()
@@ -149,7 +158,9 @@ const Doctors = () => {
                                     : "لا يوجد أطباء"}
                             </Text>
                             <Text
-                                className={`mt-1 text-center text-sm font-sans-medium ${isDark ? "text-gray-400" : "text-muted-foreground"}`}>
+                                className={`mt-1 text-center font-sans-medium text-sm ${
+                                    isDark ? "text-gray-400" : "text-muted-foreground"
+                                }`}>
                                 {!isOnline
                                     ? "يتطلب تحميل بيانات الأطباء لأول مرة وجود اتصال نشط بالإنترنت"
                                     : debouncedSearch.trim()

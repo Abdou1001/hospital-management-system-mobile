@@ -1,7 +1,7 @@
 import React from "react";
 import { View, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useThemeStore } from "@/store/theme.store";
+import { useSemanticColors } from "@/constants/semantic-colors";
 import { NotificationFilter } from "@/types/notifications.type";
 import { useRouter } from "expo-router";
 
@@ -14,7 +14,7 @@ const NotificationEmptyState: React.FC<NotificationEmptyStateProps> = ({
     filter,
     onResetFilter,
 }) => {
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     const router = useRouter();
 
     const getEmptyContent = () => {
@@ -50,38 +50,30 @@ const NotificationEmptyState: React.FC<NotificationEmptyStateProps> = ({
     const content = getEmptyContent();
 
     return (
-        <View
-            className={`mt-6 items-center justify-center rounded-3xl border p-8 ${
-                isDark
-                    ? "border-slate-800 bg-slate-800/40"
-                    : "border-slate-100 bg-white shadow-xs"
-            }`}>
+        <View className="mt-6 items-center justify-center rounded-3xl border border-border bg-card p-8 shadow-xs">
             {/* Animated-like Icon Circle with double layered rings */}
             <View className="relative mb-5 items-center justify-center">
-                <View className="size-24 rounded-full bg-main/10 border border-main/20 items-center justify-center">
-                    <View className="size-16 rounded-full bg-main/20 items-center justify-center">
+                <View className="size-24 rounded-full bg-secondary-muted border border-secondary items-center justify-center">
+                    <View className="size-16 rounded-full bg-secondary-muted items-center justify-center">
                         <Ionicons
                             name={content.icon}
                             size={32}
-                            color="#10b981"
+                            color={colors.secondary}
                         />
                     </View>
                 </View>
-                <View className="absolute -bottom-1 -right-1 size-7 rounded-full bg-emerald-500 items-center justify-center border-2 border-background dark:border-slate-900">
-                    <Ionicons name="sparkles" size={14} color="#ffffff" />
+                <View className="absolute -bottom-1 -right-1 size-7 rounded-full bg-secondary items-center justify-center border-2 border-background">
+                    <Ionicons name="sparkles" size={14} color={colors.secondaryForeground} />
                 </View>
             </View>
 
             {/* Title */}
-            <Text
-                className={`text-center font-sans-bold text-lg ${
-                    isDark ? "text-slate-100" : "text-slate-800"
-                }`}>
+            <Text className="text-center font-sans-bold text-lg text-foreground">
                 {content.title}
             </Text>
 
             {/* Subtitle */}
-            <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground dark:text-slate-400 max-w-xs leading-5">
+            <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground max-w-xs leading-5">
                 {content.subtitle}
             </Text>
 
@@ -89,16 +81,16 @@ const NotificationEmptyState: React.FC<NotificationEmptyStateProps> = ({
             {filter !== "all" && onResetFilter ? (
                 <Pressable
                     onPress={onResetFilter}
-                    className="mt-6 rounded-2xl bg-main/10 border border-main/30 px-5 py-2.5 active:bg-main/20">
-                    <Text className="font-sans-bold text-xs text-main">
+                    className="mt-6 rounded-2xl bg-primary-muted border border-primary px-5 py-2.5 active:opacity-80">
+                    <Text className="font-sans-bold text-xs text-primary">
                         عرض جميع الإشعارات
                     </Text>
                 </Pressable>
             ) : (
                 <Pressable
                     onPress={() => router.push("/(tabs)/doctors" as any)}
-                    className="mt-6 rounded-2xl bg-main px-6 py-3 shadow-sm active:opacity-80">
-                    <Text className="font-sans-bold text-xs text-white">
+                    className="mt-6 rounded-2xl bg-primary px-6 py-3 shadow-sm active:opacity-80">
+                    <Text className="font-sans-bold text-xs text-primary-foreground">
                         تصفح الأطباء والخدمات
                     </Text>
                 </Pressable>

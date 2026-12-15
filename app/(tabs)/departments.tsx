@@ -7,7 +7,7 @@ import {icons} from "@/constants/icons";
 import {useDepartments} from "@/hooks/departments/useDepartments";
 import {useDebounce} from "@/hooks/shared/useDebounce";
 import {useNetworkStatus} from "@/hooks/shared/useNetworkStatus";
-import {useThemeStore} from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {Department} from "@/validation/departments/schemas/department.schema";
 import { Ionicons } from "@expo/vector-icons";
 import {styled} from "nativewind";
@@ -25,7 +25,7 @@ import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 const SafeAreaView = styled(RNSafeAreaView);
 
 const Departments = () => {
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const {isOnline} = useNetworkStatus();
     const [searchQuery, setSearchQuery] = useState("");
     const debouncedSearch = useDebounce(searchQuery, 400);
@@ -62,7 +62,7 @@ const Departments = () => {
     }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
     return (
-        <SafeAreaView className="flex-1 bg-background dark:bg-slate-900 p-5 pb-20">
+        <SafeAreaView className="flex-1 bg-background p-5 pb-20">
             <View className="mb-4">
                 {/* الهيدر والبحث */}
                 <UpperSection
@@ -92,6 +92,7 @@ const Departments = () => {
                         id={item.depart_id}
                         name={item.depart_name}
                         image={getDepartmentImageSource(item)}
+                        imageCacheKey={`department:${item.depart_id}:${(item as any).image_updated_at || (item as any).updated_at || item.path_image || (item as any).image_url || (item as any).image || "default"}`}
                     />
                 )}
                 onEndReached={handleLoadMore}
@@ -100,8 +101,8 @@ const Departments = () => {
                     <RefreshControl
                         refreshing={isRefetching}
                         onRefresh={refetch}
-                        colors={["#16a34a"]}
-                        tintColor="#16a34a"
+                        colors={[colors.primary]}
+                        tintColor={colors.primary}
                     />
                 }
                 ListEmptyComponent={
@@ -110,43 +111,40 @@ const Departments = () => {
                             <DepartmentCardSkeleton count={15} />
                         </View>
                     ) : isError ? (
-                        <View className="py-16 items-center justify-center rounded-3xl border border-red-500/20 bg-red-50/10 p-6">
+                        <View className="py-16 items-center justify-center rounded-3xl border border-error/20 bg-error-muted p-6">
                             <Ionicons
                                 name="alert-circle-outline"
                                 size={40}
-                                color="#ef4444"
+                                color={colors.error}
                             />
-                            <Text className="mt-3 text-center font-sans-bold text-base text-red-500">
+                            <Text className="mt-3 text-center font-sans-bold text-base text-error">
                                 حدث خطأ أثناء تحميل الأقسام
                             </Text>
                             <Pressable
                                 onPress={() => refetch()}
-                                className="mt-4 rounded-xl bg-red-500 px-5 py-2.5">
-                                <Text className="font-sans-bold text-xs text-white">
+                                className="mt-4 rounded-xl bg-error px-5 py-2.5">
+                                <Text className="font-sans-bold text-xs text-primary-foreground">
                                     إعادة المحاولة
                                 </Text>
                             </Pressable>
                         </View>
                     ) : (
-                        <View
-                            className={`mt-4 items-center justify-center rounded-3xl border ${isDark ? "border-white/50 bg-slate-800" : "border-border bg-card"} px-6 py-8`}>
-                            <View className="size-20 rounded-full bg-main/10 border-2 border-main/20 items-center justify-center mb-4">
+                        <View className="mt-4 items-center justify-center rounded-3xl border border-border bg-card px-6 py-8">
+                            <View className="mb-4 size-20 items-center justify-center rounded-full border-2 border-primary/20 bg-primary-muted">
                                 <Ionicons
                                     name={!isOnline ? "cloud-offline-outline" : "grid-outline"}
                                     size={36}
-                                    color={!isOnline ? (isDark ? "#94a3b8" : "#64748b") : "#10b981"}
+                                    color={!isOnline ? colors.mutedForeground : colors.primary}
                                 />
                             </View>
-                            <Text
-                                className={`mt-3 text-lg font-sans-bold ${isDark ? "text-white" : "text-primary"}`}>
+                            <Text className="mt-3 text-lg font-sans-bold text-foreground">
                                 {!isOnline
                                     ? "لا يتوفر اتصال بالإنترنت"
                                     : debouncedSearch.trim()
                                     ? `لا توجد نتائج مطابقة لـ "${debouncedSearch.trim()}"`
                                     : "لا توجد أقسام"}
                             </Text>
-                            <Text
-                                className={`mt-1 text-center text-sm font-sans-medium ${isDark ? "text-slate-400" : "text-muted-foreground"}`}>
+                            <Text className="mt-1 text-center font-sans-medium text-sm text-muted-foreground">
                                 {!isOnline
                                     ? "يتطلب تحميل الأقسام لأول مرة وجود اتصال نشط بالإنترنت"
                                     : debouncedSearch.trim()
@@ -159,7 +157,7 @@ const Departments = () => {
                 ListFooterComponent={
                     isFetchingNextPage ? (
                         <View className="py-4 items-center justify-center">
-                            <ActivityIndicator size="small" color="#16a34a" />
+                            <ActivityIndicator size="small" color={colors.primary} />
                         </View>
                     ) : null
                 }

@@ -2,14 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import * as WebBrowser from "expo-web-browser";
 import React from "react";
 import { Linking, Pressable, Text, View } from "react-native";
-import { useThemeStore } from "@/store/theme.store";
+import { useSemanticColors } from "@/constants/semantic-colors";
 
 const ABOUT_US_URL = "https://front-j15qkf91g-abdou1001s-projects.vercel.app/about";
 const TERMS_URL = "https://front-j15qkf91g-abdou1001s-projects.vercel.app/terms";
 
 const SettingsFooterLinks = () => {
-    const { isDark } = useThemeStore();
-
+    const colors = useSemanticColors();
     const handleOpenLink = async (url: string) => {
         try {
             await WebBrowser.openBrowserAsync(url);
@@ -18,7 +17,7 @@ const SettingsFooterLinks = () => {
         }
     };
 
-    const iconColor = isDark ? "#94a3b8" : "#64748b";
+    const iconColor = colors.mutedForeground;
 
     return (
         <View className="items-center justify-center mt-2 mb-6">
@@ -32,13 +31,13 @@ const SettingsFooterLinks = () => {
                         size={15}
                         color={iconColor}
                     />
-                    <Text className="text-xs font-sans-medium text-slate-500 dark:text-slate-400">
+                    <Text className="text-xs font-sans-medium text-muted-foreground">
                         من نحن
                     </Text>
                 </Pressable>
 
                 {/* فاصل أنيق */}
-                <View className="h-3 w-[1px] bg-slate-300 dark:bg-slate-700 mx-1" />
+                <View className="h-3 w-[1px] bg-border mx-1" />
 
                 {/* رابط سياسة الاستخدام */}
                 <Pressable
@@ -49,14 +48,14 @@ const SettingsFooterLinks = () => {
                         size={15}
                         color={iconColor}
                     />
-                    <Text className="text-xs font-sans-medium text-slate-500 dark:text-slate-400">
+                    <Text className="text-xs font-sans-medium text-muted-foreground">
                         سياسة الاستخدام
                     </Text>
                 </Pressable>
             </View>
 
             {/* سطر فرعي هادئ لبيانات الإصدار والحقوق */}
-            <Text className="text-[11px] font-sans text-slate-400 dark:text-slate-500 mt-2">
+            <Text className="text-[11px] font-sans text-muted-foreground mt-2">
                 جميع الحقوق محفوظة © {new Date().getFullYear()}
             </Text>
         </View>

@@ -7,7 +7,7 @@ import {
     Text,
     View,
 } from "react-native";
-import { useThemeStore } from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 
 interface DatePickerInputProps {
     value?: string; // YYYY-MM-DD
@@ -45,7 +45,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     minYear = 1940,
     maxYear = new Date().getFullYear(),
 }) => {
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     const [modalVisible, setModalVisible] = useState(false);
     const [viewMode, setViewMode] = useState<"year" | "month" | "day">("year");
 
@@ -126,9 +126,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
         <View className="w-full">
             {label ? (
                 <Text
-                    className={`mb-2 font-sans-bold text-sm ${
-                        isDark ? "text-slate-200" : "text-slate-700"
-                    }`}
+                    className="mb-2 font-sans-bold text-sm text-foreground"
                     style={{ textAlign: "right" }}>
                     {label}
                 </Text>
@@ -138,34 +136,24 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
             <Pressable
                 onPress={handleOpenModal}
                 className={`h-14 w-full flex-row-reverse items-center justify-between rounded-2xl border px-4 ${
-                    error
-                        ? "border-red-500 bg-red-50/20"
-                        : isDark
-                          ? "border-slate-700 bg-slate-900/60"
-                          : "border-slate-200 bg-slate-50"
+                    error ? "border-error bg-error-muted" : "border-border bg-input"
                 }`}>
                 <Text
                     className={`font-sans-medium text-base ${
-                        value
-                            ? isDark
-                                ? "text-white"
-                                : "text-slate-900"
-                            : isDark
-                              ? "text-slate-500"
-                              : "text-slate-400"
+                        value ? "text-foreground" : "text-muted-foreground"
                     }`}>
                     {value || placeholder}
                 </Text>
                 <Ionicons
                     name="calendar-outline"
                     size={22}
-                    color={isDark ? "#94a3b8" : "#64748b"}
+                    color={colors.mutedForeground}
                 />
             </Pressable>
 
             {error ? (
                 <Text
-                    className="mt-1 font-sans-medium text-xs text-red-500"
+                    className="mt-1 font-sans-medium text-xs text-error"
                     style={{ textAlign: "right" }}>
                     {error}
                 </Text>
@@ -177,18 +165,13 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 transparent
                 animationType="fade"
                 onRequestClose={() => setModalVisible(false)}>
-                <View className="flex-1 items-center justify-center bg-black/60 px-5">
-                    <View
-                        className={`w-full max-w-sm rounded-3xl border p-5 shadow-2xl ${
-                            isDark
-                                ? "border-slate-800 bg-slate-900"
-                                : "border-slate-100 bg-white"
-                        }`}>
+                <View className="flex-1 items-center justify-center bg-foreground/60 px-5">
+                    <View className="w-full max-w-sm rounded-3xl border border-border bg-card p-5 shadow-2xl">
                         {/* الهيدر العلوي للمودال */}
-                        <View className="mb-3 flex-row-reverse items-center justify-between border-b pb-3 border-slate-200 dark:border-slate-800">
+                        <View className="mb-3 flex-row-reverse items-center justify-between border-b border-border pb-3">
                             <View className="flex-row-reverse items-center gap-2">
-                                <Ionicons name="calendar" size={20} color="#10b981" />
-                                <Text className="font-sans-bold text-lg text-main">
+                                <Ionicons name="calendar" size={20} color={colors.primary} />
+                                <Text className="font-sans-bold text-lg text-primary">
                                     {viewMode === "year"
                                         ? "اختر السنة"
                                         : viewMode === "month"
@@ -198,42 +181,38 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                             </View>
                             <Pressable
                                 onPress={() => setModalVisible(false)}
-                                className="p-1 rounded-full bg-slate-100 dark:bg-slate-800">
+                                className="rounded-full bg-muted p-1">
                                 <Ionicons
                                     name="close"
                                     size={20}
-                                    color={isDark ? "#94a3b8" : "#64748b"}
+                                    color={colors.mutedForeground}
                                 />
                             </Pressable>
                         </View>
 
                         {/* شريط خطوات الاختيار (سنة -> شهر -> يوم) */}
-                        <View className="mb-4 flex-row-reverse items-center justify-between gap-1.5 bg-slate-100 dark:bg-slate-800/70 p-1.5 rounded-2xl">
+                        <View className="mb-4 flex-row-reverse items-center justify-between gap-1.5 rounded-2xl bg-muted p-1.5">
                             {/* خطوة السنة */}
                             <Pressable
                                 onPress={() => setViewMode("year")}
                                 className={`flex-1 py-1.5 items-center justify-center rounded-xl ${
                                     viewMode === "year"
-                                        ? "bg-main shadow-sm"
+                                        ? "bg-primary shadow-sm"
                                         : "bg-transparent"
                                 }`}>
                                 <Text
                                     className={`font-sans-medium text-[10px] ${
                                         viewMode === "year"
-                                            ? "text-white/80"
-                                            : isDark
-                                              ? "text-slate-400"
-                                              : "text-slate-500"
+                                            ? "text-primary-foreground/80"
+                                            : "text-muted-foreground"
                                     }`}>
                                     السنة
                                 </Text>
                                 <Text
                                     className={`font-sans-bold text-xs ${
                                         viewMode === "year"
-                                            ? "text-white"
-                                            : isDark
-                                              ? "text-slate-200"
-                                              : "text-slate-700"
+                                            ? "text-primary-foreground"
+                                            : "text-foreground"
                                     }`}>
                                     {selectedYear}
                                 </Text>
@@ -244,26 +223,22 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                 onPress={() => setViewMode("month")}
                                 className={`flex-1 py-1.5 items-center justify-center rounded-xl ${
                                     viewMode === "month"
-                                        ? "bg-main shadow-sm"
+                                        ? "bg-primary shadow-sm"
                                         : "bg-transparent"
                                 }`}>
                                 <Text
                                     className={`font-sans-medium text-[10px] ${
                                         viewMode === "month"
-                                            ? "text-white/80"
-                                            : isDark
-                                              ? "text-slate-400"
-                                              : "text-slate-500"
+                                            ? "text-primary-foreground/80"
+                                            : "text-muted-foreground"
                                     }`}>
                                     الشهر
                                 </Text>
                                 <Text
                                     className={`font-sans-bold text-xs ${
                                         viewMode === "month"
-                                            ? "text-white"
-                                            : isDark
-                                              ? "text-slate-200"
-                                              : "text-slate-700"
+                                            ? "text-primary-foreground"
+                                            : "text-foreground"
                                     }`}>
                                     {MONTHS_AR[selectedMonth]}
                                 </Text>
@@ -274,26 +249,22 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                 onPress={() => setViewMode("day")}
                                 className={`flex-1 py-1.5 items-center justify-center rounded-xl ${
                                     viewMode === "day"
-                                        ? "bg-main shadow-sm"
+                                        ? "bg-primary shadow-sm"
                                         : "bg-transparent"
                                 }`}>
                                 <Text
                                     className={`font-sans-medium text-[10px] ${
                                         viewMode === "day"
-                                            ? "text-white/80"
-                                            : isDark
-                                              ? "text-slate-400"
-                                              : "text-slate-500"
+                                            ? "text-primary-foreground/80"
+                                            : "text-muted-foreground"
                                     }`}>
                                     اليوم
                                 </Text>
                                 <Text
                                     className={`font-sans-bold text-xs ${
                                         viewMode === "day"
-                                            ? "text-white"
-                                            : isDark
-                                              ? "text-slate-200"
-                                              : "text-slate-700"
+                                            ? "text-primary-foreground"
+                                            : "text-foreground"
                                     }`}>
                                     {Math.min(selectedDay, daysInMonth)}
                                 </Text>
@@ -303,7 +274,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                         {/* المحتوى بحسب الخطوة الحالية */}
                         {viewMode === "year" ? (
                             /* خطوة 1: اختيار السنة */
-                            <View className="h-72 rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-2">
+                            <View className="h-72 rounded-2xl bg-muted p-2">
                                 <ScrollView showsVerticalScrollIndicator>
                                     <View className="flex-row-reverse flex-wrap justify-between gap-y-2 py-1">
                                         {yearsList.map((y) => {
@@ -317,18 +288,14 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                                     }}
                                                     className={`w-[30%] py-2.5 items-center justify-center rounded-xl border ${
                                                         isSelected
-                                                            ? "bg-main border-main shadow"
-                                                            : isDark
-                                                              ? "bg-slate-800 border-slate-700"
-                                                              : "bg-white border-slate-200"
+                                                            ? "border-primary bg-primary shadow"
+                                                            : "border-border bg-card"
                                                     }`}>
                                                     <Text
                                                         className={`font-sans-bold text-sm ${
                                                             isSelected
-                                                                ? "text-white"
-                                                                : isDark
-                                                                  ? "text-slate-200"
-                                                                  : "text-slate-800"
+                                                                ? "text-primary-foreground"
+                                                                : "text-foreground"
                                                         }`}>
                                                         {y}
                                                     </Text>
@@ -340,7 +307,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                             </View>
                         ) : viewMode === "month" ? (
                             /* خطوة 2: اختيار الشهر */
-                            <View className="h-72 justify-center rounded-2xl bg-slate-50 dark:bg-slate-800/50 p-2">
+                            <View className="h-72 justify-center rounded-2xl bg-muted p-2">
                                 <View className="flex-row-reverse flex-wrap justify-between gap-y-2.5">
                                     {MONTHS_AR.map((name, idx) => {
                                         const isSelected = selectedMonth === idx;
@@ -353,28 +320,22 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                                 }}
                                                 className={`w-[31%] py-3 items-center justify-center rounded-2xl border ${
                                                     isSelected
-                                                        ? "bg-main border-main shadow"
-                                                        : isDark
-                                                          ? "bg-slate-800 border-slate-700"
-                                                          : "bg-white border-slate-200"
+                                                        ? "border-primary bg-primary shadow"
+                                                        : "border-border bg-card"
                                                 }`}>
                                                 <Text
                                                     className={`font-sans-bold text-sm ${
                                                         isSelected
-                                                            ? "text-white"
-                                                            : isDark
-                                                              ? "text-slate-200"
-                                                              : "text-slate-800"
+                                                            ? "text-primary-foreground"
+                                                            : "text-foreground"
                                                     }`}>
                                                     {name}
                                                 </Text>
                                                 <Text
                                                     className={`font-sans-medium text-xs mt-0.5 ${
                                                         isSelected
-                                                            ? "text-white/80"
-                                                            : isDark
-                                                              ? "text-slate-400"
-                                                              : "text-slate-500"
+                                                            ? "text-primary-foreground/80"
+                                                            : "text-muted-foreground"
                                                     }`}>
                                                     {idx + 1}
                                                 </Text>
@@ -391,40 +352,40 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                     <View className="flex-row-reverse items-center gap-1.5">
                                         <Pressable
                                             onPress={() => setViewMode("month")}
-                                            className="flex-row-reverse items-center gap-1 bg-main/10 px-2.5 py-1 rounded-lg border border-main/20">
-                                            <Text className="font-sans-bold text-sm text-main">
+                                            className="flex-row-reverse items-center gap-1 rounded-lg border border-primary/20 bg-primary-muted px-2.5 py-1">
+                                            <Text className="font-sans-bold text-sm text-primary">
                                                 {MONTHS_AR[selectedMonth]}
                                             </Text>
-                                            <Ionicons name="chevron-down" size={14} color="#10b981" />
+                                            <Ionicons name="chevron-down" size={14} color={colors.primary} />
                                         </Pressable>
 
                                         <Pressable
                                             onPress={() => setViewMode("year")}
-                                            className="flex-row-reverse items-center gap-1 bg-main/10 px-2.5 py-1 rounded-lg border border-main/20">
-                                            <Text className="font-sans-bold text-sm text-main">
+                                            className="flex-row-reverse items-center gap-1 rounded-lg border border-primary/20 bg-primary-muted px-2.5 py-1">
+                                            <Text className="font-sans-bold text-sm text-primary">
                                                 {selectedYear}
                                             </Text>
-                                            <Ionicons name="chevron-down" size={14} color="#10b981" />
+                                            <Ionicons name="chevron-down" size={14} color={colors.primary} />
                                         </Pressable>
                                     </View>
 
                                     <View className="flex-row items-center gap-1.5">
                                         <Pressable
                                             onPress={handleNextMonth}
-                                            className="size-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+                                            className="size-8 items-center justify-center rounded-lg bg-muted">
                                             <Ionicons
                                                 name="chevron-forward"
                                                 size={16}
-                                                color={isDark ? "#ffffff" : "#1e293b"}
+                                                color={colors.foreground}
                                             />
                                         </Pressable>
                                         <Pressable
                                             onPress={handlePrevMonth}
-                                            className="size-8 items-center justify-center rounded-lg bg-slate-100 dark:bg-slate-800">
+                                            className="size-8 items-center justify-center rounded-lg bg-muted">
                                             <Ionicons
                                                 name="chevron-back"
                                                 size={16}
-                                                color={isDark ? "#ffffff" : "#1e293b"}
+                                                color={colors.foreground}
                                             />
                                         </Pressable>
                                     </View>
@@ -434,7 +395,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                 <View className="flex-row-reverse mb-2">
                                     {DAYS_AR.map((day, idx) => (
                                         <View key={idx} className="w-[14.28%] items-center justify-center">
-                                            <Text className="font-sans-bold text-xs text-slate-400">
+                                            <Text className="font-sans-bold text-xs text-muted-foreground">
                                                 {day}
                                             </Text>
                                         </View>
@@ -459,16 +420,14 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                                                     onPress={() => setSelectedDay(dayNum)}
                                                     className={`size-9 items-center justify-center rounded-xl ${
                                                         isSelected
-                                                            ? "bg-main shadow-md"
+                                                            ? "bg-primary shadow-md"
                                                             : "bg-transparent"
                                                     }`}>
                                                     <Text
                                                         className={`font-sans-bold text-sm ${
                                                             isSelected
-                                                                ? "text-white"
-                                                                : isDark
-                                                                  ? "text-slate-200"
-                                                                  : "text-slate-800"
+                                                                ? "text-primary-foreground"
+                                                                : "text-foreground"
                                                         }`}>
                                                         {dayNum}
                                                     </Text>
@@ -481,19 +440,19 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                         )}
 
                         {/* أزرار الإجراءات */}
-                        <View className="mt-4 flex-row-reverse gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+                        <View className="mt-4 flex-row-reverse gap-3 border-t border-border pt-3">
                             <Pressable
                                 onPress={handleConfirm}
-                                className="flex-1 h-12 items-center justify-center rounded-xl bg-main shadow">
-                                <Text className="font-sans-bold text-sm text-white">
+                                className="h-12 flex-1 items-center justify-center rounded-xl bg-primary shadow">
+                                <Text className="font-sans-bold text-sm text-primary-foreground">
                                     تأكيد الاختيار
                                 </Text>
                             </Pressable>
 
                             <Pressable
                                 onPress={() => setModalVisible(false)}
-                                className="h-12 px-5 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
-                                <Text className="font-sans-bold text-sm text-slate-600 dark:text-slate-400">
+                                className="h-12 items-center justify-center rounded-xl bg-muted px-5">
+                                <Text className="font-sans-bold text-sm text-muted-foreground">
                                     إلغاء
                                 </Text>
                             </Pressable>

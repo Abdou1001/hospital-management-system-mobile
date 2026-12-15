@@ -207,7 +207,10 @@ const AdImageModal = ({
 
                         {/* منطقة الصورة */}
 
-                        <View className="h-120 w-full overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
+                        <View
+                            className={`h-120 w-full overflow-hidden rounded-2xl ${
+                                isDark ? "bg-slate-800" : "bg-slate-100"
+                            }`}>
                             <GestureDetector gesture={composedGesture}>
                                 <AnimatedImage
                                     source={getAdImageSource(ad || "")}

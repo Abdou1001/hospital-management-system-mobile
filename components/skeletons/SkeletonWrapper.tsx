@@ -10,7 +10,7 @@ import Animated, {
     interpolate,
     Easing,
 } from "react-native-reanimated";
-import { useThemeStore } from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 
 export interface SkeletonWrapperProps {
     children: React.ReactElement;
@@ -27,11 +27,9 @@ export const SkeletonWrapper: React.FC<SkeletonWrapperProps> = ({
     duration = 1200,
     style,
 }) => {
-    const { isDark } = useThemeStore();
-
-    // Natural slate colors matching the app design
-    const defaultBg = isDark ? "#1e293b" : "#e2e8f0";
-    const defaultHighlight = isDark ? "#334155" : "#f1f5f9";
+    const colors = useSemanticColors();
+    const defaultBg = colors.disabled;
+    const defaultHighlight = colors.muted;
 
     const bg = background || defaultBg;
     const hl = highlight || defaultHighlight;
@@ -99,7 +97,7 @@ export const SkeletonWrapper: React.FC<SkeletonWrapperProps> = ({
                             start={{ x: 0, y: 0 }}
                             end={{ x: 1, y: 0 }}
                             style={StyleSheet.absoluteFill}
-                            colors={["transparent", "black", "transparent"]}
+                            colors={["transparent", colors.foreground, "transparent"]}
                         />
                     }>
                     <View style={[StyleSheet.absoluteFill, { backgroundColor: hl }]} />

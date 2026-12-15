@@ -4,7 +4,7 @@ import UpperSection from "@/components/shared/UpperSection";
 import {icons} from "@/constants/icons";
 import {useDepartment} from "@/hooks/departments/useDepartment";
 import {useDoctorsByDepartment} from "@/hooks/doctor-departments/useDoctorsByDepartment";
-import {useThemeStore} from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {Ionicons} from "@expo/vector-icons";
 import {router, useLocalSearchParams} from "expo-router";
 import {styled} from "nativewind";
@@ -16,7 +16,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 const DepartmentDetails = () => {
     const {id} = useLocalSearchParams<{id: string}>();
     const departmentId = Number(id);
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
 
     // جلب معلومات القسم
     const {data: department, isLoading: isDeptLoading} =
@@ -30,7 +30,7 @@ const DepartmentDetails = () => {
     const isLoading = isDeptLoading || isDoctorsLoading;
 
     return (
-        <ScrollView className="bg-background dark:bg-slate-900">
+        <ScrollView className="bg-background">
             <SafeAreaView className="flex-1 p-5 mb-20">
                 {/* الهيدر والبحث */}
                 <UpperSection />
@@ -49,15 +49,11 @@ const DepartmentDetails = () => {
                     <Pressable
                         onPress={() => router.back()}
                         hitSlop={{top: 10, bottom: 10, left: 10, right: 10}}
-                        className={`size-9 items-center justify-center rounded-2xl border mt-2 ${
-                            isDark
-                                ? "border-slate-800 bg-slate-800/80 active:bg-slate-700"
-                                : "border-slate-200/80 bg-white/80 shadow-xs active:bg-slate-100"
-                        }`}>
+                        className="mt-2 size-9 items-center justify-center rounded-2xl border border-border bg-card shadow-xs active:bg-muted">
                         <Ionicons
                             name="chevron-back"
                             size={22}
-                            color={isDark ? "#ffffff" : "#081126"}
+                            color={colors.foreground}
                         />
                     </Pressable>
                 </View>

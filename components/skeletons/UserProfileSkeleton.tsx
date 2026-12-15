@@ -1,118 +1,34 @@
 import React from "react";
-import { View } from "react-native";
+import {View} from "react-native";
 import SkeletonWrapper from "./SkeletonWrapper";
-import { useThemeStore } from "@/store/theme.store";
 
-export const UserProfileSkeleton: React.FC = () => {
-    const { isDark } = useThemeStore();
-
-    return (
-        <View className="w-full mb-5">
-            {/* Section label placeholder */}
-            <View
-                style={{
-                    width: 110,
-                    height: 14,
-                    borderRadius: 4,
-                    backgroundColor: isDark ? "#1e293b" : "#e2e8f0",
-                    alignSelf: "flex-end",
-                    marginBottom: 12,
-                    marginHorizontal: 4,
-                }}
-            />
-            <SkeletonWrapper>
-                <View
-                    className={`w-full rounded-3xl border p-5 shadow-sm ${
-                        isDark ? "border-slate-800 bg-slate-800/90" : "border-slate-100 bg-white"
-                    }`}>
-                    {/* Avatar + Name + Badges */}
-                    <View
-                        style={{
-                            flexDirection: "row-reverse",
-                            alignItems: "center",
-                            gap: 16,
-                            paddingBottom: 16,
-                            borderBottomWidth: 1,
-                            borderBottomColor: isDark ? "rgba(51,65,85,0.7)" : "rgba(226,232,240,1)",
-                            marginBottom: 16,
-                        }}>
-                        {/* Avatar */}
-                        <View
-                            style={{
-                                width: 64,
-                                height: 64,
-                                borderRadius: 16,
-                                backgroundColor: "#000",
-                            }}
-                        />
-                        {/* Name & Role */}
-                        <View style={{ flex: 1, alignItems: "flex-end" }}>
-                            <View
-                                style={{
-                                    width: "65%",
-                                    height: 20,
-                                    borderRadius: 6,
-                                    backgroundColor: "#000",
-                                    marginBottom: 8,
-                                }}
-                            />
-                            <View style={{ flexDirection: "row-reverse", gap: 8 }}>
-                                <View
-                                    style={{
-                                        width: 75,
-                                        height: 20,
-                                        borderRadius: 10,
-                                        backgroundColor: "#000",
-                                    }}
-                                />
-                                <View
-                                    style={{
-                                        width: 60,
-                                        height: 20,
-                                        borderRadius: 10,
-                                        backgroundColor: "#000",
-                                    }}
-                                />
-                            </View>
+export const UserProfileSkeleton: React.FC = () => (
+    <View className="mb-5 w-full">
+        <View className="mb-3 mr-1 h-3.5 w-[110px] self-end rounded bg-disabled" />
+        <SkeletonWrapper>
+            <View className="w-full rounded-3xl border border-border bg-card p-5 shadow-sm">
+                <View className="mb-4 flex-row-reverse items-center gap-4 border-b border-border pb-4">
+                    <View className="size-16 rounded-2xl bg-foreground" />
+                    <View className="flex-1 items-end">
+                        <View className="mb-2 h-5 w-[65%] rounded-md bg-foreground" />
+                        <View className="flex-row-reverse gap-2">
+                            <View className="h-5 w-[75px] rounded-full bg-foreground" />
+                            <View className="h-5 w-[60px] rounded-full bg-foreground" />
                         </View>
                     </View>
-
-                    {/* Info rows */}
-                    {[1, 2, 3].map((item) => (
-                        <View
-                            key={item}
-                            style={{
-                                flexDirection: "row-reverse",
-                                justifyContent: "space-between",
-                                alignItems: "center",
-                                paddingVertical: 12,
-                                borderBottomWidth: item < 3 ? 1 : 0,
-                                borderBottomColor: isDark
-                                    ? "rgba(51,65,85,0.5)"
-                                    : "rgba(226,232,240,0.8)",
-                            }}>
-                            <View
-                                style={{
-                                    width: "45%",
-                                    height: 14,
-                                    borderRadius: 4,
-                                    backgroundColor: "#000",
-                                }}
-                            />
-                            <View
-                                style={{
-                                    width: 28,
-                                    height: 28,
-                                    borderRadius: 8,
-                                    backgroundColor: "#000",
-                                }}
-                            />
-                        </View>
-                    ))}
                 </View>
-            </SkeletonWrapper>
-        </View>
-    );
-};
+
+                {[1, 2, 3].map((item) => (
+                    <View
+                        key={item}
+                        className={`flex-row-reverse items-center justify-between py-3 ${item < 3 ? "border-b border-border" : ""}`}>
+                        <View className="h-3.5 w-[45%] rounded bg-foreground" />
+                        <View className="size-7 rounded-lg bg-foreground" />
+                    </View>
+                ))}
+            </View>
+        </SkeletonWrapper>
+    </View>
+);
 
 export default UserProfileSkeleton;
