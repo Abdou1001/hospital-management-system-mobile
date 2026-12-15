@@ -7,8 +7,13 @@ import {
 } from "@/api/appointments.api";
 import { toast } from "@/lib/toast";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
+import {useAuthStore} from "@/store/auth.store";
 
-export const PENDING_APPOINTMENTS_QUERY_KEY = ["appointments", "pending"];
+export const getPendingAppointmentsQueryKey = (
+    userId?: number,
+    role?: string,
+    canAccessAll = false,
+) => ["appointments", "pending", userId, role, canAccessAll] as const;
 
 export function useUpdateAppointmentStatus() {
     const queryClient = useQueryClient();
@@ -31,7 +36,7 @@ export function useUpdateAppointmentStatus() {
             );
 
             queryClient.invalidateQueries({
-                queryKey: PENDING_APPOINTMENTS_QUERY_KEY,
+            queryKey: ["appointments", "pending"],
             });
             queryClient.invalidateQueries({
                 queryKey: ["appointments"],
@@ -54,10 +59,23 @@ export function useUpdateAppointmentStatus() {
 }
 
 export function usePendingAppointments(searchQuery?: string) {
+    const user = useAuthStore((state) => state.user);
+    const canViewAppointments =
+        user?.role === "admin" || user?.role === "reception";
     const query = useQuery({
-        queryKey: [...PENDING_APPOINTMENTS_QUERY_KEY, searchQuery ?? ""],
+        queryKey: [
+            ...getPendingAppointmentsQueryKey(
+                user?.user_id,
+                user?.role,
+                Boolean(user?.can_access_all_appointments),
+            ),
+            searchQuery?.trim() ?? "",
+        ],
         queryFn: () => getPendingAppointments(searchQuery?.trim() || undefined),
-        staleTime: 1000 * 30, // 30 sec
+        enabled: Boolean(user?.user_id && canViewAppointments),
+        networkMode: "online",
+        staleTime: 0,
+        refetchOnMount: "always",
     });
 
     const updateStatusMutation = useUpdateAppointmentStatus();
@@ -67,20 +85,6 @@ export function usePendingAppointments(searchQuery?: string) {
     }, [query.data]);
 
     const totalCount = query.data?.count ?? rawList.length;
-
-    const filteredList = useMemo(() => {
-        if (!searchQuery || !searchQuery.trim()) {
-            return rawList;
-        }
-        const q = searchQuery.trim().toLowerCase();
-        return rawList.filter(
-            (app: Appointment) =>
-                app.patient_name?.toLowerCase().includes(q) ||
-                app.patient_phone?.includes(q) ||
-                app.doctor_schedule?.doctor?.full_name?.toLowerCase().includes(q) ||
-                String(app.appointment_id).includes(q)
-        );
-    }, [rawList, searchQuery]);
 
     const acceptAppointment = useCallback(
         (id: number, adminNotes?: string, onSuccess?: () => void) => {
@@ -117,7 +121,7 @@ export function usePendingAppointments(searchQuery?: string) {
     return {
         ...query,
         data: query.data,
-        pendingAppointments: filteredList,
+        pendingAppointments: rawList,
         rawAppointments: rawList,
         count: totalCount,
         acceptAppointment,

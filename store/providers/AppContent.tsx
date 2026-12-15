@@ -6,7 +6,6 @@ import Toast from "react-native-toast-message";
 import { toastConfig } from "@/components/ui/ToastConfig";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { useAuthStore } from "@/store/auth.store";
-import { useThemeStore } from "../theme.store";
 import { registerForPushNotificationsAsync } from "@/services/notifications/registerForPushNotifications";
 import { initNetworkMonitoring, getIsOnline } from "@/store/network.store";
 import { initDatabase } from "@/services/database/sqlite";
@@ -17,7 +16,6 @@ import OfflineActionModal from "@/components/shared/OfflineActionModal";
 const AppContent = () => {
     const { data: user, isLoading, isError } = useCurrentUser();
     const queryClient = useQueryClient();
-    const { isDark } = useThemeStore();
 
     const setUser = useAuthStore((state) => state.setUser);
     const setLoading = useAuthStore((state) => state.setLoading);

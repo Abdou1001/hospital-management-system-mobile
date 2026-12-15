@@ -1,14 +1,14 @@
 import PaymentReceiptModal from "@/components/appointments/PaymentReceiptModal";
+import CachedImage from "@/components/shared/CachedImage";
 import ExpandableModal from "@/components/ui/ExpandableModal";
 import images from "@/constants/images";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {useDoctorSchedule} from "@/hooks/doctorSchedules/useDoctorSchedule";
-import {useThemeStore} from "@/store/theme.store";
 import {Appointment} from "@/validation/appointments/schemas/appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
 import React, {useState} from "react";
 import {
     ActivityIndicator,
-    Image,
     Pressable,
     Text,
     TextInput,
@@ -53,7 +53,7 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
     onOpenReject,
     isSubmitting,
 }) => {
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const [adminNotes, setAdminNotes] = useState("");
     const [isReceiptOpen, setIsReceiptOpen] = useState(false);
 
@@ -133,8 +133,8 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                 title="مراجعة طلب الحجز"
                 subtitle={`حجز رقم #${appointment.appointment_id} - قيد المراجعة`}
                 iconName="clipboard-outline"
-                iconColor="#10b981"
-                iconBgClass="bg-main/15"
+                iconColor={colors.secondary}
+                iconBgClass="bg-secondary-muted"
                 overlay={
                     appointment.payment_receipt ? (
                         <PaymentReceiptModal
@@ -147,30 +147,19 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                 }>
                 <View className="p-4 space-y-4">
                     {/* بطاقة معلومات المريض */}
-                    <View
-                        className={`rounded-2xl border p-3.5 ${
-                            isDark
-                                ? "border-slate-700/80 bg-slate-800/80"
-                                : "border-slate-200/80 bg-slate-50"
-                        }`}>
+                    <View className="rounded-2xl border border-border bg-muted p-3.5">
                         <View className="flex-row-reverse items-center justify-between border-b border-border/60 pb-2 mb-2.5">
                             <View className="flex-row-reverse items-center gap-1.5">
                                 <Ionicons
                                     name="person"
                                     size={15}
-                                    color="#10b981"
+                                    color={colors.secondary}
                                 />
-                                <Text
-                                    className={`font-sans-bold text-xs ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}>
+                                <Text className="font-sans-bold text-xs text-foreground">
                                     بيانات المريض
                                 </Text>
                             </View>
-                            <Text
-                                className={`font-sans-medium text-[11px] ${
-                                    isDark ? "text-slate-400" : "text-slate-500"
-                                }`}>
+                            <Text className="font-sans-medium text-[11px] text-muted-foreground">
                                 #{appointment.appointment_id}
                             </Text>
                         </View>
@@ -178,60 +167,30 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         <View className="grid grid-cols-2 gap-2 text-right">
                             {/* الاسم */}
                             <View className="flex-row-reverse items-center justify-between py-1">
-                                <Text
-                                    className={`font-sans-medium text-xs ${
-                                        isDark
-                                            ? "text-slate-400"
-                                            : "text-slate-500"
-                                    }`}>
+                                <Text className="font-sans-medium text-xs text-muted-foreground">
                                     الاسم:
                                 </Text>
-                                <Text
-                                    className={`font-sans-bold text-xs ${
-                                        isDark
-                                            ? "text-slate-100"
-                                            : "text-slate-800"
-                                    }`}>
+                                <Text className="font-sans-bold text-xs text-foreground">
                                     {appointment.patient_name}
                                 </Text>
                             </View>
 
                             {/* رقم الهاتف */}
                             <View className="flex-row-reverse items-center justify-between py-1">
-                                <Text
-                                    className={`font-sans-medium text-xs ${
-                                        isDark
-                                            ? "text-slate-400"
-                                            : "text-slate-500"
-                                    }`}>
+                                <Text className="font-sans-medium text-xs text-muted-foreground">
                                     الهاتف:
                                 </Text>
-                                <Text
-                                    className={`font-sans-bold text-sm text-main ${
-                                        isDark
-                                            ? "text-emerald-400"
-                                            : "text-emerald-600"
-                                    }`}>
+                                <Text className="font-sans-bold text-sm text-secondary">
                                     {appointment.patient_phone}
                                 </Text>
                             </View>
 
                             {/* العمر والجنس */}
                             <View className="flex-row-reverse items-center justify-between py-1">
-                                <Text
-                                    className={`font-sans-medium text-xs ${
-                                        isDark
-                                            ? "text-slate-400"
-                                            : "text-slate-500"
-                                    }`}>
+                                <Text className="font-sans-medium text-xs text-muted-foreground">
                                     العمر / الجنس:
                                 </Text>
-                                <Text
-                                    className={`font-sans-bold text-sm ${
-                                        isDark
-                                            ? "text-slate-100"
-                                            : "text-slate-800"
-                                    }`}>
+                                <Text className="font-sans-bold text-sm text-foreground">
                                     {appointment.patient_age} سنة /{" "}
                                     {appointment.patient_gender}
                                 </Text>
@@ -240,58 +199,48 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                     </View>
 
                     {/* بطاقة تفاصيل الموعد والطبيب */}
-                    <View
-                        className={`mt-3 rounded-2xl border p-3.5 ${
-                            isDark
-                                ? "border-slate-700/80 bg-slate-800/80"
-                                : "border-slate-200/80 bg-slate-50"
-                        }`}>
+                    <View className="mt-3 rounded-2xl border border-border bg-muted p-3.5">
                         <View className="flex-row-reverse items-center gap-1.5 border-b border-border/60 pb-2 mb-2.5">
                             <Ionicons
                                 name="calendar"
                                 size={15}
-                                color="#3b82f6"
+                                color={colors.primary}
                             />
-                            <Text
-                                className={`font-sans-bold text-xs ${
-                                    isDark ? "text-white" : "text-slate-900"
-                                }`}>
+                            <Text className="font-sans-bold text-xs text-foreground">
                                 تفاصيل الموعد والعيادة
                             </Text>
                         </View>
 
                         <View className="flex-row-reverse items-center gap-3">
-                            <Image
+                            <CachedImage
                                 source={doctorImage}
-                                resizeMode="cover"
+                                cacheKey={`doctor:${appointment.doctor_schedule?.doctor?.doctor_id || "appointment"}:${(appointment.doctor_schedule?.doctor as any)?.image_updated_at || (appointment.doctor_schedule?.doctor as any)?.updated_at || appointment.doctor_schedule?.doctor?.path_image || "default"}`}
+                                contentFit="cover"
                                 className="size-14 rounded-2xl"
                             />
                             <View className="flex-1 text-right">
-                                <Text
-                                    className={`font-sans-bold text-sm text-right ${
-                                        isDark ? "text-white" : "text-slate-900"
-                                    }`}>
+                                <Text className="font-sans-bold text-sm text-right text-foreground">
                                     {doctorName}
                                 </Text>
 
                                 {/* دوام وشفت الحجز */}
                                 {isScheduleLoading ? (
-                                    <Text className="font-sans-medium text-xs text-slate-400 text-right mt-1">
+                                    <Text className="font-sans-medium text-xs text-muted-foreground text-right mt-1">
                                         جاري جلب بيانات الدوام...
                                     </Text>
                                 ) : scheduleTitle ? (
                                     <View className="mt-1.5 flex-row-reverse items-center gap-1.5 flex-wrap">
-                                        <View className="flex-row-reverse items-center gap-1 rounded-lg bg-main/10 dark:bg-emerald-950/40 px-2 py-0.5 border border-emerald-500/20">
+                                        <View className="flex-row-reverse items-center gap-1 rounded-lg bg-secondary-muted px-2 py-0.5 border border-secondary/20">
                                             <Ionicons
                                                 name="time-outline"
                                                 size={13}
-                                                color="#10b981"
+                                                color={colors.secondary}
                                             />
-                                            <Text className="font-sans-bold text-xs text-main dark:text-emerald-400">
+                                            <Text className="font-sans-bold text-xs text-secondary">
                                                 {scheduleTitle}
                                             </Text>
                                             {scheduleTime ? (
-                                                <Text className="font-sans-medium text-[11px] text-emerald-700/80 dark:text-emerald-300/80">
+                                                <Text className="font-sans-medium text-[11px] text-secondary">
                                                     ({scheduleTime})
                                                 </Text>
                                             ) : null}
@@ -304,14 +253,9 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                                     <Ionicons
                                         name="calendar-outline"
                                         size={13}
-                                        color={isDark ? "#94a3b8" : "#64748b"}
+                                        color={colors.mutedForeground}
                                     />
-                                    <Text
-                                        className={`font-sans-medium text-xs text-right ${
-                                            isDark
-                                                ? "text-slate-300"
-                                                : "text-slate-600"
-                                        }`}>
+                                    <Text className="font-sans-medium text-xs text-right text-muted-foreground">
                                         تاريخ الموعد:{" "}
                                         {appointment.appointment_date}
                                     </Text>
@@ -325,14 +269,9 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                                 <Ionicons
                                     name="information-circle-outline"
                                     size={14}
-                                    color="#f59e0b"
+                                    color={colors.warning}
                                 />
-                                <Text
-                                    className={`font-sans-medium text-xs text-right ${
-                                        isDark
-                                            ? "text-slate-400"
-                                            : "text-slate-500"
-                                    }`}>
+                                <Text className="font-sans-medium text-xs text-right text-muted-foreground">
                                     ملاحظة الدوام: {activeSchedule.notes}
                                 </Text>
                             </View>
@@ -340,23 +279,13 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                     </View>
 
                     {/* الرسوم وسند الدفع */}
-                    <View
-                        className={`mt-3 rounded-2xl border p-3.5 ${
-                            isDark
-                                ? "border-slate-700/80 bg-slate-800/80"
-                                : "border-slate-200/80 bg-slate-50"
-                        }`}>
+                    <View className="mt-3 rounded-2xl border border-border bg-muted p-3.5">
                         <View className="flex-row-reverse items-center justify-between">
-                            <Text
-                                className={`font-sans-medium text-xs ${
-                                    isDark ? "text-slate-400" : "text-slate-500"
-                                }`}>
+                            <Text className="font-sans-medium text-xs text-muted-foreground">
                                 إجمالي المبلغ المطلوب:
                             </Text>
-                            <Text className="font-sans-bold text-base text-main dark:text-emerald-400">
-                                {appointment.total_amount ||
-                                    appointment.doctor_fee ||
-                                    0}{" "}
+                            <Text className="font-sans-bold text-base text-success">
+                                {appointment.total_amount}{" "}
                                 ر.ي
                             </Text>
                         </View>
@@ -364,25 +293,18 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         {appointment.payment_receipt ? (
                             <Pressable
                                 onPress={() => setIsReceiptOpen(true)}
-                                className={`mt-2.5 flex-row-reverse items-center justify-center gap-2 rounded-xl border py-2 ${
-                                    isDark
-                                        ? "border-emerald-500/40 bg-emerald-950/30 active:bg-emerald-900/40"
-                                        : "border-emerald-300 bg-emerald-50 active:bg-emerald-100"
-                                }`}>
+                                className="mt-2.5 flex-row-reverse items-center justify-center gap-2 rounded-xl border border-success/30 bg-success-muted py-2 active:opacity-80">
                                 <Ionicons
                                     name="receipt-outline"
                                     size={15}
-                                    color="#10b981"
+                                    color={colors.success}
                                 />
-                                <Text className="font-sans-bold text-xs text-main dark:text-emerald-400">
+                                <Text className="font-sans-bold text-xs text-success">
                                     معاينة سند الدفع المرفق
                                 </Text>
                             </Pressable>
                         ) : (
-                            <Text
-                                className={`mt-1 text-right font-sans-medium text-[11px] ${
-                                    isDark ? "text-slate-400" : "text-slate-500"
-                                }`}>
+                            <Text className="mt-1 text-right font-sans-medium text-[11px] text-muted-foreground">
                                 الدفع عند الحضور (لا يوجد سند مرفق)
                             </Text>
                         )}
@@ -390,11 +312,11 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
 
                     {/* ملاحظات المريض إن وجدت */}
                     {appointment.notes ? (
-                        <View className="mt-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 p-3">
-                            <Text className="font-sans-bold text-xs text-amber-800 dark:text-amber-300 text-right mb-1">
+                        <View className="mt-3 rounded-2xl bg-warning-muted border border-warning/20 p-3">
+                            <Text className="font-sans-bold text-xs text-warning text-right mb-1">
                                 ملاحظات المريض:
                             </Text>
-                            <Text className="font-sans-medium text-xs text-amber-700 dark:text-amber-200 text-right leading-5">
+                            <Text className="font-sans-medium text-xs text-warning text-right leading-5">
                                 {appointment.notes}
                             </Text>
                         </View>
@@ -402,26 +324,17 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
 
                     {/* حقل ملاحظات إدارية اختيارية */}
                     <View className="mt-3">
-                        <Text
-                            className={`text-right font-sans-medium text-xs mb-1.5 ${
-                                isDark ? "text-slate-300" : "text-slate-700"
-                            }`}>
+                        <Text className="text-right font-sans-medium text-xs mb-1.5 text-foreground">
                             ملاحظة إدارية (اختيارية):
                         </Text>
                         <TextInput
                             value={adminNotes}
                             onChangeText={setAdminNotes}
                             placeholder="أضف ملاحظة للمريض أو السجل..."
-                            placeholderTextColor={
-                                isDark ? "#64748b" : "#94a3b8"
-                            }
+                            placeholderTextColor={colors.mutedForeground}
                             textAlign="right"
                             style={{textAlign: "right"}}
-                            className={`w-full rounded-xl border px-3 py-2 font-sans-medium text-xs ${
-                                isDark
-                                    ? "bg-slate-800 border-slate-700 text-white"
-                                    : "bg-slate-50 border-slate-200 text-slate-900"
-                            }`}
+                            className="w-full rounded-xl border border-border bg-input px-3 py-2 font-sans-medium text-xs text-foreground"
                         />
                     </View>
 
@@ -431,24 +344,24 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         <Pressable
                             onPress={handleAccept}
                             disabled={isSubmitting}
-                            className={`flex-1 flex-row items-center justify-center gap-2 rounded-2xl py-3.5 bg-main ${
+                            className={`flex-1 flex-row items-center justify-center gap-2 rounded-2xl py-3.5 bg-secondary ${
                                 isSubmitting
                                     ? "opacity-60"
-                                    : "active:opacity-85 shadow-sm shadow-emerald-900/20"
+                                    : "active:opacity-85 shadow-sm"
                             }`}>
                             {isSubmitting ? (
                                 <ActivityIndicator
                                     size="small"
-                                    color="#ffffff"
+                                    color={colors.secondaryForeground}
                                 />
                             ) : (
                                 <>
                                     <Ionicons
                                         name="checkmark-circle"
                                         size={18}
-                                        color="#ffffff"
+                                        color={colors.secondaryForeground}
                                     />
-                                    <Text className="font-sans-bold text-sm text-white">
+                                    <Text className="font-sans-bold text-sm text-secondary-foreground">
                                         قبول الحجز
                                     </Text>
                                 </>
@@ -459,17 +372,13 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         <Pressable
                             onPress={onOpenReject}
                             disabled={isSubmitting}
-                            className={`flex-1 flex-row items-center justify-center gap-2 rounded-2xl py-3.5 border border-red-500/50 ${
-                                isDark
-                                    ? "bg-red-500/10 active:bg-red-500/20"
-                                    : "bg-red-50 active:bg-red-100"
-                            }`}>
+                            className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl py-3.5 border border-error/50 bg-error-muted active:opacity-80">
                             <Ionicons
                                 name="close-circle"
                                 size={18}
-                                color="#ef4444"
+                                color={colors.error}
                             />
-                            <Text className="font-sans-bold text-sm text-red-500">
+                            <Text className="font-sans-bold text-sm text-error">
                                 رفض الحجز
                             </Text>
                         </Pressable>

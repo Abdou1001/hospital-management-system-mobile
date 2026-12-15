@@ -1,12 +1,13 @@
 import { login } from "@/api/auth.api";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { toast } from "@/lib/toast";
-import { useMutation } from "@tanstack/react-query";
+import {useMutation, useQueryClient} from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 
 export const useLogin = () => {
     const router = useRouter();
     const { setUser } = useAuth();
+    const queryClient = useQueryClient();
 
     return useMutation({
         mutationFn: login,
@@ -14,6 +15,8 @@ export const useLogin = () => {
         onSuccess(data) {
             const userData = data?.results || data?.user;
             if (userData) {
+                queryClient.cancelQueries({queryKey: ["appointments"]});
+                queryClient.removeQueries({queryKey: ["appointments"]});
                 setUser(userData);
             }
             toast.success(data?.message || "تم تسجيل الدخول بنجاح");

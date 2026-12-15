@@ -7,7 +7,7 @@ import AppointmentCardSkeleton from "@/components/skeletons/AppointmentCardSkele
 import {usePendingAppointments} from "@/hooks/appointments/usePendingAppointments";
 import {useDebounce} from "@/hooks/shared/useDebounce";
 import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
-import {useThemeStore} from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {Appointment} from "@/validation/appointments/schemas/appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
 import {styled} from "nativewind";
@@ -18,7 +18,7 @@ import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 const SafeAreaView = styled(RNSafeAreaView);
 
 export default function PendingAppointmentsScreen() {
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const {checkOnline} = useOnlineGuard();
     const [searchQuery, setSearchQuery] = useState("");
     const debouncedSearch = useDebounce(searchQuery, 300);
@@ -72,7 +72,7 @@ export default function PendingAppointmentsScreen() {
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <SafeAreaView className="flex-1 bg-background dark:bg-slate-900 p-5 pb-20">
+            <SafeAreaView className="flex-1 bg-background p-5 pb-20">
                 {/* Separate Reception Header Component */}
                 <ReceptionHeader />
 
@@ -80,21 +80,18 @@ export default function PendingAppointmentsScreen() {
                 <View className="mb-4">
                     <View className="flex-row-reverse items-center justify-between">
                         <View className="items-end">
-                            <Text
-                                className={`font-sans-bold text-xl ${
-                                    isDark ? "text-white" : "text-slate-900"
-                                }`}>
+                            <Text className="font-sans-bold text-xl text-foreground">
                                 الحجوزات المعلقة
                             </Text>
-                            <Text className="font-sans-medium text-xs text-muted-foreground dark:text-slate-400 mt-0.5">
+                            <Text className="font-sans-medium text-xs text-muted-foreground mt-0.5">
                                 الطلبات الجديدة بانتظار المراجعة والاعتماد
                             </Text>
                         </View>
 
                         {/* Pending Count Pill */}
-                        <View className="flex-row-reverse items-center gap-1.5 my-3 rounded-full px-3 py-1 bg-amber-500/15 border border-amber-500/30">
-                            <View className="size-2 rounded-full bg-amber-500" />
-                            <Text className="font-sans-bold text-xs text-amber-700 dark:text-amber-300">
+                        <View className="flex-row-reverse items-center gap-1.5 my-3 rounded-full px-3 py-1 bg-warning-muted border border-warning/30">
+                            <View className="size-2 rounded-full bg-warning" />
+                            <Text className="font-sans-bold text-xs text-warning">
                                 {totalPendingCount} معلقة
                             </Text>
                         </View>
@@ -122,8 +119,8 @@ export default function PendingAppointmentsScreen() {
                         <RefreshControl
                             refreshing={isRefetching}
                             onRefresh={onRefresh}
-                            colors={["#10b981"]}
-                            tintColor="#10b981"
+                            colors={[colors.primary]}
+                            tintColor={colors.primary}
                         />
                     }
                     renderItem={({item}) => (
@@ -133,13 +130,13 @@ export default function PendingAppointmentsScreen() {
                             actionArea={
                                 <Pressable
                                     onPress={() => setSelectedAppointment(item)}
-                                    className="w-full flex-row-reverse items-center justify-center gap-2 rounded-2xl bg-main py-2.5 active:opacity-85 shadow-xs">
+                                    className="w-full flex-row-reverse items-center justify-center gap-2 rounded-2xl bg-primary py-2.5 active:opacity-85 shadow-xs">
                                     <Ionicons
                                         name="clipboard-outline"
                                         size={16}
-                                        color="#ffffff"
+                                        color={colors.primaryForeground}
                                     />
-                                    <Text className="font-sans-bold text-xs text-white">
+                                    <Text className="font-sans-bold text-xs text-primary-foreground">
                                         مراجعة الطلب
                                     </Text>
                                 </Pressable>
@@ -150,48 +147,38 @@ export default function PendingAppointmentsScreen() {
                         isLoading ? (
                             <AppointmentCardSkeleton count={4} />
                         ) : isError ? (
-                            <View className="py-14 items-center justify-center rounded-3xl border border-red-500/20 bg-red-50/10 p-6">
+                            <View className="py-14 items-center justify-center rounded-3xl border border-error/20 bg-error-muted p-6">
                                 <Ionicons
                                     name="alert-circle-outline"
                                     size={40}
-                                    color="#ef4444"
+                                    color={colors.error}
                                 />
-                                <Text className="mt-3 text-center font-sans-bold text-sm text-red-500">
+                                <Text className="mt-3 text-center font-sans-bold text-sm text-error">
                                     حدث خطأ أثناء تحميل الحجوزات المعلقة
                                 </Text>
                                 <Pressable
                                     onPress={() => refetch()}
-                                    className="mt-4 rounded-xl bg-red-500 px-5 py-2">
-                                    <Text className="font-sans-bold text-xs text-white">
+                                    className="mt-4 rounded-xl bg-error px-5 py-2">
+                                    <Text className="font-sans-bold text-xs text-primary-foreground">
                                         إعادة المحاولة
                                     </Text>
                                 </Pressable>
                             </View>
                         ) : (
-                            <View
-                                className={`mt-4 items-center justify-center rounded-3xl border p-8 ${
-                                    isDark
-                                        ? "border-slate-800 bg-slate-800/60"
-                                        : "border-slate-100 bg-white shadow-xs"
-                                }`}>
-                                <View className="size-20 rounded-full bg-emerald-500/10 border-2 border-emerald-500/20 items-center justify-center mb-4">
+                            <View className="mt-4 items-center justify-center rounded-3xl border border-border bg-card p-8 shadow-xs">
+                                <View className="size-20 rounded-full bg-success-muted border-2 border-success/20 items-center justify-center mb-4">
                                     <Ionicons
                                         name="checkmark-done-circle-outline"
                                         size={38}
-                                        color="#10b981"
+                                        color={colors.success}
                                     />
                                 </View>
-                                <Text
-                                    className={`text-center font-sans-bold text-base ${
-                                        isDark
-                                            ? "text-slate-100"
-                                            : "text-slate-800"
-                                    }`}>
+                                <Text className="text-center font-sans-bold text-base text-foreground">
                                     {searchQuery.trim()
                                         ? `لا توجد نتائج مطابقة لـ "${searchQuery.trim()}"`
                                         : "لا توجد حجوزات معلقة حالياً"}
                                 </Text>
-                                <Text className="mt-1.5 text-center font-sans-medium text-xs text-muted-foreground dark:text-slate-400 leading-5">
+                                <Text className="mt-1.5 text-center font-sans-medium text-xs text-muted-foreground leading-5">
                                     {searchQuery.trim()
                                         ? "جرب البحث باسم آخر أو إفراغ خانة البحث."
                                         : "جميع طلبات الحجز تمت مراجعتها بالكامل."}

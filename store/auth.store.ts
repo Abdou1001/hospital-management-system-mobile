@@ -7,8 +7,9 @@ export interface User {
     phone_number: string;
     gender: "ذكر" | "أنثى";
     date_of_birth: string | null;
-    role: "admin" | "user" | "reception";
+    role: "admin" | "user" | "reception" | "doctor";
     is_active?: string;
+    can_access_all_appointments?: boolean;
     created_at?: string;
 }
 

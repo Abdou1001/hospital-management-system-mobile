@@ -1,11 +1,11 @@
 import images from "@/constants/images";
-import {useThemeStore} from "@/store/theme.store";
+import CachedImage from "@/components/shared/CachedImage";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import {Appointment} from "@/validation/appointments/schemas/appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
 import React, {useState} from "react";
 import {
     ActivityIndicator,
-    Image,
     ImageSourcePropType,
     Modal,
     Pressable,
@@ -44,6 +44,7 @@ export interface CardAppointmentsProps {
     className?: string;
     actionArea?: React.ReactNode;
     onPress?: () => void;
+    readOnly?: boolean;
 }
 
 const getDoctorImage = (appointment: Appointment): ImageSourcePropType => {
@@ -67,8 +68,9 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
     className = "",
     actionArea,
     onPress,
+    readOnly = false,
 }) => {
-    const {isDark} = useThemeStore();
+    const colors = useSemanticColors();
     const [isReceiptOpen, setIsReceiptOpen] = useState(false);
     const [isEditOpen, setIsEditOpen] = useState(false);
     const [showCancelConfirm, setShowCancelConfirm] = useState(false);
@@ -139,49 +141,41 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                 return {
                     label: "مؤكد ومقبول",
                     icon: "checkmark-circle" as const,
-                    bgClass: isDark
-                        ? "bg-emerald-950/60 border-emerald-800/80"
-                        : "bg-emerald-50 border-emerald-200",
-                    textClass: isDark ? "text-emerald-400" : "text-emerald-700",
-                    iconColor: "#10b981",
+                    bgClass: "bg-success-muted border-success/30",
+                    textClass: "text-success",
+                    iconColor: colors.success,
                 };
             case "pending":
                 return {
                     label: "قيد المراجعة",
                     icon: "time" as const,
-                    bgClass: isDark
-                        ? "bg-amber-950/60 border-amber-800/80"
-                        : "bg-amber-50 border-amber-200",
-                    textClass: isDark ? "text-amber-400" : "text-amber-700",
-                    iconColor: "#f59e0b",
+                    bgClass: "bg-warning-muted border-warning/30",
+                    textClass: "text-warning",
+                    iconColor: colors.warning,
                 };
             case "rejected":
                 return {
                     label: "مرفوض",
                     icon: "close-circle" as const,
-                    bgClass: isDark
-                        ? "bg-red-950/60 border-red-800/80"
-                        : "bg-red-50 border-red-200",
-                    textClass: isDark ? "text-red-400" : "text-red-700",
-                    iconColor: "#ef4444",
+                    bgClass: "bg-error-muted border-error/30",
+                    textClass: "text-error",
+                    iconColor: colors.error,
                 };
             case "cancelled":
                 return {
                     label: "ملغي",
                     icon: "ban" as const,
-                    bgClass: isDark
-                        ? "bg-slate-800 border-slate-700"
-                        : "bg-slate-100 border-slate-200",
-                    textClass: isDark ? "text-slate-400" : "text-slate-600",
-                    iconColor: "#64748b",
+                    bgClass: "bg-muted border-border",
+                    textClass: "text-muted-foreground",
+                    iconColor: colors.mutedForeground,
                 };
             default:
                 return {
                     label: status,
                     icon: "help-circle" as const,
-                    bgClass: isDark ? "bg-slate-800" : "bg-slate-100",
-                    textClass: "text-slate-500",
-                    iconColor: "#64748b",
+                    bgClass: "bg-muted border-border",
+                    textClass: "text-muted-foreground",
+                    iconColor: colors.mutedForeground,
                 };
         }
     };
@@ -196,23 +190,18 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
             <Pressable
                 onPress={onPress}
                 disabled={!onPress}
-                className={`w-full overflow-hidden rounded-3xl border p-4 shadow-sm mb-4 transition-all ${
+                className={`w-full overflow-hidden rounded-3xl border border-border bg-card p-4 shadow-sm mb-4 transition-all ${
                     onPress ? "active:scale-[0.99]" : ""
-                } ${
-                    isDark
-                        ? "border-slate-700/60 bg-slate-800"
-                        : "border-slate-200 bg-white"
                 } ${className}`}>
                 {/* الجزء العلوي: صورة الطبيب / العيادة والمعلومات والحالة */}
                 <View className="flex-row-reverse">
                     {/* صورة الطبيب */}
                     <View
-                        className={`h-28 w-24 overflow-hidden rounded-2xl ${
-                            isDark ? "bg-slate-700" : "bg-slate-100"
-                        }`}>
-                        <Image
+                        className="h-28 w-24 overflow-hidden rounded-2xl bg-muted">
+                        <CachedImage
                             source={doctorImage}
-                            resizeMode="cover"
+                            cacheKey={`doctor:${appointment.doctor_schedule?.doctor?.doctor_id || "appointment"}:${(appointment.doctor_schedule?.doctor as any)?.image_updated_at || (appointment.doctor_schedule?.doctor as any)?.updated_at || appointment.doctor_schedule?.doctor?.path_image || "default"}`}
+                            contentFit="cover"
                             className="size-full"
                         />
                     </View>
@@ -235,9 +224,7 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             </View>
 
                             <Text
-                                className={`font-sans-medium text-xs ${
-                                    isDark ? "text-slate-400" : "text-slate-500"
-                                }`}>
+                            className="font-sans-medium text-xs text-muted-foreground">
                                 #{appointment.appointment_id}
                             </Text>
                         </View>
@@ -245,26 +232,24 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                         {/* اسم الطبيب */}
                         <Text
                             numberOfLines={1}
-                            className={`mt-2 text-right text-base font-sans-bold ${
-                                isDark ? "text-slate-100" : "text-slate-900"
-                            }`}>
+                            className="mt-2 text-right text-base font-sans-bold text-foreground">
                             {doctorName}
                         </Text>
 
                         {/* شارة فترة الدوام والشفت */}
                         {scheduleTitle ? (
                             <View className="mt-1 flex-row-reverse items-center gap-1.5 flex-wrap">
-                                <View className="flex-row-reverse items-center gap-1 rounded-md bg-main/10 dark:bg-emerald-950/40 px-2 py-0.5 border border-emerald-500/20">
+                                <View className="flex-row-reverse items-center gap-1 rounded-md bg-secondary-muted px-2 py-0.5 border border-secondary/20">
                                     <Ionicons
                                         name="time-outline"
                                         size={12}
-                                        color="#10b981"
+                                        color={colors.secondary}
                                     />
-                                    <Text className="font-sans-bold text-[11px] text-main dark:text-emerald-400">
+                                    <Text className="font-sans-bold text-[11px] text-secondary">
                                         {scheduleTitle}
                                     </Text>
                                     {scheduleTime ? (
-                                        <Text className="font-sans-medium text-[10px] text-emerald-700/80 dark:text-emerald-300/80">
+                                        <Text className="font-sans-medium text-[10px] text-secondary">
                                             ({scheduleTime})
                                         </Text>
                                     ) : null}
@@ -277,12 +262,9 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             <Ionicons
                                 name="calendar-outline"
                                 size={13}
-                                color={isDark ? "#94a3b8" : "#64748b"}
+                                color={colors.mutedForeground}
                             />
-                            <Text
-                                className={`font-sans-medium text-xs ${
-                                    isDark ? "text-slate-300" : "text-slate-600"
-                                }`}>
+                            <Text className="font-sans-medium text-xs text-muted-foreground">
                                 موعد الحجز: {appointment.appointment_date}
                             </Text>
                         </View>
@@ -292,13 +274,9 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             <Ionicons
                                 name="person-outline"
                                 size={13}
-                                color={isDark ? "#94a3b8" : "#64748b"}
+                                color={colors.mutedForeground}
                             />
-                            <Text
-                                numberOfLines={1}
-                                className={`font-sans-medium text-xs mt-1 ${
-                                    isDark ? "text-slate-300" : "text-slate-600"
-                                }`}>
+                            <Text numberOfLines={1} className="font-sans-medium text-xs mt-1 text-muted-foreground">
                                 المريض: {appointment.patient_name}
                             </Text>
                         </View>
@@ -306,20 +284,15 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                 </View>
 
                 {/* تفاصيل إضافية: الرسوم والملاحظات */}
-                <View className="mt-3.5 pt-3 border-t border-border dark:border-slate-700/60">
+                {!readOnly && <View className="mt-3.5 pt-3 border-t border-border">
                     <View className="flex-row-reverse items-center justify-between">
                         {/* الرسوم الإجمالية */}
                         <View className="flex-row-reverse items-center gap-1.5">
-                            <Text
-                                className={`font-sans-medium text-xs ${
-                                    isDark ? "text-slate-400" : "text-slate-500"
-                                }`}>
+                            <Text className="font-sans-medium text-xs text-muted-foreground">
                                 المبلغ الإجمالي:
                             </Text>
-                            <Text className="font-sans-bold text-sm text-main dark:text-emerald-400">
-                                {appointment.total_amount ||
-                                    appointment.doctor_fee ||
-                                    0}{" "}
+                            <Text className="font-sans-bold text-sm text-success">
+                                {appointment.total_amount}{" "}
                                 ر.ي
                             </Text>
                         </View>
@@ -329,12 +302,9 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             <Ionicons
                                 name="call-outline"
                                 size={13}
-                                color={isDark ? "#94a3b8" : "#64748b"}
+                                color={colors.mutedForeground}
                             />
-                            <Text
-                                className={`font-sans-medium text-xs mt-1 ${
-                                    isDark ? "text-slate-300" : "text-slate-600"
-                                }`}>
+                            <Text className="font-sans-medium text-xs mt-1 text-muted-foreground">
                                 {appointment.patient_phone}
                             </Text>
                         </View>
@@ -342,14 +312,14 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
 
                     {/* ملاحظات الإدارة إن وجدت */}
                     {appointment.admin_notes ? (
-                        <View className="mt-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 p-2.5 flex-row-reverse items-start gap-2">
+                        <View className="mt-2.5 rounded-2xl bg-warning-muted border border-warning/20 p-2.5 flex-row-reverse items-start gap-2">
                             <Ionicons
                                 name="alert-circle-outline"
                                 size={16}
-                                color="#f59e0b"
+                                color={colors.warning}
                             />
                             <Text
-                                className="flex-1 font-sans-medium text-xs text-amber-800 dark:text-amber-300 py-0.5"
+                                className="flex-1 font-sans-medium text-xs text-warning py-0.5"
                                 style={{textAlign: "right"}}>
                                 ملاحظة الإدارة: {appointment.admin_notes}
                             </Text>
@@ -358,37 +328,33 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
 
                     {/* ملاحظات المريض إن وجدت */}
                     {appointment.notes ? (
-                        <View className="mt-2 rounded-2xl bg-slate-100 dark:bg-slate-700/40 p-2.5 flex-row-reverse items-start gap-2">
+                        <View className="mt-2 rounded-2xl bg-muted p-2.5 flex-row-reverse items-start gap-2">
                             <Ionicons
                                 name="document-text-outline"
                                 size={15}
-                                color={isDark ? "#94a3b8" : "#64748b"}
+                                color={colors.mutedForeground}
                             />
                             <Text
-                                className="flex-1 font-sans-medium text-xs text-muted-foreground dark:text-slate-300 p-0.5"
+                                className="flex-1 font-sans-medium text-xs text-muted-foreground p-0.5"
                                 style={{textAlign: "right"}}>
                                 {appointment.notes}
                             </Text>
                         </View>
                     ) : null}
-                </View>
+                </View>}
 
                 {/* أزرار الإجراءات */}
-                {appointment.payment_receipt ? (
+                {!readOnly && appointment.payment_receipt ? (
                     <View className="mt-3">
                         <Pressable
                             onPress={() => setIsReceiptOpen(true)}
-                            className={`w-full flex-row-reverse items-center justify-center gap-2 rounded-2xl border py-2.5 ${
-                                isDark
-                                    ? "border-emerald-500/40 bg-emerald-950/30"
-                                    : "border-emerald-300 bg-emerald-50/70"
-                            }`}>
+                            className="w-full flex-row-reverse items-center justify-center gap-2 rounded-2xl border border-success/30 bg-success-muted py-2.5">
                             <Ionicons
                                 name="receipt-outline"
                                 size={16}
-                                color="#10b981"
+                                color={colors.success}
                             />
-                            <Text className="font-sans-bold text-xs text-main dark:text-emerald-400">
+                            <Text className="font-sans-bold text-xs text-success">
                                 عرض سند الدفع
                             </Text>
                         </Pressable>
@@ -396,24 +362,20 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                 ) : null}
 
                 {/* أزرار الإجراءات الخاصة بالحجز المعلق للمستخدم (تعديل وإلغاء) */}
-                {appointment.status === "pending" && !actionArea ? (
-                    <View className="mt-3 pt-3 border-t border-border dark:border-slate-700/60 flex-row-reverse items-center gap-2.5">
+                {!readOnly && appointment.status === "pending" && !actionArea ? (
+                    <View className="mt-3 pt-3 border-t border-border flex-row-reverse items-center gap-2.5">
                         <Pressable
                             onPress={() => {
                                 if (!checkOnline()) return;
                                 setIsEditOpen(true);
                             }}
-                            className={`flex-1 flex-row-reverse items-center justify-center gap-1.5 rounded-2xl border py-2.5 ${
-                                isDark
-                                    ? "border-blue-500/40 bg-blue-950/30 active:bg-blue-900/40"
-                                    : "border-blue-300 bg-blue-50/80 active:bg-blue-100"
-                            }`}>
+                            className="flex-1 flex-row-reverse items-center justify-center gap-1.5 rounded-2xl border border-primary/30 bg-primary-muted py-2.5 active:opacity-80">
                             <Ionicons
                                 name="create-outline"
                                 size={15}
-                                color="#3b82f6"
+                                color={colors.primary}
                             />
-                            <Text className="font-sans-bold text-xs text-blue-600 dark:text-blue-400">
+                            <Text className="font-sans-bold text-xs text-primary">
                                 تعديل الحجز
                             </Text>
                         </Pressable>
@@ -424,17 +386,13 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                                 setShowCancelConfirm(true);
                             }}
                             disabled={cancelMutation.isPending}
-                            className={`flex-1 flex-row-reverse items-center justify-center gap-1.5 rounded-2xl border py-2.5 ${
-                                isDark
-                                    ? "border-red-500/40 bg-red-950/30 active:bg-red-900/40"
-                                    : "border-red-200 bg-red-50/80 active:bg-red-100"
-                            }`}>
+                            className="flex-1 flex-row-reverse items-center justify-center gap-1.5 rounded-2xl border border-error/30 bg-error-muted py-2.5 active:opacity-80">
                             <Ionicons
                                 name="close-circle-outline"
                                 size={15}
-                                color="#ef4444"
+                                color={colors.error}
                             />
-                            <Text className="font-sans-bold text-xs text-red-600 dark:text-red-400">
+                            <Text className="font-sans-bold text-xs text-error">
                                 إلغاء الحجز
                             </Text>
                         </Pressable>
@@ -446,7 +404,7 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
             </Pressable>
 
             {/* نافذة عرض سند الدفع (Receipt Modal) */}
-            {appointment.payment_receipt ? (
+            {!readOnly && appointment.payment_receipt ? (
                 <PaymentReceiptModal
                     appointment={appointment}
                     isReceiptOpen={isReceiptOpen}
@@ -455,39 +413,31 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
             ) : null}
 
             {/* نافذة تعديل الحجز للمستخدم */}
-            <EditAppointmentModal
+            {!readOnly && <EditAppointmentModal
                 visible={isEditOpen}
                 onClose={() => setIsEditOpen(false)}
                 appointment={appointment}
-            />
+            />}
 
             {/* مودال تأكيد إلغاء الحجز */}
-            <Modal
+            {!readOnly && <Modal
                 visible={showCancelConfirm}
                 transparent
                 animationType="fade"
                 onRequestClose={() => setShowCancelConfirm(false)}>
-                <View className="flex-1 items-center justify-center bg-black/60 px-5">
-                    <View
-                        className={`w-full max-w-sm rounded-3xl p-5 border ${
-                            isDark
-                                ? "border-slate-700 bg-slate-900"
-                                : "border-slate-100 bg-white"
-                        }`}>
-                        <View className="size-12 rounded-full bg-red-500/10 items-center justify-center self-center mb-3">
+                <View className="flex-1 items-center justify-center bg-foreground/55 px-5">
+                    <View className="w-full max-w-sm rounded-3xl border border-border bg-card p-5">
+                        <View className="size-12 rounded-full bg-error-muted items-center justify-center self-center mb-3">
                             <Ionicons
                                 name="warning-outline"
                                 size={24}
-                                color="#ef4444"
+                                color={colors.error}
                             />
                         </View>
-                        <Text
-                            className={`text-center font-sans-bold text-base ${
-                                isDark ? "text-white" : "text-slate-900"
-                            }`}>
+                        <Text className="text-center font-sans-bold text-base text-foreground">
                             تأكيد إلغاء الحجز
                         </Text>
-                        <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground dark:text-slate-400 leading-6">
+                        <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground leading-6">
                             هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟ لا يمكنك
                             التراجع عن الإلغاء بعد تأكيده.
                             {"\n"}في حالة إلغاء الحجز، يمكنك .إعادة التسجيل أو
@@ -498,14 +448,14 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             <Pressable
                                 onPress={handleConfirmCancel}
                                 disabled={cancelMutation.isPending}
-                                className="flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl bg-red-500 py-3 active:opacity-80">
+                                className="flex-1 flex-row items-center justify-center gap-1.5 rounded-2xl bg-error py-3 active:opacity-80">
                                 {cancelMutation.isPending ? (
                                     <ActivityIndicator
                                         size="small"
-                                        color="#ffffff"
+                                        color={colors.primaryForeground}
                                     />
                                 ) : (
-                                    <Text className="font-sans-bold text-xs text-white">
+                                    <Text className="font-sans-bold text-xs text-primary-foreground">
                                         نعم، إلغاء الحجز
                                     </Text>
                                 )}
@@ -513,24 +463,15 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             <Pressable
                                 onPress={() => setShowCancelConfirm(false)}
                                 disabled={cancelMutation.isPending}
-                                className={`flex-1 items-center justify-center rounded-2xl border py-3 ${
-                                    isDark
-                                        ? "border-slate-700 bg-slate-800"
-                                        : "border-slate-200 bg-slate-100"
-                                }`}>
-                                <Text
-                                    className={`font-sans-bold text-xs ${
-                                        isDark
-                                            ? "text-slate-300"
-                                            : "text-slate-700"
-                                    }`}>
+                                className="flex-1 items-center justify-center rounded-2xl border border-border bg-muted py-3">
+                                <Text className="font-sans-bold text-xs text-foreground">
                                     تراجع
                                 </Text>
                             </Pressable>
                         </View>
                     </View>
                 </View>
-            </Modal>
+            </Modal>}
         </>
     );
 };

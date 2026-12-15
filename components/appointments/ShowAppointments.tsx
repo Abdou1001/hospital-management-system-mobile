@@ -1,6 +1,6 @@
 import { useMyAppointments } from "@/hooks/appointments/useMyAppointments";
 import { useNetworkStatus } from "@/hooks/shared/useNetworkStatus";
-import { useThemeStore } from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -33,7 +33,7 @@ interface ShowAppointmentsProps {
 
 const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
     const router = useRouter();
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     const { isOnline } = useNetworkStatus();
     const [selectedFilter, setSelectedFilter] = useState<FilterStatus>("all");
 
@@ -94,18 +94,14 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                                 onPress={() => setSelectedFilter(filter.key)}
                                 className={`rounded-2xl px-4 py-2 border ${
                                     isSelected
-                                        ? "bg-main border-main shadow-sm"
-                                        : isDark
-                                          ? "bg-slate-800 border-slate-700"
-                                          : "bg-white border-slate-200"
+                                        ? "bg-primary border-primary shadow-sm"
+                                        : "bg-card border-border"
                                 }`}>
                                 <Text
                                     className={`font-sans-bold text-xs ${
                                         isSelected
-                                            ? "text-white"
-                                            : isDark
-                                              ? "text-slate-300"
-                                              : "text-slate-700"
+                                            ? "text-primary-foreground"
+                                            : "text-foreground"
                                     }`}>
                                     {filter.label}
                                 </Text>
@@ -131,8 +127,8 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                     <RefreshControl
                         refreshing={isRefetching}
                         onRefresh={refetch}
-                        colors={["#10b981"]}
-                        tintColor="#10b981"
+                        colors={[colors.primary]}
+                        tintColor={colors.primary}
                     />
                 }
                 ListEmptyComponent={
@@ -141,41 +137,33 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                             <AppointmentCardSkeleton count={4} />
                         </View>
                     ) : isError ? (
-                        <View className="py-16 items-center justify-center rounded-3xl border border-red-500/20 bg-red-50/10 p-6">
+                        <View className="py-16 items-center justify-center rounded-3xl border border-error/20 bg-error-muted p-6">
                             <Ionicons
                                 name="alert-circle-outline"
                                 size={40}
-                                color="#ef4444"
+                                color={colors.error}
                             />
-                            <Text className="mt-3 text-center font-sans-bold text-base text-red-500">
+                            <Text className="mt-3 text-center font-sans-bold text-base text-error">
                                 حدث خطأ أثناء جلب الحجوزات
                             </Text>
                             <Pressable
                                 onPress={() => refetch()}
-                                className="mt-4 rounded-xl bg-red-500 px-5 py-2.5">
-                                <Text className="font-sans-bold text-xs text-white">
+                                className="mt-4 rounded-xl bg-error px-5 py-2.5">
+                                <Text className="font-sans-bold text-xs text-primary-foreground">
                                     إعادة المحاولة
                                 </Text>
                             </Pressable>
                         </View>
                     ) : (
-                        <View
-                            className={`mt-4 items-center justify-center rounded-3xl border p-8 ${
-                                isDark
-                                    ? "border-slate-800 bg-slate-800/60"
-                                    : "border-slate-100 bg-white"
-                            }`}>
-                            <View className="size-20 rounded-full bg-main/10 border-2 border-main/20 items-center justify-center mb-4">
+                        <View className="mt-4 items-center justify-center rounded-3xl border border-border bg-card p-8">
+                            <View className="size-20 rounded-full bg-primary-muted border-2 border-primary/20 items-center justify-center mb-4">
                                 <Ionicons
                                     name={!isOnline ? "cloud-offline-outline" : "calendar-clear-outline"}
                                     size={36}
-                                    color={!isOnline ? (isDark ? "#94a3b8" : "#64748b") : "#10b981"}
+                                    color={!isOnline ? colors.mutedForeground : colors.primary}
                                 />
                             </View>
-                            <Text
-                                className={`text-center font-sans-bold text-lg ${
-                                    isDark ? "text-slate-100" : "text-slate-800"
-                                }`}>
+                            <Text className="text-center font-sans-bold text-lg text-foreground">
                                 {!isOnline
                                     ? "لا يتوفر اتصال بالإنترنت"
                                     : keyword?.trim()
@@ -184,7 +172,7 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                                       ? "لا توجد لديك حجوزات حتى الآن"
                                       : "لا توجد حجوزات بهذه الحالة"}
                             </Text>
-                            <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground dark:text-slate-400 max-w-xs leading-5">
+                            <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground max-w-xs leading-5">
                                 {!isOnline
                                     ? "يتطلب تحميل حجوزاتك لأول مرة وجود اتصال نشط بالإنترنت"
                                     : keyword?.trim()
@@ -199,8 +187,8 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                                     onPress={() =>
                                         router.push("/(tabs)/doctors")
                                     }
-                                    className="mt-5 rounded-2xl bg-main px-6 py-3 shadow-sm">
-                                    <Text className="font-sans-bold text-sm text-white">
+                                    className="mt-5 rounded-2xl bg-secondary px-6 py-3 shadow-sm">
+                                    <Text className="font-sans-bold text-sm text-secondary-foreground">
                                         تصفح الأطباء وحجز موعد
                                     </Text>
                                 </Pressable>
@@ -211,7 +199,7 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                 ListFooterComponent={
                     isFetchingNextPage ? (
                         <View className="py-4 items-center justify-center">
-                            <ActivityIndicator size="small" color="#10b981" />
+                            <ActivityIndicator size="small" color={colors.primary} />
                         </View>
                     ) : null
                 }

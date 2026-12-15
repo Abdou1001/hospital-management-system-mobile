@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ExpandableModal from "@/components/ui/ExpandableModal";
-import { useThemeStore } from "@/store/theme.store";
+import {useSemanticColors} from "@/constants/semantic-colors";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
 
 interface RejectConfirmationModalProps {
@@ -26,7 +26,7 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
     onConfirmReject,
     isSubmitting,
 }) => {
-    const { isDark } = useThemeStore();
+    const colors = useSemanticColors();
     const [reason, setReason] = useState("");
 
     const handleConfirm = () => {
@@ -49,44 +49,37 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
             title="تأكيد رفض الحجز"
             subtitle={`حجز رقم #${appointment.appointment_id} - ${appointment.patient_name}`}
             iconName="close-circle-outline"
-            iconColor="#ef4444"
-            iconBgClass="bg-red-500/10">
+            iconColor={colors.error}
+            iconBgClass="bg-error-muted">
             <View className="p-4 space-y-4">
                 {/* تنبيه تحذيري */}
-                <View className="rounded-2xl bg-red-500/10 border border-red-500/20 p-3.5 flex-row-reverse items-start gap-2.5">
+                <View className="rounded-2xl bg-error-muted border border-error/20 p-3.5 flex-row-reverse items-start gap-2.5">
                     <Ionicons
                         name="alert-circle"
                         size={20}
-                        color="#ef4444"
+                        color={colors.error}
                         style={{ marginTop: 2 }}
                     />
-                    <Text className="flex-1 font-sans-medium text-xs text-red-700 dark:text-red-300 text-right leading-5">
+                    <Text className="flex-1 font-sans-medium text-xs text-error text-right leading-5">
                         أنت على وشك رفض طلب الحجز. يرجى توضيح سبب الرفض ليتم إبلاغ المريض به.
                     </Text>
                 </View>
 
                 {/* حقل سبب الرفض */}
                 <View className="mt-3">
-                    <Text
-                        className={`text-right font-sans-bold text-xs mb-2 ${
-                            isDark ? "text-slate-200" : "text-slate-700"
-                        }`}>
+                    <Text className="text-right font-sans-bold text-xs mb-2 text-foreground">
                         سبب الرفض / ملاحظة للمريض:
                     </Text>
                     <TextInput
                         value={reason}
                         onChangeText={setReason}
                         placeholder="اكتب سبب الرفض هنا (مثال: عدم توفر الطبيب في هذا اليوم، أو خطأ في سند الدفع)..."
-                        placeholderTextColor={isDark ? "#64748b" : "#94a3b8"}
+                        placeholderTextColor={colors.mutedForeground}
                         multiline
                         numberOfLines={4}
                         textAlignVertical="top"
                         textAlign="right"
-                        className={`w-full rounded-2xl border p-3.5 font-sans-medium text-sm ${
-                            isDark
-                                ? "bg-slate-800 border-slate-700 text-white"
-                                : "bg-slate-50 border-slate-200 text-slate-900"
-                        }`}
+                        className="w-full rounded-2xl border border-border bg-input p-3.5 font-sans-medium text-sm text-foreground"
                         style={{ minHeight: 90, textAlign: "center"}}
                     />
                 </View>
@@ -97,19 +90,19 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
                     <Pressable
                         onPress={handleConfirm}
                         disabled={isSubmitting}
-                        className={`flex-1 flex-row items-center justify-center gap-2 rounded-2xl py-3.5 bg-red-500 ${
+                        className={`flex-1 flex-row items-center justify-center gap-2 rounded-2xl py-3.5 bg-error ${
                             isSubmitting ? "opacity-60" : "active:opacity-80"
                         }`}>
                         {isSubmitting ? (
-                            <ActivityIndicator size="small" color="#ffffff" />
+                            <ActivityIndicator size="small" color={colors.primaryForeground} />
                         ) : (
                             <>
                                 <Ionicons
                                     name="close-circle"
                                     size={18}
-                                    color="#ffffff"
+                                    color={colors.primaryForeground}
                                 />
-                                <Text className="font-sans-bold text-sm text-white">
+                                <Text className="font-sans-bold text-sm text-primary-foreground">
                                     تأكيد الرفض
                                 </Text>
                             </>
@@ -120,15 +113,8 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
                     <Pressable
                         onPress={handleClose}
                         disabled={isSubmitting}
-                        className={`px-5 py-3.5 rounded-2xl border ${
-                            isDark
-                                ? "border-slate-700 bg-slate-800 active:bg-slate-750"
-                                : "border-slate-200 bg-white active:bg-slate-100"
-                        }`}>
-                        <Text
-                            className={`font-sans-medium text-sm ${
-                                isDark ? "text-slate-300" : "text-slate-700"
-                            }`}>
+                        className="px-5 py-3.5 rounded-2xl border border-border bg-card active:opacity-80">
+                        <Text className="font-sans-medium text-sm text-foreground">
                             إلغاء
                         </Text>
                     </Pressable>

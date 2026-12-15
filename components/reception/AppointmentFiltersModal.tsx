@@ -8,8 +8,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ExpandableModal from "@/components/ui/ExpandableModal";
-import { useThemeStore } from "@/store/theme.store";
-import { useDoctors } from "@/hooks/doctors/useDoctors";
+import {useSemanticColors} from "@/constants/semantic-colors";
 
 export interface FilterState {
     status?: string;
@@ -18,7 +17,6 @@ export interface FilterState {
     to_date?: string;
     patient_gender?: string;
     day_of_week?: string;
-    doctor_id?: number | string;
     shift_type?: string;
 }
 
@@ -76,8 +74,7 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
     onApplyFilters,
     onResetFilters,
 }) => {
-    const { isDark } = useThemeStore();
-    const { data: doctorsData } = useDoctors({ limit: 50 });
+    const colors = useSemanticColors();
 
     const [tempFilters, setTempFilters] = useState<FilterState>(filters);
     const [dateMode, setDateMode] = useState<"none" | "today" | "tomorrow" | "week" | "custom">(
@@ -88,13 +85,6 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
             return "none";
         }
     );
-
-    const doctors = React.useMemo(() => {
-        if (Array.isArray(doctorsData?.pages)) {
-            return doctorsData.pages.flatMap((p: any) => p.results || []);
-        }
-        return [];
-    }, [doctorsData]);
 
     const handleApply = () => {
         onApplyFilters(tempFilters);
@@ -149,15 +139,12 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
             title="تصفية الحجوزات"
             subtitle="خصص نتائج البحث وفق المعايير المطلوبة"
             iconName="filter-outline"
-            iconColor="#10b981"
-            iconBgClass="bg-main/15">
+            iconColor={colors.secondary}
+            iconBgClass="bg-secondary-muted">
             <View className="p-4 space-y-5">
                 {/* 1. حالة الحجز */}
                 <View>
-                    <Text
-                        className={`text-right font-sans-bold text-xs mb-2.5 ${
-                            isDark ? "text-slate-200" : "text-slate-800"
-                        }`}>
+                    <Text className="text-right font-sans-bold text-xs mb-2.5 text-foreground">
                         حالة الحجز:
                     </Text>
                     <View className="flex-row-reverse flex-wrap gap-2">
@@ -175,18 +162,14 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                                     }
                                     className={`rounded-xl px-3.5 py-2 border ${
                                         isSelected
-                                            ? "bg-main border-main"
-                                            : isDark
-                                            ? "bg-slate-800 border-slate-700"
-                                            : "bg-slate-50 border-slate-200"
+                                        ? "bg-primary border-primary"
+                                        : "bg-muted border-border"
                                     }`}>
                                     <Text
                                         className={`font-sans-bold text-xs ${
                                             isSelected
-                                                ? "text-white"
-                                                : isDark
-                                                ? "text-slate-300"
-                                                : "text-slate-700"
+                                                ? "text-primary-foreground"
+                                                : "text-foreground"
                                         }`}>
                                         {opt.label}
                                     </Text>
@@ -198,10 +181,7 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
 
                 {/* 2. تاريخ الحجز */}
                 <View className="mt-4">
-                    <Text
-                        className={`text-right font-sans-bold text-xs mb-2.5 ${
-                            isDark ? "text-slate-200" : "text-slate-800"
-                        }`}>
+                    <Text className="text-right font-sans-bold text-xs mb-2.5 text-foreground">
                         تاريخ الحجز:
                     </Text>
                     <View className="flex-row-reverse flex-wrap gap-2 mb-3">
@@ -217,18 +197,14 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                                 onPress={() => selectDatePreset(d.key as any)}
                                 className={`rounded-xl px-3 py-1.5 border ${
                                     dateMode === d.key
-                                        ? "bg-main border-main"
-                                        : isDark
-                                        ? "bg-slate-800 border-slate-700"
-                                        : "bg-slate-50 border-slate-200"
+                                        ? "bg-primary border-primary"
+                                        : "bg-muted border-border"
                                 }`}>
                                 <Text
                                     className={`font-sans-medium text-xs ${
                                         dateMode === d.key
-                                            ? "text-white"
-                                            : isDark
-                                            ? "text-slate-300"
-                                            : "text-slate-700"
+                                            ? "text-primary-foreground"
+                                            : "text-foreground"
                                     }`}>
                                     {d.label}
                                 </Text>
@@ -240,10 +216,7 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                     {dateMode === "custom" && (
                         <View className="flex-row-reverse items-center gap-2 mt-1">
                             <View className="flex-1">
-                                <Text
-                                    className={`text-right font-sans-medium text-[11px] mb-1 ${
-                                        isDark ? "text-slate-400" : "text-slate-500"
-                                    }`}>
+                                <Text className="text-right font-sans-medium text-[11px] mb-1 text-muted-foreground">
                                     من تاريخ:
                                 </Text>
                                 <TextInput
@@ -256,21 +229,12 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                                         }))
                                     }
                                     placeholder="YYYY-MM-DD"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
-                                    className={`rounded-xl border px-3 py-2 text-center font-sans-medium text-xs ${
-                                        isDark
-                                            ? "bg-slate-800 border-slate-700 text-white"
-                                            : "bg-slate-50 border-slate-200 text-slate-900"
-                                    }`}
+                                    placeholderTextColor={colors.mutedForeground}
+                                    className="rounded-xl border border-border bg-input px-3 py-2 text-center font-sans-medium text-xs text-foreground"
                                 />
                             </View>
                             <View className="flex-1">
-                                <Text
-                                    className={`text-right font-sans-medium text-[11px] mb-1 ${
-                                        isDark ? "text-slate-400" : "text-slate-500"
-                                    }`}>
+                                <Text className="text-right font-sans-medium text-[11px] mb-1 text-muted-foreground">
                                     إلى تاريخ:
                                 </Text>
                                 <TextInput
@@ -283,14 +247,8 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                                         }))
                                     }
                                     placeholder="YYYY-MM-DD"
-                                    placeholderTextColor={
-                                        isDark ? "#64748b" : "#94a3b8"
-                                    }
-                                    className={`rounded-xl border px-3 py-2 text-center font-sans-medium text-xs ${
-                                        isDark
-                                            ? "bg-slate-800 border-slate-700 text-white"
-                                            : "bg-slate-50 border-slate-200 text-slate-900"
-                                    }`}
+                                    placeholderTextColor={colors.mutedForeground}
+                                    className="rounded-xl border border-border bg-input px-3 py-2 text-center font-sans-medium text-xs text-foreground"
                                 />
                             </View>
                         </View>
@@ -299,10 +257,7 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
 
                 {/* 3. جنس المريض */}
                 <View className="mt-4">
-                    <Text
-                        className={`text-right font-sans-bold text-xs mb-2.5 ${
-                            isDark ? "text-slate-200" : "text-slate-800"
-                        }`}>
+                    <Text className="text-right font-sans-bold text-xs mb-2.5 text-foreground">
                         جنس المريض:
                     </Text>
                     <View className="flex-row-reverse gap-2">
@@ -324,18 +279,14 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                                     }
                                     className={`flex-1 items-center justify-center rounded-xl py-2 border ${
                                         isSelected
-                                            ? "bg-main border-main"
-                                            : isDark
-                                            ? "bg-slate-800 border-slate-700"
-                                            : "bg-slate-50 border-slate-200"
+                                        ? "bg-primary border-primary"
+                                        : "bg-muted border-border"
                                     }`}>
                                     <Text
                                         className={`font-sans-bold text-xs ${
                                             isSelected
-                                                ? "text-white"
-                                                : isDark
-                                                ? "text-slate-300"
-                                                : "text-slate-700"
+                                                ? "text-primary-foreground"
+                                                : "text-foreground"
                                         }`}>
                                         {g.label}
                                     </Text>
@@ -347,10 +298,7 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
 
                 {/* 4. اليوم من الأسبوع */}
                 <View className="mt-4">
-                    <Text
-                        className={`text-right font-sans-bold text-xs mb-2.5 ${
-                            isDark ? "text-slate-200" : "text-slate-800"
-                        }`}>
+                    <Text className="text-right font-sans-bold text-xs mb-2.5 text-foreground">
                         يوم الدوام:
                     </Text>
                     <ScrollView
@@ -369,18 +317,14 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                             }
                             className={`rounded-xl px-3 py-1.5 border ${
                                 !tempFilters.day_of_week
-                                    ? "bg-main border-main"
-                                    : isDark
-                                    ? "bg-slate-800 border-slate-700"
-                                    : "bg-slate-50 border-slate-200"
+                                    ? "bg-primary border-primary"
+                                    : "bg-muted border-border"
                             }`}>
                             <Text
                                 className={`font-sans-medium text-xs ${
                                     !tempFilters.day_of_week
-                                        ? "text-white"
-                                        : isDark
-                                        ? "text-slate-300"
-                                        : "text-slate-700"
+                                        ? "text-primary-foreground"
+                                        : "text-foreground"
                                 }`}>
                                 كل الأيام
                             </Text>
@@ -400,18 +344,14 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                                     }
                                     className={`rounded-xl px-3 py-1.5 border ${
                                         isSelected
-                                            ? "bg-main border-main"
-                                            : isDark
-                                            ? "bg-slate-800 border-slate-700"
-                                            : "bg-slate-50 border-slate-200"
+                                            ? "bg-primary border-primary"
+                                            : "bg-muted border-border"
                                     }`}>
                                     <Text
                                         className={`font-sans-medium text-xs ${
                                             isSelected
-                                                ? "text-white"
-                                                : isDark
-                                                ? "text-slate-300"
-                                                : "text-slate-700"
+                                                ? "text-primary-foreground"
+                                                : "text-foreground"
                                         }`}>
                                         {day}
                                     </Text>
@@ -421,107 +361,20 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                     </ScrollView>
                 </View>
 
-                {/* 5. الطبيب */}
-                {doctors.length > 0 && (
-                    <View className="mt-4">
-                        <Text
-                            className={`text-right font-sans-bold text-xs mb-2.5 ${
-                                isDark ? "text-slate-200" : "text-slate-800"
-                            }`}>
-                            الطبيب المعالج:
-                        </Text>
-                        <ScrollView
-                            horizontal
-                            showsHorizontalScrollIndicator={false}
-                            contentContainerStyle={{
-                                flexDirection: "row-reverse",
-                                gap: 8,
-                            }}>
-                            <Pressable
-                                onPress={() =>
-                                    setTempFilters((prev) => ({
-                                        ...prev,
-                                        doctor_id: undefined,
-                                    }))
-                                }
-                                className={`rounded-xl px-3 py-1.5 border ${
-                                    !tempFilters.doctor_id
-                                        ? "bg-main border-main"
-                                        : isDark
-                                        ? "bg-slate-800 border-slate-700"
-                                        : "bg-slate-50 border-slate-200"
-                                }`}>
-                                <Text
-                                    className={`font-sans-medium text-xs ${
-                                        !tempFilters.doctor_id
-                                            ? "text-white"
-                                            : isDark
-                                            ? "text-slate-300"
-                                            : "text-slate-700"
-                                    }`}>
-                                    كل الأطباء
-                                </Text>
-                            </Pressable>
-                            {doctors.map((doc: any) => {
-                                const isSelected =
-                                    String(tempFilters.doctor_id) ===
-                                    String(doc.doctor_id || doc.id);
-                                return (
-                                    <Pressable
-                                        key={doc.doctor_id || doc.id}
-                                        onPress={() =>
-                                            setTempFilters((prev) => ({
-                                                ...prev,
-                                                doctor_id: isSelected
-                                                    ? undefined
-                                                    : doc.doctor_id || doc.id,
-                                            }))
-                                        }
-                                        className={`rounded-xl px-3 py-1.5 border ${
-                                            isSelected
-                                                ? "bg-main border-main"
-                                                : isDark
-                                                ? "bg-slate-800 border-slate-700"
-                                                : "bg-slate-50 border-slate-200"
-                                        }`}>
-                                        <Text
-                                            className={`font-sans-medium text-xs ${
-                                                isSelected
-                                                    ? "text-white"
-                                                    : isDark
-                                                    ? "text-slate-300"
-                                                    : "text-slate-700"
-                                            }`}>
-                                            {doc.full_name}
-                                        </Text>
-                                    </Pressable>
-                                );
-                            })}
-                        </ScrollView>
-                    </View>
-                )}
-
                 {/* أزرار الإجراء: تطبيق / إعادة تعيين */}
                 <View className="mt-6 flex-row-reverse items-center gap-3">
                     <Pressable
                         onPress={handleApply}
-                        className="flex-1 items-center justify-center rounded-2xl py-3.5 bg-main active:opacity-85 shadow-xs">
-                        <Text className="font-sans-bold text-sm text-white">
+                        className="flex-1 items-center justify-center rounded-2xl py-3.5 bg-primary active:opacity-85 shadow-xs">
+                        <Text className="font-sans-bold text-sm text-primary-foreground">
                             تطبيق الفلاتر
                         </Text>
                     </Pressable>
 
                     <Pressable
                         onPress={handleReset}
-                        className={`px-5 py-3.5 rounded-2xl border ${
-                            isDark
-                                ? "border-slate-700 bg-slate-800 active:bg-slate-750"
-                                : "border-slate-200 bg-white active:bg-slate-100"
-                        }`}>
-                        <Text
-                            className={`font-sans-medium text-sm ${
-                                isDark ? "text-slate-300" : "text-slate-700"
-                            }`}>
+                        className="px-5 py-3.5 rounded-2xl border border-border bg-card active:opacity-80">
+                        <Text className="font-sans-medium text-sm text-foreground">
                             إعادة تعيين
                         </Text>
                     </Pressable>
