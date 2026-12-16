@@ -9,18 +9,23 @@ import {
 } from "@/api/notifications.api";
 import { AppNotification, NotificationFilter } from "@/types/notifications.type";
 import Toast from "react-native-toast-message";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { getIsOnline } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
 import { useAuthStore } from "@/store/auth.store";
 
-export const NOTIFICATIONS_QUERY_KEY = ["notifications"];
+export const NOTIFICATIONS_QUERY_KEY = ["notifications"] as const;
 
 export function useNotifications(filter: NotificationFilter = "all") {
     const queryClient = useQueryClient();
-    const userId = useAuthStore((state) => state.user?.user_id);
-    const notificationQueryKey = [...NOTIFICATIONS_QUERY_KEY, userId ?? "anonymous"];
-    const storeNotifications = useNotificationStore((state) => state.notifications);
+    const user = useAuthStore((state) => state.user);
+    const userId = user?.user_id;
+    const notificationQueryKey = [
+        ...NOTIFICATIONS_QUERY_KEY,
+        userId ?? "anonymous",
+        user?.created_at ?? "",
+        user?.role ?? "",
+    ] as const;
     const storeSetNotifications = useNotificationStore((state) => state.setNotifications);
     const storeSetUnreadCount = useNotificationStore((state) => state.setUnreadCount);
     const storeUnreadCount = useNotificationStore((state) => state.unreadCount);
@@ -28,6 +33,12 @@ export function useNotifications(filter: NotificationFilter = "all") {
     const storeMarkAllAsRead = useNotificationStore((state) => state.markAllAsRead);
     const storeDelete = useNotificationStore((state) => state.deleteNotification);
     const storeClearAll = useNotificationStore((state) => state.clearAllNotifications);
+
+    // The Zustand store is in-memory and not keyed by account. Clear it as
+    // soon as the authenticated account changes, before its new query resolves.
+    useEffect(() => {
+        storeClearAll();
+    }, [userId, storeClearAll]);
 
     // Main Query: fetches real notifications from backend
     const query = useQuery({
@@ -41,11 +52,14 @@ export function useNotifications(filter: NotificationFilter = "all") {
             }
             return list;
         },
+        enabled: Boolean(userId),
+        networkMode: "online",
         staleTime: 1000 * 30, // 30 sec
         refetchInterval: 1000 * 60, // 1 min auto-refresh
     });
 
-    const notifications = query.data ?? storeNotifications;
+    const notifications = query.data ?? [];
+    const hasLoadedNotifications = query.data !== undefined;
 
     // Filtered list
     const filteredNotifications = useMemo(() => {
@@ -74,7 +88,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
     const counts = useMemo(() => {
         const allCount = notifications.length;
         const unreadCount =
-            typeof storeUnreadCount === "number" && storeUnreadCount > 0
+            hasLoadedNotifications && typeof storeUnreadCount === "number" && storeUnreadCount > 0
                 ? storeUnreadCount
                 : notifications.filter((n) => !n.is_read).length;
         const appointmentCount = notifications.filter(
@@ -93,7 +107,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
             appointment: appointmentCount,
             system: systemCount,
         };
-    }, [notifications, storeUnreadCount]);
+    }, [hasLoadedNotifications, notifications, storeUnreadCount]);
 
     // Mark as read mutation
     const markAsReadMutation = useMutation({

@@ -10,6 +10,7 @@ import { registerForPushNotificationsAsync } from "@/services/notifications/regi
 import { initNetworkMonitoring, getIsOnline } from "@/store/network.store";
 import { initDatabase } from "@/services/database/sqlite";
 import { clearCachedUserOffline } from "@/services/auth/offlineAuth";
+import { useNotificationStore } from "@/store/notification.store";
 import OfflineWarningBanner from "@/components/shared/OfflineWarningBanner";
 import OfflineActionModal from "@/components/shared/OfflineActionModal";
 
@@ -20,6 +21,7 @@ const AppContent = () => {
     const setUser = useAuthStore((state) => state.setUser);
     const setLoading = useAuthStore((state) => state.setLoading);
     const clearUser = useAuthStore((state) => state.clearUser);
+    const clearNotifications = useNotificationStore((state) => state.clearAllNotifications);
 
     useEffect(() => {
         const unsubscribe = initNetworkMonitoring();
@@ -41,11 +43,12 @@ const AppContent = () => {
             queryClient.cancelQueries();
             queryClient.removeQueries({ predicate: (query) => !String(query.queryKey[0]).startsWith("get-") && query.queryKey[0] !== "doctors" && query.queryKey[0] !== "departments" && query.queryKey[0] !== "ads" });
             clearUser();
+            clearNotifications();
             void clearCachedUserOffline();
         }
 
         setLoading(isLoading);
-    }, [user, isLoading, isError, queryClient, setUser, setLoading, clearUser]);
+    }, [user, isLoading, isError, queryClient, setUser, setLoading, clearUser, clearNotifications]);
 
     return (
         <View className="flex-1 relative">
