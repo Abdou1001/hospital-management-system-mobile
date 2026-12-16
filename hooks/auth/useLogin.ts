@@ -17,6 +17,8 @@ export const useLogin = () => {
             if (userData) {
                 queryClient.cancelQueries({queryKey: ["appointments"]});
                 queryClient.removeQueries({queryKey: ["appointments"]});
+                // Refresh the shared auth query so notification scope switches
+                // from guest to the newly authenticated account.
                 await queryClient.refetchQueries({
                     queryKey: ["current-user"],
                     type: "active",

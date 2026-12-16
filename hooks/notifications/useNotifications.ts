@@ -9,26 +9,25 @@ import {
 } from "@/api/notifications.api";
 import { AppNotification, NotificationFilter } from "@/types/notifications.type";
 import Toast from "react-native-toast-message";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { getIsOnline } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
-import { useAuthStore } from "@/store/auth.store";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
 export const NOTIFICATIONS_QUERY_KEY = ["notifications"] as const;
 
 export function useNotifications(filter: NotificationFilter = "all") {
     const queryClient = useQueryClient();
-    const user = useAuthStore((state) => state.user);
-    const {data: sessionUser, isSuccess: hasRestoredSession} = useCurrentUser();
-    const userId = user?.user_id;
-    const hasMatchingSession =
-        hasRestoredSession && sessionUser?.user_id === userId;
+    const {data: sessionUser, isLoading: isResolvingSession} = useCurrentUser();
+    // Never derive authorization from persisted client state. Until /auth/me
+    // settles we wait; after that a missing session is the guest scope.
+    const userId = sessionUser?.user_id;
+    const notificationScope = userId
+        ? `user:${userId}:${sessionUser?.created_at ?? ""}:${sessionUser?.role ?? ""}`
+        : "guest";
     const notificationQueryKey = [
         ...NOTIFICATIONS_QUERY_KEY,
-        userId ?? "anonymous",
-        user?.created_at ?? "",
-        user?.role ?? "",
+        notificationScope,
     ] as const;
     const storeSetNotifications = useNotificationStore((state) => state.setNotifications);
     const storeSetUnreadCount = useNotificationStore((state) => state.setUnreadCount);
@@ -37,12 +36,14 @@ export function useNotifications(filter: NotificationFilter = "all") {
     const storeMarkAllAsRead = useNotificationStore((state) => state.markAllAsRead);
     const storeDelete = useNotificationStore((state) => state.deleteNotification);
     const storeClearAll = useNotificationStore((state) => state.clearAllNotifications);
+    const scopeRef = useRef(notificationScope);
+    scopeRef.current = notificationScope;
 
     // The Zustand store is in-memory and not keyed by account. Clear it as
-    // soon as the authenticated account changes, before its new query resolves.
+    // soon as the scope changes, before its new query resolves.
     useEffect(() => {
         storeClearAll();
-    }, [userId, storeClearAll]);
+    }, [notificationScope, storeClearAll]);
 
     // Main Query: fetches real notifications from backend
     const query = useQuery({
@@ -50,13 +51,18 @@ export function useNotifications(filter: NotificationFilter = "all") {
         queryFn: async () => {
             const response = await getNotificationsApi();
             const list = Array.isArray(response?.results) ? response.results : [];
-            storeSetNotifications(list);
-            if (typeof response?.unread_count === "number") {
-                storeSetUnreadCount(response.unread_count);
+            // A request from a prior guest/account scope may finish after a
+            // sign-in, sign-out, or account switch. It must not refill the
+            // shared in-memory store for the current scope.
+            if (scopeRef.current === notificationScope) {
+                storeSetNotifications(list);
+                if (typeof response?.unread_count === "number") {
+                    storeSetUnreadCount(response.unread_count);
+                }
             }
             return list;
         },
-        enabled: Boolean(userId && hasMatchingSession),
+        enabled: !isResolvingSession,
         networkMode: "online",
         staleTime: 1000 * 30, // 30 sec
         refetchInterval: 1000 * 60, // 1 min auto-refresh
@@ -126,6 +132,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
             return id;
         },
         onSuccess: (id) => {
+            if (scopeRef.current !== notificationScope) return;
             storeMarkAsRead(id);
             queryClient.setQueryData<AppNotification[]>(
                 notificationQueryKey,
@@ -146,6 +153,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
             await markAllNotificationsAsReadApi();
         },
         onSuccess: () => {
+            if (scopeRef.current !== notificationScope) return;
             storeMarkAllAsRead();
             queryClient.setQueryData<AppNotification[]>(
                 notificationQueryKey,
@@ -172,6 +180,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
             return id;
         },
         onSuccess: (id) => {
+            if (scopeRef.current !== notificationScope) return;
             storeDelete(id);
             queryClient.setQueryData<AppNotification[]>(
                 notificationQueryKey,
@@ -197,6 +206,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
             await deleteAllNotificationsApi();
         },
         onSuccess: () => {
+            if (scopeRef.current !== notificationScope) return;
             storeClearAll();
             queryClient.setQueryData<AppNotification[]>(notificationQueryKey, []);
             Toast.show({
