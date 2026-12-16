@@ -12,11 +12,15 @@ export const useLogin = () => {
     return useMutation({
         mutationFn: login,
 
-        onSuccess(data) {
+        async onSuccess(data) {
             const userData = data?.results || data?.user;
             if (userData) {
                 queryClient.cancelQueries({queryKey: ["appointments"]});
                 queryClient.removeQueries({queryKey: ["appointments"]});
+                await queryClient.refetchQueries({
+                    queryKey: ["current-user"],
+                    type: "active",
+                });
                 setUser(userData);
             }
             toast.success(data?.message || "تم تسجيل الدخول بنجاح");

@@ -13,13 +13,17 @@ import { useEffect, useMemo } from "react";
 import { getIsOnline } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
 import { useAuthStore } from "@/store/auth.store";
+import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
 export const NOTIFICATIONS_QUERY_KEY = ["notifications"] as const;
 
 export function useNotifications(filter: NotificationFilter = "all") {
     const queryClient = useQueryClient();
     const user = useAuthStore((state) => state.user);
+    const {data: sessionUser, isSuccess: hasRestoredSession} = useCurrentUser();
     const userId = user?.user_id;
+    const hasMatchingSession =
+        hasRestoredSession && sessionUser?.user_id === userId;
     const notificationQueryKey = [
         ...NOTIFICATIONS_QUERY_KEY,
         userId ?? "anonymous",
@@ -52,7 +56,7 @@ export function useNotifications(filter: NotificationFilter = "all") {
             }
             return list;
         },
-        enabled: Boolean(userId),
+        enabled: Boolean(userId && hasMatchingSession),
         networkMode: "online",
         staleTime: 1000 * 30, // 30 sec
         refetchInterval: 1000 * 60, // 1 min auto-refresh
