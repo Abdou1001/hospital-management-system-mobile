@@ -1,24 +1,25 @@
 import React, { memo } from "react";
 import { Text, View } from "react-native";
 import CachedImage from "@/components/shared/CachedImage";
+import {getDoctorFallbackImage, getDoctorImageSource} from "@/utils/doctorImage";
 
 interface DoctorMiniCardProps {
     doctor: any;
-    imageSource: any;
     totalFee: number;
     isDark?: boolean;
 }
 
 const DoctorMiniCard: React.FC<DoctorMiniCardProps> = ({
     doctor,
-    imageSource,
     totalFee,
 }) => {
+    const imageSource = getDoctorImageSource(doctor);
     return (
         <View className="mb-5 flex-row-reverse items-center gap-3 rounded-2xl border border-border bg-card p-3">
             <View className="h-16 w-14 overflow-hidden rounded-xl bg-muted">
                 <CachedImage
                     source={imageSource}
+                    fallbackSource={getDoctorFallbackImage(doctor)}
                     cacheKey={`doctor:${doctor.doctor_id}:${doctor.image_updated_at || doctor.updated_at || doctor.path_image || doctor.gender || "default"}`}
                     contentFit="cover"
                     className="size-full"

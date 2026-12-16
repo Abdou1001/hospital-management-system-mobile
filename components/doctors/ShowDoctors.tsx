@@ -2,27 +2,7 @@ import React from "react";
 import {Text, View} from "react-native";
 import DoctorCardSkeleton from "@/components/skeletons/DoctorCardSkeleton";
 
-import images from "@/constants/images";
 import CardDoctors, {DoctorData} from "./CardDoctors";
-
-
-
-/*
- * تجهيز صورة الطبيب
- */
-export const getDoctorImageSource = (doctor: DoctorData) => {
-    if (doctor.path_image && doctor.path_image.trim().length > 0) {
-        return {
-            uri: doctor.path_image,
-        };
-    }
-
-    if (doctor.gender === "أنثى") {
-        return images.femaleDoctor;
-    }
-
-    return images.maleDoctor;
-};
 
 /*
  * تجميع الأطباء والتخصصات

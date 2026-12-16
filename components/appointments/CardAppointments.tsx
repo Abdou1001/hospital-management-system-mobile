@@ -1,12 +1,11 @@
-import images from "@/constants/images";
 import CachedImage from "@/components/shared/CachedImage";
+import {getDoctorFallbackImage, getDoctorImageSource} from "@/utils/doctorImage";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import {Appointment} from "@/validation/appointments/schemas/appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
 import React, {useState} from "react";
 import {
     ActivityIndicator,
-    ImageSourcePropType,
     Modal,
     Pressable,
     Text,
@@ -46,22 +45,6 @@ export interface CardAppointmentsProps {
     onPress?: () => void;
     readOnly?: boolean;
 }
-
-const getDoctorImage = (appointment: Appointment): ImageSourcePropType => {
-    const doctor = appointment.doctor_schedule?.doctor;
-
-    if (doctor?.path_image && doctor.path_image.trim().length > 0) {
-        return {
-            uri: doctor.path_image,
-        };
-    }
-
-    if (appointment.patient_gender === "أنثى") {
-        return images.femaleDoctor;
-    }
-
-    return images.maleDoctor;
-};
 
 const CardAppointments: React.FC<CardAppointmentsProps> = ({
     appointment,
@@ -183,7 +166,8 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
     const statusInfo = getStatusBadge(appointment.status);
     const doctorName =
         appointment.doctor_schedule?.doctor?.full_name || "العيادات التخصصية";
-    const doctorImage = getDoctorImage(appointment);
+    const doctor = appointment.doctor_schedule?.doctor;
+    const doctorImage = getDoctorImageSource(doctor);
 
     return (
         <>
@@ -200,7 +184,8 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                         className="h-28 w-24 overflow-hidden rounded-2xl bg-muted">
                         <CachedImage
                             source={doctorImage}
-                            cacheKey={`doctor:${appointment.doctor_schedule?.doctor?.doctor_id || "appointment"}:${(appointment.doctor_schedule?.doctor as any)?.image_updated_at || (appointment.doctor_schedule?.doctor as any)?.updated_at || appointment.doctor_schedule?.doctor?.path_image || "default"}`}
+                            fallbackSource={getDoctorFallbackImage(doctor)}
+                            cacheKey={`doctor:${doctor?.doctor_id || "appointment"}:${(doctor as any)?.image_updated_at || (doctor as any)?.updated_at || doctor?.path_image || doctor?.gender || "default"}`}
                             contentFit="cover"
                             className="size-full"
                         />

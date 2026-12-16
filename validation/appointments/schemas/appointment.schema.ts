@@ -10,6 +10,7 @@ import {paginationSchema} from "@/validation/paginationSchema";
 export const appointmentDoctorSchema = z.object({
     doctor_id: z.number(),
     full_name: z.string(),
+    gender: z.enum(GENDER).nullable().optional(),
     path_image: z.string().nullable().optional(),
 });
 

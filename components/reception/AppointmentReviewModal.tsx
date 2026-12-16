@@ -1,8 +1,8 @@
 import PaymentReceiptModal from "@/components/appointments/PaymentReceiptModal";
 import CachedImage from "@/components/shared/CachedImage";
 import ExpandableModal from "@/components/ui/ExpandableModal";
-import images from "@/constants/images";
 import {useSemanticColors} from "@/constants/semantic-colors";
+import {getDoctorFallbackImage, getDoctorImageSource} from "@/utils/doctorImage";
 import {useDoctorSchedule} from "@/hooks/doctorSchedules/useDoctorSchedule";
 import {Appointment} from "@/validation/appointments/schemas/appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
@@ -109,11 +109,7 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
 
     const doctor = appointment.doctor_schedule?.doctor;
     const doctorName = doctor?.full_name || "العيادات التخصصية";
-    const doctorImage = doctor?.path_image
-        ? {uri: doctor.path_image}
-        : appointment.patient_gender === "أنثى"
-          ? images.femaleDoctor
-          : images.maleDoctor;
+    const doctorImage = getDoctorImageSource(doctor);
 
     const handleAccept = () => {
         onAccept(adminNotes.trim() ? adminNotes.trim() : undefined);
@@ -214,7 +210,8 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         <View className="flex-row-reverse items-center gap-3">
                             <CachedImage
                                 source={doctorImage}
-                                cacheKey={`doctor:${appointment.doctor_schedule?.doctor?.doctor_id || "appointment"}:${(appointment.doctor_schedule?.doctor as any)?.image_updated_at || (appointment.doctor_schedule?.doctor as any)?.updated_at || appointment.doctor_schedule?.doctor?.path_image || "default"}`}
+                                fallbackSource={getDoctorFallbackImage(doctor)}
+                                cacheKey={`doctor:${doctor?.doctor_id || "appointment"}:${(doctor as any)?.image_updated_at || (doctor as any)?.updated_at || doctor?.path_image || doctor?.gender || "default"}`}
                                 contentFit="cover"
                                 className="size-14 rounded-2xl"
                             />

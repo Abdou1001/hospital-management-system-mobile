@@ -1,5 +1,5 @@
-import { getDoctorImageSource } from "@/components/doctors/ShowDoctors";
 import CachedImage from "@/components/shared/CachedImage";
+import {getDoctorFallbackImage, getDoctorImageSource} from "@/utils/doctorImage";
 import { getDoctorFees } from "@/utils/fees";
 import {getDoctorBookingState} from "@/utils/doctorBooking";
 import {useSemanticColors} from "@/constants/semantic-colors";
@@ -84,6 +84,7 @@ export default function DoctorDetailsContent({
                                 className="h-32 w-28 overflow-hidden rounded-2xl bg-muted">
                                 <CachedImage
                                     source={imageSource}
+                                    fallbackSource={getDoctorFallbackImage(doctor)}
                                     cacheKey={`doctor:${doctor.doctor_id}:${(doctor as any).image_updated_at || (doctor as any).updated_at || doctor.path_image || doctor.gender}`}
                                     contentFit="cover"
                                     className="size-full"

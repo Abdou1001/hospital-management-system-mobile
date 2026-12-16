@@ -16,7 +16,6 @@ import {
 } from "react-native";
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 
-import {getDoctorImageSource} from "@/components/doctors/ShowDoctors";
 import {icons} from "@/constants/icons";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import {useCreateAppointment} from "@/hooks/appointments/useCreateAppointment";
@@ -213,11 +212,6 @@ const AppointmentBookingScreen = () => {
         [doctor],
     );
 
-    const imageSource = useMemo(
-        () => (doctor ? getDoctorImageSource(doctor) : null),
-        [doctor],
-    );
-
     // ============================
     // حالة التحميل
     // ============================
@@ -332,7 +326,6 @@ const AppointmentBookingScreen = () => {
                     {/* بطاقة الطبيب المصغرة */}
                     <DoctorMiniCard
                         doctor={doctor}
-                        imageSource={imageSource}
                         totalFee={bookingFees.totalAmount}
                     />
 

@@ -1,8 +1,8 @@
-import images from "@/constants/images";
 import CachedImage from "@/components/shared/CachedImage";
 import { useRouter } from "expo-router";
 import {getDoctorBookingState} from "@/utils/doctorBooking";
-import { ImageSourcePropType, Pressable, Text, View } from "react-native";
+import {getDoctorFallbackImage, getDoctorImageSource} from "@/utils/doctorImage";
+import { Pressable, Text, View } from "react-native";
 
 export interface DoctorData {
     doctor_id: string | number;
@@ -34,22 +34,6 @@ export interface CardDoctorProps {
     className?: string;
     readOnly?: boolean;
 }
-
-const getDoctorImage = (doctor: DoctorData): ImageSourcePropType => {
-    // إذا كانت صورة الطبيب موجودة
-    if (doctor.path_image && doctor.path_image.trim().length > 0) {
-        return {
-            uri: doctor.path_image,
-        };
-    }
-
-    // صورة احتياطية حسب الجنس
-    if (doctor.gender === "أنثى") {
-        return images.femaleDoctor;
-    }
-
-    return images.maleDoctor;
-};
 
 const CardDoctors = ({
     doctor,
@@ -92,7 +76,7 @@ const CardDoctors = ({
         router.push(`/doctor/${doctor.doctor_id}` as any);
     };
 
-    const imageSource = getDoctorImage(doctor);
+    const imageSource = getDoctorImageSource(doctor);
     const bookingState = getDoctorBookingState(doctor);
 
     const bio = doctor.bio?.trim() || "لا توجد نبذة عن الطبيب";
@@ -128,7 +112,7 @@ const CardDoctors = ({
                     <CachedImage
                         source={imageSource}
                         cacheKey={`doctor:${doctor.doctor_id}:${(doctor as any).image_updated_at || (doctor as any).updated_at || doctor.path_image || doctor.gender}`}
-                        fallbackSource={doctor.gender === "أنثى" ? images.femaleDoctor : images.maleDoctor}
+                        fallbackSource={getDoctorFallbackImage(doctor)}
                         contentFit="cover"
                         className="size-full"
                     />
