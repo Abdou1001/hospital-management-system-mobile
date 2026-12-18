@@ -4,7 +4,8 @@ import { useThemeStore } from "@/store/theme.store";
 import { useNotifications } from "@/hooks/notifications/useNotifications";
 import { useSemanticColors } from "@/constants/semantic-colors";
 import { useRouter } from "expo-router";
-import React from "react";
+import {useSplashTransition} from "@/components/splash/AnimatedSplash";
+import React, {useCallback, useRef} from "react";
 import { Image, Pressable, Text, View } from "react-native";
 import Icon from "../ui/icons/Icon";
 
@@ -16,8 +17,18 @@ const HomeHeader = () => {
     const router = useRouter();
     const { unreadCount } = useNotifications();
     const colors = useSemanticColors();
+    const {isHeaderLogoHidden, registerLogoTarget} = useSplashTransition();
+    const logoRef = useRef<View>(null);
     const isReception = role === "reception" || role === "admin";
     const isDoctor = role === "doctor";
+
+    const measureLogo = useCallback(() => {
+        requestAnimationFrame(() => {
+            logoRef.current?.measureInWindow((x, y, width, height) => {
+                registerLogoTarget({x, y, width, height});
+            });
+        });
+    }, [registerLogoTarget]);
 
     return (
         <View className="home-header">
@@ -92,7 +103,13 @@ const HomeHeader = () => {
                     </View>
                 </View>
                 {/* الشعار */}
-                <Image source={icons.logo} className="home-avatar" resizeMode="contain" />
+                <View
+                    ref={logoRef}
+                    collapsable={false}
+                    onLayout={measureLogo}
+                    style={{opacity: isHeaderLogoHidden ? 0 : 1}}>
+                    <Image source={icons.logo} className="home-avatar" resizeMode="contain" />
+                </View>
             </View>
         </View>
     );

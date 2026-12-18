@@ -42,3 +42,28 @@ export const getAdImageSource = (item: any): ImageSourcePropType => {
 
     return images.ad_1;
 };
+
+/**
+ * Keep the disk-cache entry tied to the server image revision. This lets a
+ * changed advertisement replace a cached URL without preloading all ads.
+ */
+export const getAdImageCacheKey = (item: any) =>
+    `ad:${item?.ad_id || item?.id || "fallback"}:${
+        item?.image_updated_at ||
+        item?.updated_at ||
+        item?.image_url ||
+        item?.path_image ||
+        item?.image ||
+        item?.url ||
+        "default"
+    }`;
+
+export const getCachedAdImageSource = (item: any) => {
+    const source = getAdImageSource(item);
+
+    if (source && typeof source === "object" && !Array.isArray(source) && "uri" in source) {
+        return {...source, cacheKey: getAdImageCacheKey(item)};
+    }
+
+    return source;
+};

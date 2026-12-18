@@ -43,6 +43,7 @@ interface AppointmentReviewModalProps {
     onAccept: (adminNotes?: string) => void;
     onOpenReject: () => void;
     isSubmitting: boolean;
+    feedback?: "approved" | null;
 }
 
 const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
@@ -52,6 +53,7 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
     onAccept,
     onOpenReject,
     isSubmitting,
+    feedback = null,
 }) => {
     const colors = useSemanticColors();
     const [adminNotes, setAdminNotes] = useState("");
@@ -124,13 +126,17 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         setIsReceiptOpen(false);
                         return;
                     }
-                    if (!isSubmitting) onClose();
+                    if (!isSubmitting && !feedback) onClose();
                 }}
-                title="مراجعة طلب الحجز"
-                subtitle={`حجز رقم #${appointment.appointment_id} - قيد المراجعة`}
-                iconName="clipboard-outline"
-                iconColor={colors.secondary}
-                iconBgClass="bg-secondary-muted"
+                title={feedback ? "تم تأكيد الحجز" : "مراجعة طلب الحجز"}
+                subtitle={
+                    feedback
+                        ? `تم اعتماد الحجز رقم #${appointment.appointment_id} بنجاح`
+                        : `حجز رقم #${appointment.appointment_id} - قيد المراجعة`
+                }
+                iconName={feedback ? "checkmark-circle-outline" : "clipboard-outline"}
+                iconColor={feedback ? colors.success : colors.secondary}
+                iconBgClass={feedback ? "bg-success-muted" : "bg-secondary-muted"}
                 overlay={
                     appointment.payment_receipt ? (
                         <PaymentReceiptModal
@@ -141,6 +147,19 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         />
                     ) : null
                 }>
+                {feedback ? (
+                    <View className="items-center px-6 py-12">
+                        <View className="size-24 items-center justify-center rounded-full border-2 border-success/20 bg-success-muted">
+                            <Ionicons name="checkmark-circle" size={56} color={colors.success} />
+                        </View>
+                        <Text className="mt-5 text-center font-sans-bold text-xl text-foreground">
+                            تم قبول الحجز بنجاح
+                        </Text>
+                        <Text className="mt-2 text-center font-sans-medium text-sm leading-6 text-muted-foreground">
+                            تم تأكيد الموعد وإشعار المريض. ستغلق النافذة تلقائياً.
+                        </Text>
+                    </View>
+                ) : (
                 <View className="p-4 space-y-4">
                     {/* بطاقة معلومات المريض */}
                     <View className="rounded-2xl border border-border bg-muted p-3.5">
@@ -381,6 +400,7 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                         </Pressable>
                     </View>
                 </View>
+                )}
             </ExpandableModal>
         </>
     );

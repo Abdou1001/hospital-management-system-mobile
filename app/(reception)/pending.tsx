@@ -11,7 +11,7 @@ import {useSemanticColors} from "@/constants/semantic-colors";
 import {Appointment} from "@/validation/appointments/schemas/appointment.schema";
 import {Ionicons} from "@expo/vector-icons";
 import {styled} from "nativewind";
-import {useCallback, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {FlatList, Keyboard, Pressable, RefreshControl, Text, TouchableWithoutFeedback, View} from "react-native";
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 
@@ -39,6 +39,22 @@ export default function PendingAppointmentsScreen() {
     const [selectedAppointment, setSelectedAppointment] =
         useState<Appointment | null>(null);
     const [isRejectOpen, setIsRejectOpen] = useState(false);
+    const [statusFeedback, setStatusFeedback] = useState<"approved" | "rejected" | null>(null);
+    const feedbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => () => {
+        if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
+    }, []);
+
+    const showStatusFeedback = useCallback((status: "approved" | "rejected") => {
+        setStatusFeedback(status);
+        if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
+        feedbackTimeoutRef.current = setTimeout(() => {
+            setStatusFeedback(null);
+            setIsRejectOpen(false);
+            setSelectedAppointment(null);
+        }, 2000);
+    }, []);
 
     const handleAcceptAppointment = (adminNotes?: string) => {
         if (!selectedAppointment) return;
@@ -46,9 +62,7 @@ export default function PendingAppointmentsScreen() {
         acceptAppointment(
             selectedAppointment.appointment_id,
             adminNotes,
-            () => {
-                setSelectedAppointment(null);
-            },
+            () => showStatusFeedback("approved"),
         );
     };
 
@@ -58,10 +72,7 @@ export default function PendingAppointmentsScreen() {
         rejectAppointment(
             selectedAppointment.appointment_id,
             adminNotes,
-            () => {
-                setIsRejectOpen(false);
-                setSelectedAppointment(null);
-            },
+            () => showStatusFeedback("rejected"),
         );
     };
 
@@ -196,6 +207,7 @@ export default function PendingAppointmentsScreen() {
                     onAccept={handleAcceptAppointment}
                     onOpenReject={() => setIsRejectOpen(true)}
                     isSubmitting={isSubmitting}
+                    feedback={statusFeedback === "approved" ? statusFeedback : null}
                 />
 
                 {/* نافذة تأكيد الرفض مع سبب الرفض */}
@@ -205,6 +217,7 @@ export default function PendingAppointmentsScreen() {
                     appointment={selectedAppointment}
                     onConfirmReject={handleConfirmReject}
                     isSubmitting={isSubmitting}
+                    feedback={statusFeedback === "rejected" ? statusFeedback : null}
                 />
             </SafeAreaView>
         </TouchableWithoutFeedback>

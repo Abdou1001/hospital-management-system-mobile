@@ -1,6 +1,6 @@
 import "@/global.css";
-import { SplashScreen } from "expo-router";
-import { useEffect } from "react";
+import AnimatedSplash from "@/components/splash/AnimatedSplash";
+import * as SplashScreen from "expo-splash-screen";
 import "react-native-gesture-handler";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 // font
@@ -15,6 +15,9 @@ import {
     useFonts,
 } from "@expo-google-fonts/cairo";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+
+// Keep the native splash visible until the matching animated layer is mounted.
+void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -45,12 +48,6 @@ export default function App() {
         Cairo_800ExtraBold,
     });
 
-    useEffect(() => {
-        if (fontsLoaded) {
-            SplashScreen.hideAsync();
-        }
-    }, [fontsLoaded]);
-
     if (!fontsLoaded) {
         return null;
     }
@@ -59,7 +56,9 @@ export default function App() {
         <GestureHandlerRootView style={{ flex: 1 }}>
             <QueryClientProvider client={queryClient}>
                 <ThemeProvider>
-                    <AppContent />
+                    <AnimatedSplash>
+                        <AppContent />
+                    </AnimatedSplash>
                 </ThemeProvider>
             </QueryClientProvider>
         </GestureHandlerRootView>

@@ -45,7 +45,7 @@ export const ReceptionHeader: React.FC<ReceptionHeaderProps> = ({onBack, title =
             <View className="items-end">
                 <View className="flex-row-reverse items-center gap-2">
                     {/* الشعار */}
-                    <Image source={icons.logo} className="home-avatar" />
+                    <Image source={icons.logo} className="home-avatar" resizeMode="contain"/>
                     <Text className="font-sans-bold text-lg text-foreground">
                         {title}
                     </Text>

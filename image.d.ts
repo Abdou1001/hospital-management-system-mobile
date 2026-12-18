@@ -20,3 +20,7 @@ declare module "*.gif" {
     const value: any;
     export default value;
 }
+declare module "*.mp3" {
+    const value: number;
+    export default value;
+}

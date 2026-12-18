@@ -17,6 +17,7 @@ interface RejectConfirmationModalProps {
     appointment: Appointment | null;
     onConfirmReject: (adminNotes: string) => void;
     isSubmitting: boolean;
+    feedback?: "rejected" | null;
 }
 
 const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
@@ -25,6 +26,7 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
     appointment,
     onConfirmReject,
     isSubmitting,
+    feedback = null,
 }) => {
     const colors = useSemanticColors();
     const [reason, setReason] = useState("");
@@ -34,7 +36,7 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
     };
 
     const handleClose = () => {
-        if (!isSubmitting) {
+        if (!isSubmitting && !feedback) {
             setReason("");
             onClose();
         }
@@ -46,11 +48,28 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
         <ExpandableModal
             visible={visible}
             onClose={handleClose}
-            title="تأكيد رفض الحجز"
-            subtitle={`حجز رقم #${appointment.appointment_id} - ${appointment.patient_name}`}
-            iconName="close-circle-outline"
+            title={feedback ? "تم رفض الحجز" : "تأكيد رفض الحجز"}
+            subtitle={
+                feedback
+                    ? `تم تحديث الحجز رقم #${appointment.appointment_id} بنجاح`
+                    : `حجز رقم #${appointment.appointment_id} - ${appointment.patient_name}`
+            }
+            iconName={feedback ? "checkmark-circle-outline" : "close-circle-outline"}
             iconColor={colors.error}
             iconBgClass="bg-error-muted">
+            {feedback ? (
+                <View className="items-center px-6 py-12">
+                    <View className="size-24 items-center justify-center rounded-full border-2 border-error/20 bg-error-muted">
+                        <Ionicons name="close-circle" size={56} color={colors.error} />
+                    </View>
+                    <Text className="mt-5 text-center font-sans-bold text-xl text-foreground">
+                        تم رفض الحجز
+                    </Text>
+                    <Text className="mt-2 text-center font-sans-medium text-sm leading-6 text-muted-foreground">
+                        تم تحديث الحالة وإشعار المريض. ستغلق النافذة تلقائياً.
+                    </Text>
+                </View>
+            ) : (
             <View className="p-4 space-y-4">
                 {/* تنبيه تحذيري */}
                 <View className="rounded-2xl bg-error-muted border border-error/20 p-3.5 flex-row-reverse items-start gap-2.5">
@@ -120,6 +139,7 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
                     </Pressable>
                 </View>
             </View>
+            )}
         </ExpandableModal>
     );
 };

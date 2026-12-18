@@ -28,12 +28,12 @@ const HospitalInfoCard = () => {
                     <View className="flex-1 items-end">
                         <Text
                             className="font-sans-bold text-base text-foreground"
-                            style={{ textAlign: "right" }}>
+                            style={{textAlign: "right"}}>
                             مستشفى حضرموت الحديث
                         </Text>
                         <Text
                             className="font-sans-medium text-xs text-muted-foreground mt-0.5"
-                            style={{ textAlign: "right" }}>
+                            style={{textAlign: "right"}}>
                             رعاية طبية متكاملة بأحدث الأجهزة والكوادر
                         </Text>
                     </View>
@@ -56,7 +56,7 @@ const HospitalInfoCard = () => {
                             </Text>
                         </View>
                         <Text className="font-sans-bold text-xs text-foreground">
-                            حضرموت - المكلا - الشارع العام
+                            حضرموت - المكلا - الديس
                         </Text>
                     </View>
 
@@ -83,7 +83,7 @@ const HospitalInfoCard = () => {
 
                     {/* Emergency Hotline */}
                     <Pressable
-                        onPress={() => handleCall("05350105")}
+                        onPress={() => handleCall("05318772")}
                         className="flex-row-reverse items-center justify-between py-1">
                         <View className="flex-row-reverse items-center gap-2.5">
                             <View className="size-8 rounded-xl bg-error-muted items-center justify-center">
@@ -99,15 +99,19 @@ const HospitalInfoCard = () => {
                         </View>
                         <View className="flex-row-reverse items-center gap-1">
                             <Text className="font-sans-bold text-sm text-error">
-                                05350105
+                                05318772
                             </Text>
-                            <Ionicons name="call" size={12} color={colors.error} />
+                            <Ionicons
+                                name="call"
+                                size={12}
+                                color={colors.error}
+                            />
                         </View>
                     </Pressable>
 
                     {/* Contact Phone */}
                     <Pressable
-                        onPress={() => handleCall("739712162")}
+                        onPress={() => handleCall("773591111")}
                         className="flex-row-reverse items-center justify-between py-1">
                         <View className="flex-row-reverse items-center gap-2.5">
                             <View className="size-8 rounded-xl bg-secondary-muted items-center justify-center">
@@ -123,9 +127,13 @@ const HospitalInfoCard = () => {
                         </View>
                         <View className="flex-row-reverse items-center gap-1">
                             <Text className="font-sans-bold text-sm text-foreground">
-                                739712162
+                                773591111
                             </Text>
-                            <Ionicons name="call-outline" size={12} color={colors.secondary} />
+                            <Ionicons
+                                name="call-outline"
+                                size={12}
+                                color={colors.secondary}
+                            />
                         </View>
                     </Pressable>
                 </View>

@@ -12,7 +12,7 @@ import {
 import HomeAdsSkeleton from "@/components/skeletons/HomeAdsSkeleton";
 import CachedImage from "@/components/shared/CachedImage";
 import AdImageModal from "./AdImageModal";
-import { getAdImageSource } from "@/utils/adImage";
+import { getAdImageCacheKey, getAdImageSource } from "@/utils/adImage";
 export { getAdImageSource };
 
 const CARD_HEIGHT = 300;
@@ -138,7 +138,7 @@ const HomeAds = () => {
                                     <CachedImage
                                         source={getAdImageSource(item)}
                                         fallbackSource={images.ad_1}
-                                        cacheKey={`ad:${item.ad_id || item.id || "fallback"}:${item.image_updated_at || item.updated_at || item.image_url || item.path_image || item.image || item.url || "default"}`}
+                                        cacheKey={getAdImageCacheKey(item)}
                                         contentFit="cover"
                                         className="size-full"
                                     />

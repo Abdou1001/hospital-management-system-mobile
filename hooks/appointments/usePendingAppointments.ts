@@ -8,6 +8,7 @@ import {
 import { toast } from "@/lib/toast";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
 import {useAuthStore} from "@/store/auth.store";
+import {useSuccessSound} from "@/hooks/shared/useSuccessSound";
 
 export const getPendingAppointmentsQueryKey = (
     userId?: number,
@@ -15,8 +16,55 @@ export const getPendingAppointmentsQueryKey = (
     canAccessAll = false,
 ) => ["appointments", "pending", userId, role, canAccessAll] as const;
 
+const replaceAppointmentInCache = (cache: any, appointment: Appointment) => {
+    if (!cache) return cache;
+
+    if (Array.isArray(cache.pages)) {
+        return {
+            ...cache,
+            pages: cache.pages.map((page: any) => replaceAppointmentInCache(page, appointment)),
+        };
+    }
+
+    if (Array.isArray(cache.results)) {
+        return {
+            ...cache,
+            results: cache.results.map((item: Appointment) =>
+                item.appointment_id === appointment.appointment_id
+                    ? {...item, ...appointment}
+                    : item,
+            ),
+        };
+    }
+
+    if (cache.results?.appointment_id === appointment.appointment_id) {
+        return {...cache, results: {...cache.results, ...appointment}};
+    }
+
+    return cache;
+};
+
+const removePendingAppointmentFromCache = (cache: any, appointmentId: number) => {
+    if (!cache || !Array.isArray(cache.results)) return cache;
+
+    const results = cache.results.filter(
+        (item: Appointment) => item.appointment_id !== appointmentId,
+    );
+    const removed = results.length !== cache.results.length;
+
+    return {
+        ...cache,
+        results,
+        count:
+            typeof cache.count === "number" && removed
+                ? Math.max(0, cache.count - 1)
+                : cache.count,
+    };
+};
+
 export function useUpdateAppointmentStatus() {
     const queryClient = useQueryClient();
+    const playSuccessSound = useSuccessSound();
 
     return useMutation({
         mutationFn: ({
@@ -27,19 +75,47 @@ export function useUpdateAppointmentStatus() {
             payload: UpdateAppointmentStatusPayload;
         }) => updateAppointmentStatus(id, payload),
 
-        onSuccess: (_, variables) => {
+        onSuccess: (data, variables) => {
             const isApproved = variables.payload.status === "approved";
+            const appointment = data?.results as Appointment | undefined;
+
+            if (appointment) {
+                queryClient.setQueriesData(
+                    {queryKey: ["appointments", "pending"]},
+                    (cache) => removePendingAppointmentFromCache(cache, appointment.appointment_id),
+                );
+                queryClient.setQueriesData(
+                    {queryKey: ["appointments", "list"]},
+                    (cache) => replaceAppointmentInCache(cache, appointment),
+                );
+                queryClient.setQueriesData(
+                    {queryKey: ["appointments", "detail"]},
+                    (cache) => replaceAppointmentInCache(cache, appointment),
+                );
+                queryClient.setQueriesData(
+                    {queryKey: ["my-appointments"]},
+                    (cache) => replaceAppointmentInCache(cache, appointment),
+                );
+            }
+
             toast.success(
                 isApproved
                     ? "تم قبول الحجز وتأكيده بنجاح"
                     : "تم رفض الحجز وتحديث الحالة بنجاح"
             );
 
+            if (isApproved) {
+                playSuccessSound();
+            }
+
             queryClient.invalidateQueries({
-            queryKey: ["appointments", "pending"],
+                queryKey: ["appointments", "pending"],
             });
             queryClient.invalidateQueries({
-                queryKey: ["appointments"],
+                queryKey: ["appointments", "list"],
+            });
+            queryClient.invalidateQueries({
+                queryKey: ["appointments", "detail"],
             });
             queryClient.invalidateQueries({
                 queryKey: ["my-appointments"],

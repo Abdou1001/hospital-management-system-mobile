@@ -28,8 +28,8 @@
       "package": "com.altaawaonhospital.app",
       "versionCode": 5,
       "adaptiveIcon": {
-        "backgroundColor": "#02a972",
-        "foregroundImage": "./assets/icons/application_icon.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/icons/adaptive-icon.png"
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
@@ -61,15 +61,15 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/waittng.png",
-          "imageWidth": 400,
+          "image": "./assets/icons/splash-icon.png",
+          "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#02a972",
+          "backgroundColor": "#FFFFFF",
           "dark": {
-            "image": "./assets/images/waittng.png",
-            "imageWidth": 400,
+            "image": "./assets/icons/splash-icon.png",
+            "imageWidth": 200,
             "resizeMode": "contain",
-            "backgroundColor": "#02a972"
+            "backgroundColor": "#0F172A"
           }
         }
       ],
@@ -88,7 +88,9 @@
           "color": "#10b981",
           "sounds": []
         }
-      ]
+      ],
+      "expo-audio",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

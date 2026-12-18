@@ -1,9 +1,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createAppointment, CreateAppointmentPayload } from "@/api/appointments.api";
+import {useSuccessSound} from "@/hooks/shared/useSuccessSound";
 import { toast } from "@/lib/toast";
 
 export const useCreateAppointment = () => {
     const queryClient = useQueryClient();
+    const playSuccessSound = useSuccessSound();
 
     return useMutation({
         mutationFn: (payload: CreateAppointmentPayload) =>
@@ -13,6 +15,7 @@ export const useCreateAppointment = () => {
             toast.success(
                 data?.message || "تم إنشاء الحجز بنجاح"
             );
+            playSuccessSound();
             // إعادة جلب قائمة حجوزاتي
             queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
             queryClient.invalidateQueries({ queryKey: ["appointments"] });

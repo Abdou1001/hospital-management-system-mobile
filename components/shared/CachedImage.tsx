@@ -24,6 +24,18 @@ const getSourceIdentity = (source?: ImageProps["source"]) => {
     return "";
 };
 
+const isRemoteSource = (source?: ImageProps["source"]): boolean => {
+    if (typeof source === "string") return /^https?:\/\//i.test(source);
+    if (Array.isArray(source)) return source.some(isRemoteSource);
+    return !!(
+        source &&
+        typeof source === "object" &&
+        "uri" in source &&
+        typeof source.uri === "string" &&
+        /^https?:\/\//i.test(source.uri)
+    );
+};
+
 const withCacheKey = (
     source: ImageProps["source"],
     cacheKey?: string,
@@ -68,12 +80,15 @@ const CachedImage = ({
         () => withCacheKey(didFail ? fallbackSource ?? source : source ?? fallbackSource, cacheKey),
         [cacheKey, didFail, fallbackSource, source],
     );
+    const resolvedCachePolicy = isRemoteSource(resolvedSource)
+        ? cachePolicy
+        : "none";
 
     return (
         <StyledExpoImage
             {...props}
             source={resolvedSource}
-            cachePolicy={cachePolicy}
+            cachePolicy={resolvedCachePolicy}
             contentFit={contentFit}
             allowDownscaling={allowDownscaling}
             enforceEarlyResizing={enforceEarlyResizing}

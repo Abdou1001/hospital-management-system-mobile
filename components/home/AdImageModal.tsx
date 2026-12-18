@@ -6,16 +6,17 @@ import {
     GestureHandlerRootView,
 } from "react-native-gesture-handler";
 import React, {useEffect} from "react";
-import {Image, Modal, Pressable, View} from "react-native";
+import {Image as ExpoImage} from "expo-image";
+import {Modal, Pressable, View} from "react-native";
 
 import Animated, {
     useAnimatedStyle,
     useSharedValue,
 } from "react-native-reanimated";
 
-import {getAdImageSource} from "@/utils/adImage";
+import {getCachedAdImageSource} from "@/utils/adImage";
 
-const AnimatedImage = Animated.createAnimatedComponent(Image);
+const AnimatedImage = Animated.createAnimatedComponent(ExpoImage);
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -213,8 +214,11 @@ const AdImageModal = ({
                             }`}>
                             <GestureDetector gesture={composedGesture}>
                                 <AnimatedImage
-                                    source={getAdImageSource(ad || "")}
-                                    resizeMode="contain"
+                                    source={getCachedAdImageSource(ad || "")}
+                                    cachePolicy="disk"
+                                    contentFit="contain"
+                                    allowDownscaling
+                                    enforceEarlyResizing
                                     style={[
                                         {
                                             width: "100%",
