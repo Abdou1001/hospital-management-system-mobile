@@ -42,6 +42,8 @@ interface ExpandableModalProps {
     subtitle?: string;
     allowManualExpand?: boolean;
     overlay?: React.ReactNode;
+    normalSnapRatio?: number;
+    resetScrollOnOpen?: boolean;
 }
 
 // Spring configuration with overshootClamping to eliminate unwanted bounce (ارتداد)
@@ -64,6 +66,8 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
     subtitle,
     allowManualExpand = true,
     overlay,
+    normalSnapRatio = 0.16,
+    resetScrollOnOpen = false,
 }) => {
     const colors = useSemanticColors();
     const insets = useSafeAreaInsets();
@@ -71,11 +75,12 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
 
     // Snap Points
     const FULL_SNAP = 0; // Fullscreen: top at 0
-    const NORMAL_SNAP = Math.round(screenHeight * 0.16); // Normal Sheet: top at 16% of screen
+    const NORMAL_SNAP = Math.round(screenHeight * normalSnapRatio);
     const CLOSED_SNAP = screenHeight; // Hidden: off the screen
 
     const [isKeyboardVisible, setIsKeyboardVisible] = useState(false);
     const [isManualExpanded, setIsManualExpanded] = useState(false);
+    const scrollViewRef = useRef<ScrollView>(null);
 
     const isFullscreen = isManualExpanded || isKeyboardVisible;
     const isManualExpandedRef = useRef(isManualExpanded);
@@ -118,6 +123,9 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
         if (visible) {
             setIsManualExpanded(false);
             setIsKeyboardVisible(false);
+            if (resetScrollOnOpen) {
+                requestAnimationFrame(() => scrollViewRef.current?.scrollTo({y: 0, animated: false}));
+            }
             translateY.value = CLOSED_SNAP;
             backdropOpacity.value = 0;
 
@@ -130,7 +138,14 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
             translateY.value = CLOSED_SNAP;
             backdropOpacity.value = 0;
         }
-    }, [visible, CLOSED_SNAP, NORMAL_SNAP, backdropOpacity, translateY]);
+    }, [
+        visible,
+        CLOSED_SNAP,
+        NORMAL_SNAP,
+        backdropOpacity,
+        resetScrollOnOpen,
+        translateY,
+    ]);
 
     // Keyboard show/hide listeners with smooth transition
     useEffect(() => {
@@ -402,12 +417,16 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
 
                             {/* Modal Body with Scroll */}
                             <ScrollView
+                                ref={scrollViewRef}
                                 showsVerticalScrollIndicator={false}
                                 keyboardDismissMode="on-drag"
                                 keyboardShouldPersistTaps="handled"
                                 contentContainerStyle={{
                                     paddingVertical: 16,
-                                    paddingBottom: 40,
+                                    // The sheet is translated down at its normal snap point;
+                                    // reserve that hidden area so the final content can scroll
+                                    // fully above the visible bottom edge on every screen size.
+                                    paddingBottom: NORMAL_SNAP + insets.bottom + 24,
                                     flexGrow: 1,
                                 }}>
                                 <TouchableWithoutFeedback

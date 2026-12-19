@@ -36,6 +36,7 @@ import {
 
 import AppointmentCalendar from "@/components/appointments/booking/AppointmentCalendar";
 import BankAccountsSection from "@/components/appointments/booking/BankAccountsSection";
+import BookingInstructions from "@/components/appointments/booking/BookingInstructions";
 import BookingNotesInput from "@/components/appointments/booking/BookingNotesInput";
 import DoctorMiniCard from "@/components/appointments/booking/DoctorMiniCard";
 import FeesSummary from "@/components/appointments/booking/FeesSummary";
@@ -81,9 +82,10 @@ const AppointmentBookingScreen = () => {
         handleSubmit,
         setValue,
         getValues,
-        formState: {errors},
+        formState: {errors, isValid},
     } = useForm<BookingAppointmentFormValues>({
         resolver: zodResolver(bookingAppointmentSchema),
+        mode: "onChange",
         defaultValues: {
             patient_name: user?.full_name || "",
             patient_phone: user?.phone_number?.replace(/^967/, "") || "",
@@ -98,6 +100,11 @@ const AppointmentBookingScreen = () => {
 
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [isReceiptProcessing, setIsReceiptProcessing] = useState(false);
+    const [hasAcceptedInstructions, setHasAcceptedInstructions] = useState(false);
+
+    useEffect(() => {
+        setHasAcceptedInstructions(false);
+    }, [doctorId]);
 
     useEffect(
         () => () => {
@@ -149,6 +156,10 @@ const AppointmentBookingScreen = () => {
     const onSubmit = useCallback(
         (data: BookingAppointmentFormValues) => {
             if (!checkOnline()) return;
+            if (!hasAcceptedInstructions) {
+                toast.error("يجب الموافقة على تعليمات الحجز للمتابعة.");
+                return;
+            }
             const bookingState = getDoctorBookingState(doctor ?? {});
             if (!bookingState.canBook) {
                 toast.error(
@@ -189,12 +200,21 @@ const AppointmentBookingScreen = () => {
                         void cleanupPaymentReceiptImage(
                             getValues("payment_receipt") as PaymentReceiptImage | null,
                         );
+                        setHasAcceptedInstructions(false);
                         setShowSuccessModal(true);
                     },
                 },
             );
         },
-        [checkOnline, createAppointment, doctor, getValues, schedules, setValue],
+        [
+            checkOnline,
+            createAppointment,
+            doctor,
+            getValues,
+            hasAcceptedInstructions,
+            schedules,
+            setValue,
+        ],
     );
 
     const onError = useCallback((formErrors: typeof errors) => {
@@ -387,34 +407,11 @@ const AppointmentBookingScreen = () => {
                         {/* ملاحظات */}
                         <BookingNotesInput control={control} />
 
-                        {/* ملاحظة مهمة حول سند الدفع */}
-                        <View className="mt-5 rounded-2xl border border-warning/20 bg-warning-muted p-4">
-                            <View className="flex-row-reverse items-start gap-2">
-                                <Ionicons
-                                    name="warning-outline"
-                                    size={20}
-                                    color={colors.warning}
-                                />
-                                <View className="flex-1">
-                                    <Text
-                                        className="font-sans-bold text-sm text-warning"
-                                        style={{textAlign: "right"}}>
-                                        تنبيه مهم
-                                    </Text>
-                                    <Text
-                                        className="mt-1 font-sans-medium text-xs leading-6 text-warning"
-                                        style={{textAlign: "right"}}>
-                                        • حافظ على سند الدفع وأحضره معك عند
-                                        مراجعة الطبيب{"\n"}• اذا كان موعدك
-                                        ساخداكثر من يومين سيتم مراجعة طلبك قبل
-                                        الموعد بيوم و سيتم ارسال لك اشعار وأحضره
-                                        معك عند {"\n"}• في حالة إلغاء الحجز أو
-                                        عدم الحضور، يمكنك إعادة التسجيل أو إحضار
-                                        السند لاسترجاع المبلغ
-                                    </Text>
-                                </View>
-                            </View>
-                        </View>
+                        <BookingInstructions
+                            accepted={hasAcceptedInstructions}
+                            isBookingFormValid={isValid}
+                            onAcceptanceChange={setHasAcceptedInstructions}
+                        />
 
                         {/* ملخص الرسوم */}
                         <FeesSummary
@@ -426,9 +423,19 @@ const AppointmentBookingScreen = () => {
                         {/* زر تأكيد الحجز */}
                         <Pressable
                             onPress={handleSubmit(onSubmit, onError)}
-                            disabled={isPending || isReceiptProcessing}
+                            disabled={
+                                isPending ||
+                                isReceiptProcessing ||
+                                !isValid ||
+                                !hasAcceptedInstructions
+                            }
                             className={`mt-6 h-14 items-center justify-center rounded-2xl shadow-md ${
-                                isPending || isReceiptProcessing ? "bg-disabled" : "bg-secondary"
+                                isPending ||
+                                isReceiptProcessing ||
+                                !isValid ||
+                                !hasAcceptedInstructions
+                                    ? "bg-disabled"
+                                    : "bg-secondary"
                             } active:opacity-90`}>
                             {isPending || isReceiptProcessing ? (
                                 <ActivityIndicator

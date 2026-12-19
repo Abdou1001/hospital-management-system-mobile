@@ -420,14 +420,23 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             />
                         </View>
                         <Text className="text-center font-sans-bold text-base text-foreground">
-                            تأكيد إلغاء الحجز
+                            هل تريد إلغاء الحجز؟
                         </Text>
                         <Text className="mt-2 text-center font-sans-medium text-xs text-muted-foreground leading-6">
-                            هل أنت متأكد من رغبتك في إلغاء هذا الحجز؟ لا يمكنك
-                            التراجع عن الإلغاء بعد تأكيده.
-                            {"\n"}في حالة إلغاء الحجز، يمكنك .إعادة التسجيل أو
-                            إحضار السند لاسترجاع المبلغ (حافظ على السند)
+                            يمكنك حجز موعد آخر باستخدام سند الدفع نفسه، علمًا بأن
+                            المستشفى لا تسترد المبالغ المدفوعة.
                         </Text>
+
+                        <View className="mt-4 rounded-2xl border border-warning/25 bg-warning-muted p-3 flex-row-reverse items-start gap-2">
+                            <Ionicons
+                                name="receipt-outline"
+                                size={18}
+                                color={colors.warning}
+                            />
+                            <Text className="flex-1 font-sans-bold text-xs text-foreground leading-5" style={{textAlign: "right"}}>
+                                احتفظ بسند الدفع، وأحضره معك عند حضور موعدك القادم. لن يتم قبول الحجز عند الحضور دون إبراز السند.
+                            </Text>
+                        </View>
 
                         <View className="mt-5 flex-row-reverse items-center gap-3">
                             <Pressable
@@ -441,7 +450,7 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                                     />
                                 ) : (
                                     <Text className="font-sans-bold text-xs text-primary-foreground">
-                                        نعم، إلغاء الحجز
+                                        تأكيد الإلغاء
                                     </Text>
                                 )}
                             </Pressable>
@@ -450,7 +459,7 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                                 disabled={cancelMutation.isPending}
                                 className="flex-1 items-center justify-center rounded-2xl border border-border bg-muted py-3">
                                 <Text className="font-sans-bold text-xs text-foreground">
-                                    تراجع
+                                    الاحتفاظ بالحجز
                                 </Text>
                             </Pressable>
                         </View>
