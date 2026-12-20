@@ -7,9 +7,17 @@ import { DEVICE_ID_STORAGE_KEY, setCachedDeviceId } from "@/lib/axios";
 
 export const EXPO_PUSH_TOKEN_KEY = "@hospital_expo_push_token";
 const FALLBACK_TOKEN_KEY = "@hospital_device_fallback_token";
+let registrationVersion = 0;
 
-async function getOrCreateFallbackToken(): Promise<string> {
+export async function clearDeviceRegistration() {
+    registrationVersion++;
+    setCachedDeviceId(null);
+    await AsyncStorage.multiRemove([DEVICE_ID_STORAGE_KEY, EXPO_PUSH_TOKEN_KEY, FALLBACK_TOKEN_KEY]);
+}
+
+async function getOrCreateFallbackToken(version: number): Promise<string | null> {
     const existing = await AsyncStorage.getItem(FALLBACK_TOKEN_KEY);
+    if (version !== registrationVersion) return null;
     if (existing) return existing;
     const newToken = `ExponentPushToken[dev-${Platform.OS}-${Date.now()}-${Math.random().toString(36).substring(2, 8)}]`;
     await AsyncStorage.setItem(FALLBACK_TOKEN_KEY, newToken);
@@ -17,6 +25,7 @@ async function getOrCreateFallbackToken(): Promise<string> {
 }
 
 export async function registerForPushNotificationsAsync(): Promise<string | null> {
+    const version = ++registrationVersion;
     try {
         // إعداد قناة الإشعارات في Android
         if (Platform.OS === "android") {
@@ -57,11 +66,12 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 
         // إذا لم يتوفر توكن حقيقي (محاكي أو رفض الإذن)، نستخدم معرّف محلي مستمر لتسجيل الجهاز
         if (!pushToken) {
-            pushToken = await getOrCreateFallbackToken();
+            pushToken = await getOrCreateFallbackToken(version);
         }
 
-        if (pushToken) {
+        if (pushToken && version === registrationVersion) {
             await AsyncStorage.setItem(EXPO_PUSH_TOKEN_KEY, pushToken);
+            if (version !== registrationVersion) return null;
 
             // تسجيل الجهاز لدى الباك اند
             try {
@@ -70,10 +80,10 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
                     platform: Platform.OS,
                 });
 
-                if (response?.results?.device_id) {
+                if (version === registrationVersion && response?.results?.device_id) {
                     const deviceId = String(response.results.device_id);
                     await AsyncStorage.setItem(DEVICE_ID_STORAGE_KEY, deviceId);
-                    setCachedDeviceId(deviceId);
+                    if (version === registrationVersion) setCachedDeviceId(deviceId);
                     // console.log("تم تسجيل الجهاز بنجاح. Device ID:", deviceId);
                 }
             } catch (regError) {

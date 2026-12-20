@@ -9,19 +9,18 @@ import { useAuthStore } from "@/store/auth.store";
 import { registerForPushNotificationsAsync } from "@/services/notifications/registerForPushNotifications";
 import { initNetworkMonitoring, getIsOnline } from "@/store/network.store";
 import { initDatabase } from "@/services/database/sqlite";
-import { clearCachedUserOffline } from "@/services/auth/offlineAuth";
-import { useNotificationStore } from "@/store/notification.store";
+import {isAxiosError} from "axios";
+import {clearAccountSession} from "@/services/auth/clearAccountSession";
 import OfflineWarningBanner from "@/components/shared/OfflineWarningBanner";
 import OfflineActionModal from "@/components/shared/OfflineActionModal";
 
 const AppContent = () => {
-    const { data: user, isLoading, isError } = useCurrentUser();
+    const { data: user, isLoading, error } = useCurrentUser();
     const queryClient = useQueryClient();
 
     const setUser = useAuthStore((state) => state.setUser);
     const setLoading = useAuthStore((state) => state.setLoading);
-    const clearUser = useAuthStore((state) => state.clearUser);
-    const clearNotifications = useNotificationStore((state) => state.clearAllNotifications);
+    const unauthorized = isAxiosError(error) && error.response?.status === 401;
 
     useEffect(() => {
         const unsubscribe = initNetworkMonitoring();
@@ -33,22 +32,18 @@ const AppContent = () => {
     }, []);
 
     useEffect(() => {
-        if (user) {
+        if (unauthorized && getIsOnline()) {
+            if (useAuthStore.getState().user) void clearAccountSession(queryClient);
+            else useAuthStore.getState().clearUser();
+            return;
+        }
+        if (user && !unauthorized) {
             setUser(user);
             registerForPushNotificationsAsync();
         }
 
-        // Only clear user on actual server auth error when ONLINE
-        if (isError && getIsOnline()) {
-            queryClient.cancelQueries();
-            queryClient.removeQueries({ predicate: (query) => !String(query.queryKey[0]).startsWith("get-") && query.queryKey[0] !== "doctors" && query.queryKey[0] !== "departments" && query.queryKey[0] !== "ads" });
-            clearUser();
-            clearNotifications();
-            void clearCachedUserOffline();
-        }
-
         setLoading(isLoading);
-    }, [user, isLoading, isError, queryClient, setUser, setLoading, clearUser, clearNotifications]);
+    }, [user, isLoading, unauthorized, queryClient, setUser, setLoading]);
 
     return (
         <View className="flex-1 relative">

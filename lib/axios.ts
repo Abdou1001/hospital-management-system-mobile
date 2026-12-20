@@ -11,6 +11,11 @@ let deviceReadyPromise: Promise<string> | null = null;
 
 export const setCachedDeviceId = (id: string | number | null) => {
     cachedDeviceId = id !== null && id !== undefined ? String(id) : null;
+    if (!cachedDeviceId) {
+        deviceReadyResolver?.("");
+        deviceReadyResolver = null;
+        deviceReadyPromise = null;
+    }
     if (cachedDeviceId && deviceReadyResolver) {
         deviceReadyResolver(cachedDeviceId);
         deviceReadyResolver = null;

@@ -44,6 +44,7 @@ interface ExpandableModalProps {
     overlay?: React.ReactNode;
     normalSnapRatio?: number;
     resetScrollOnOpen?: boolean;
+    dismissible?: boolean;
 }
 
 // Spring configuration with overshootClamping to eliminate unwanted bounce (ارتداد)
@@ -68,6 +69,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
     overlay,
     normalSnapRatio = 0.16,
     resetScrollOnOpen = false,
+    dismissible = true,
 }) => {
     const colors = useSemanticColors();
     const insets = useSafeAreaInsets();
@@ -96,10 +98,11 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
     const allowManualExpandShared = useSharedValue(allowManualExpand);
     useEffect(() => {
         allowManualExpandShared.value = allowManualExpand;
-    }, [allowManualExpand]);
+    }, [allowManualExpand, allowManualExpandShared]);
 
     // Smooth exit animation
     const handleCloseAnimated = useCallback(() => {
+        if (!dismissible) return;
         backdropOpacity.value = withTiming(0, {
             duration: 200,
             easing: Easing.in(Easing.ease),
@@ -116,7 +119,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                 }
             },
         );
-    }, [onClose, CLOSED_SNAP, backdropOpacity, translateY]);
+    }, [dismissible, onClose, CLOSED_SNAP, backdropOpacity, translateY]);
 
     // Visibility Entrance / Reset
     useEffect(() => {
@@ -192,6 +195,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
     const panGesture = useMemo(
         () =>
             Gesture.Pan()
+                .enabled(dismissible)
                 .onStart(() => {
                     "worklet";
                     startY.value = translateY.value;
@@ -259,6 +263,8 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                 }),
         [
             handleCloseAnimated,
+            dismissible,
+            startY,
             allowManualExpandShared,
             FULL_SNAP,
             NORMAL_SNAP,
@@ -396,6 +402,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                                             )}
 
                                             <Pressable
+                                                disabled={!dismissible}
                                                 onPress={handleCloseAnimated}
                                                 hitSlop={{
                                                     top: 8,
@@ -418,6 +425,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                             {/* Modal Body with Scroll */}
                             <ScrollView
                                 ref={scrollViewRef}
+                                automaticallyAdjustKeyboardInsets
                                 showsVerticalScrollIndicator={false}
                                 keyboardDismissMode="on-drag"
                                 keyboardShouldPersistTaps="handled"

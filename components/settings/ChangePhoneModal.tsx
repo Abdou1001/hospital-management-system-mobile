@@ -85,7 +85,7 @@ const ChangePhoneModal: React.FC<ChangePhoneModalProps> = ({visible, onClose, cu
                     <View className="mb-4">
                         <FieldLabel>رقم الهاتف الجديد</FieldLabel>
                         <View className={fieldClass}>
-                            <TextInput value={phoneNumber} onChangeText={setPhoneNumber} placeholder="7xxxxxxxx" placeholderTextColor={colors.mutedForeground} keyboardType="phone-pad" className="flex-1 font-sans-medium text-base text-foreground" style={{textAlign: "right"}}/>
+                            <PhoneInput value={phoneNumber} onChangeText={setPhoneNumber}/>
                             <Ionicons name="phone-portrait-outline" size={20} color={colors.mutedForeground}/>
                         </View>
                         {error ? <ErrorText>{error}</ErrorText> : null}
@@ -136,6 +136,15 @@ function SubmitButton({pending, onPress, label, colors}: {pending: boolean; onPr
         <Pressable disabled={pending} onPress={onPress} className={`mt-2 h-14 w-full items-center justify-center rounded-2xl bg-primary shadow-md active:opacity-80 ${pending ? "opacity-70" : ""}`}>
             {pending ? <ActivityIndicator size="small" color={colors.primaryForeground}/> : <Text className="font-sans-bold text-base text-primary-foreground">{label}</Text>}
         </Pressable>
+    );
+}
+
+export function PhoneInput({value, onChangeText}: {value: string; onChangeText: (value: string) => void}) {
+    const colors = useSemanticColors();
+    return (
+        <TextInput value={value} onChangeText={onChangeText} placeholder="7xxxxxxxx"
+            autoComplete="off" placeholderTextColor={colors.mutedForeground} keyboardType="phone-pad"
+            className="flex-1 font-sans-medium text-base text-foreground" style={{textAlign: "right"}}/>
     );
 }
 

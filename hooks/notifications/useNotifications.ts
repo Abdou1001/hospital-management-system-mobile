@@ -48,13 +48,13 @@ export function useNotifications(filter: NotificationFilter = "all") {
     // Main Query: fetches real notifications from backend
     const query = useQuery({
         queryKey: notificationQueryKey,
-        queryFn: async () => {
+        queryFn: async ({signal}) => {
             const response = await getNotificationsApi();
             const list = Array.isArray(response?.results) ? response.results : [];
             // A request from a prior guest/account scope may finish after a
             // sign-in, sign-out, or account switch. It must not refill the
             // shared in-memory store for the current scope.
-            if (scopeRef.current === notificationScope) {
+            if (!signal.aborted && scopeRef.current === notificationScope) {
                 storeSetNotifications(list);
                 if (typeof response?.unread_count === "number") {
                     storeSetUnreadCount(response.unread_count);

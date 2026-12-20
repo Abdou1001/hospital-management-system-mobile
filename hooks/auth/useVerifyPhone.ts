@@ -32,7 +32,6 @@ export const useVerifyPhone = () => {
             } else {
                 toast.error("رمز التحقق غير صحيح، يرجى إعادة التأكد");
             }
-            console.log("Verify Phone error:", error);
         },
     });
 };

@@ -6,6 +6,20 @@ import {
     VerifyChangePhoneSchema,
 } from "@/validation/auth/schemas/verify-change-phone.schema";
 
+export const getDeletionEligibility = async () => {
+    const {data} = await api.get("/auth/account/eligibility", {timeout: 10000});
+    return data?.eligible === true;
+};
+
+export const deleteAccount = async (phone_number: string, current_password: string) => {
+    const {data} = await api.delete("/auth/account", {
+        data: {phone_number, current_password},
+        headers: {"X-Confirm-Deletion": "1"},
+        timeout: 30000,
+    });
+    if (data?.success !== true) throw new Error("Unconfirmed deletion");
+};
+
 // login
 export const login = async (values: LoginSchema) => {
     const { data } = await api.post("/auth/login", values);

@@ -23,7 +23,6 @@ export const useVerifyResetCode = () => {
             } else {
                 toast.error("رمز التعيين غير صحيح أو منتهي الصلاحية");
             }
-            console.log("Verify reset code error:", error);
         },
     });
 };

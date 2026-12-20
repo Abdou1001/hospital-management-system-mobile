@@ -23,7 +23,6 @@ export const useResendOtp = () => {
             } else {
                 toast.error("حدث خطأ أثناء إعادة إرسال الرمز، يرجى المحاولة لاحقاً");
             }
-            console.log("Resend OTP error:", error);
         },
     });
 };

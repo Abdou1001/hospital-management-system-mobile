@@ -50,7 +50,6 @@ export const useLogin = () => {
             } else {
                 toast.error("رقم الهاتف / البريد الإلكتروني أو كلمة المرور غير صحيحة");
             }
-            console.log("Login error:", error);
         },
     });
 };

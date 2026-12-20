@@ -23,7 +23,6 @@ export const useForgetPassword = () => {
             } else {
                 toast.error("رقم الهاتف غير مسجل أو حدث خطأ، يرجى المحاولة لاحقاً");
             }
-            console.log("Forget password error:", error);
         },
     });
 };

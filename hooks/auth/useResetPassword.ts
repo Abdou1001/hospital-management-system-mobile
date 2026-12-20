@@ -27,7 +27,6 @@ export const useResetPassword = () => {
             } else {
                 toast.error("حدث خطأ أثناء تغيير كلمة المرور");
             }
-            console.log("Reset password error:", error);
         },
     });
 };

@@ -27,7 +27,6 @@ export const useRegister = () => {
             } else {
                 toast.error("حدث خطأ أثناء إنشاء الحساب، يرجى المحاولة لاحقاً");
             }
-            console.log("Register error:", error);
         },
     });
 };

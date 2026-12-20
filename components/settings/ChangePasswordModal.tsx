@@ -73,7 +73,7 @@ const ChangePasswordModal: React.FC<ChangePasswordModalProps> = ({visible, onClo
     );
 };
 
-function PasswordField({
+export function PasswordField({
     label,
     value,
     onChangeText,

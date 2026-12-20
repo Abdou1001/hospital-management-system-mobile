@@ -42,6 +42,12 @@ const renderSection = (section: InformationSection, index: number) => {
                 </Text>
             ))}
 
+            {section.deletionLink && (
+                <Text accessibilityRole="link" className="text-right font-sans-bold text-primary underline"
+                    onPress={() => Linking.openURL(LEGAL_URLS.deleteAccount).catch(() => {})}>
+                    حذف الحساب
+                </Text>
+            )}
             {section.bullets?.map((bullet, bulletIndex) => (
                 <View key={bulletIndex} className="mb-2 flex-row-reverse items-start gap-2">
                     <View className="mt-2 size-1.5 rounded-full bg-primary" />
