@@ -1,6 +1,6 @@
 import Constants from "expo-constants";
 import * as Application from "expo-application";
-import {Image, Linking, Pressable, Text, View} from "react-native";
+import {Linking, Pressable, Text, View} from "react-native";
 
 import ExpandableModal from "@/components/ui/ExpandableModal";
 import {
@@ -8,7 +8,7 @@ import {
     InformationPageKey,
     InformationSection,
 } from "@/content/hospital-information";
-import {icons} from "@/constants/icons";
+import {HospitalLogo} from "@/components/shared/AppImage";
 import {LEGAL_URLS} from "@/constants/legal-urls";
 import {toast} from "@/lib/toast";
 import {useSemanticColors} from "@/constants/semantic-colors";
@@ -96,10 +96,8 @@ const InformationBottomSheet: React.FC<InformationBottomSheetProps> = ({
             {isAbout ? (
                 <View className="mb-6 items-center border-b border-border pb-5">
                     <View className="size-24 items-center justify-center rounded-3xl border border-primary/20 bg-primary-muted p-3">
-                        <Image
-                            source={icons.logo}
+                        <HospitalLogo
                             className="size-full"
-                            resizeMode="contain"
                             accessibilityLabel="شعار مستشفى حضرموت"
                         />
                     </View>

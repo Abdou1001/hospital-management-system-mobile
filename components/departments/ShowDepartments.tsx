@@ -1,4 +1,5 @@
 import DepartmentCardSkeleton from "@/components/skeletons/DepartmentCardSkeleton";
+import {publicImageSource} from "@/utils/publicImage";
 import React from "react";
 import {Text, View} from "react-native";
 import CardDepartment from "./CardDepartment";
@@ -10,26 +11,9 @@ export const getDepartmentImageSource = (item: any) => {
 
     const path = item.path_image || item.image_url || item.image || item.url;
 
-    if (typeof path === "string" && path.trim().length > 0) {
-        if (path.startsWith("http://") || path.startsWith("https://")) {
-            return {uri: path};
-        }
-
-        const baseUrl =
-            process.env.EXPO_PUBLIC_STORAGE_URL ||
-            process.env.EXPO_PUBLIC_API_URL ||
-            "";
-        ;
-        const cleanBase = baseUrl.replace(/\/api\/?$/, "").replace(/\/$/, "");
-
-        const cleanPath = path.startsWith("/") ? path : `/${path}`;
-
-        return {
-            uri: `${cleanBase}${cleanPath}`,
-        };
+    if (typeof path === "string" && path.trim()) {
+        return publicImageSource(path, `department:${item.depart_id}`, item);
     }
-
-    return;
 };
 
 const ShowDepartments: React.FC<ShowDepartmentsProps> = ({
@@ -80,7 +64,6 @@ const ShowDepartments: React.FC<ShowDepartmentsProps> = ({
                         id={id}
                         name={name}
                         image={imageSource}
-                        imageCacheKey={`department:${id}:${item.image_updated_at || item.updated_at || item.path_image || item.image_url || item.image || "default"}`}
                     />
                 );
             })}

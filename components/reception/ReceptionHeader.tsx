@@ -1,9 +1,8 @@
-import { icons } from "@/constants/icons";
+import { HospitalLogo } from "@/components/shared/AppImage";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import {Ionicons} from "@expo/vector-icons";
 import {useRouter} from "expo-router";
 import React from "react";
-import { Image } from "react-native";
 import {Pressable, Text, View} from "react-native";
 
 interface ReceptionHeaderProps {
@@ -45,7 +44,7 @@ export const ReceptionHeader: React.FC<ReceptionHeaderProps> = ({onBack, title =
             <View className="items-end">
                 <View className="flex-row-reverse items-center gap-2">
                     {/* الشعار */}
-                    <Image source={icons.logo} className="home-avatar" resizeMode="contain"/>
+                    <HospitalLogo className="home-avatar" />
                     <Text className="font-sans-bold text-lg text-foreground">
                         {title}
                     </Text>

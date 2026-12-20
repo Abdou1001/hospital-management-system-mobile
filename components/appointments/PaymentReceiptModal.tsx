@@ -1,12 +1,14 @@
 import {useSemanticColors} from "@/constants/semantic-colors";
+import {useNetworkStore} from "@/store/network.store";
 import {Ionicons} from "@expo/vector-icons";
+import {Image} from "expo-image";
 import {
     Gesture,
     GestureDetector,
     GestureHandlerRootView,
 } from "react-native-gesture-handler";
 import React, {useEffect} from "react";
-import {Image, Modal, Pressable, StyleSheet, Text, View} from "react-native";
+import {Modal, Pressable, StyleSheet, Text, View} from "react-native";
 
 import Animated, {
     useAnimatedStyle,
@@ -53,6 +55,7 @@ const PaymentReceiptModal = ({
     inModal?: boolean;
 }) => {
     const colors = useSemanticColors();
+    const isOnline = useNetworkStore((state) => state.isOnline);
 
     // ==========================================
     // Zoom
@@ -203,7 +206,7 @@ const PaymentReceiptModal = ({
 
     if (!isReceiptOpen) return null;
 
-    const receiptSource = getReceiptSource(appointment?.payment_receipt);
+    const receiptSource = isOnline ? getReceiptSource(appointment?.payment_receipt) : null;
 
     const content = (
         <View
@@ -235,7 +238,10 @@ const PaymentReceiptModal = ({
                         <GestureDetector gesture={composedGesture}>
                             <AnimatedImage
                                 source={receiptSource}
-                                resizeMode="contain"
+                                cachePolicy="none"
+                                contentFit="contain"
+                                transition={0}
+                                recyclingKey={receiptSource.uri}
                                 style={[
                                     {
                                         width: "100%",

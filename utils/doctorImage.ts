@@ -1,7 +1,8 @@
 import images from "@/constants/images";
-import {ImageSourcePropType} from "react-native";
+import { publicImageSource, type ImageRevision } from "@/utils/publicImage";
 
-export type DoctorImageData = {
+export type DoctorImageData = ImageRevision & {
+    doctor_id?: number | string;
     path_image?: string | null;
     gender?: string | null;
 };
@@ -12,13 +13,10 @@ export type DoctorImageData = {
  */
 export const getDoctorFallbackImage = (
     doctor?: DoctorImageData | null,
-): ImageSourcePropType =>
+): number =>
     doctor?.gender === "أنثى" ? images.femaleDoctor : images.maleDoctor;
 
-export const getDoctorImageSource = (
-    doctor?: DoctorImageData | null,
-): ImageSourcePropType => {
-    const pathImage = doctor?.path_image?.trim();
-
-    return pathImage ? {uri: pathImage} : getDoctorFallbackImage(doctor);
-};
+export const getDoctorImageSource = (doctor?: DoctorImageData | null) =>
+    doctor?.path_image?.trim()
+        ? publicImageSource(doctor.path_image, `doctor:${doctor.doctor_id ?? "appointment"}`, doctor)
+        : getDoctorFallbackImage(doctor);

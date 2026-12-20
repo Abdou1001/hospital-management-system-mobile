@@ -6,7 +6,8 @@ import { useSemanticColors } from "@/constants/semantic-colors";
 import { useRouter } from "expo-router";
 import {useSplashTransition} from "@/components/splash/AnimatedSplash";
 import React, {useCallback, useRef} from "react";
-import { Image, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { HospitalLogo } from "@/components/shared/AppImage";
 import Icon from "../ui/icons/Icon";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -108,7 +109,7 @@ const HomeHeader = () => {
                     collapsable={false}
                     onLayout={measureLogo}
                     style={{opacity: isHeaderLogoHidden ? 0 : 1}}>
-                    <Image source={icons.logo} className="home-avatar" resizeMode="contain" />
+                    <HospitalLogo className="home-avatar" />
                 </View>
             </View>
         </View>

@@ -7,7 +7,6 @@ import {useCallback, useEffect, useMemo, useState} from "react";
 import {useForm} from "react-hook-form";
 import {
     ActivityIndicator,
-    Image,
     Keyboard,
     Pressable,
     ScrollView,
@@ -17,6 +16,7 @@ import {
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 
 import {icons} from "@/constants/icons";
+import {StyledImage} from "@/components/shared/AppImage";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import {useCreateAppointment} from "@/hooks/appointments/useCreateAppointment";
 import {useAuth} from "@/hooks/auth/useAuth";
@@ -268,11 +268,13 @@ const AppointmentBookingScreen = () => {
                 <Pressable
                     onPress={() => router.back()}
                     className="mb-4 size-10 items-center justify-center rounded-full bg-muted active:bg-disabled">
-                    <Image
+                    <StyledImage
                         source={icons.back}
                         className="size-5"
-                        resizeMode="contain"
-                        style={{tintColor: colors.foreground}}
+                        contentFit="contain"
+                        cachePolicy="memory"
+                        transition={0}
+                        tintColor={colors.foreground}
                     />
                 </Pressable>
                 <View className="flex-1 items-center justify-center rounded-3xl border border-border bg-card p-6">

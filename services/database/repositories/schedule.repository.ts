@@ -1,4 +1,4 @@
-import { getDb, initDatabase } from "../sqlite";
+import { getDb, initDatabase, runPublicTransaction } from "../sqlite";
 import { DoctorScheduleItem } from "@/api/doctor-schedules.api";
 
 /* ==========================================================================
@@ -15,7 +15,7 @@ export async function saveDoctorSchedulesOffline(
         const db = getDb();
         const now = new Date().toISOString();
 
-        await db.withTransactionAsync(async () => {
+        await runPublicTransaction(async () => {
             for (const sched of schedules) {
                 if (!sched.schedule_id) continue;
                 const rawJson = JSON.stringify({

@@ -6,7 +6,8 @@ import {
     GestureHandlerRootView,
 } from "react-native-gesture-handler";
 import React, {useEffect} from "react";
-import {Image as ExpoImage} from "expo-image";
+import CachedImage from "@/components/shared/CachedImage";
+import images from "@/constants/images";
 import {Modal, Pressable, View} from "react-native";
 
 import Animated, {
@@ -14,9 +15,7 @@ import Animated, {
     useSharedValue,
 } from "react-native-reanimated";
 
-import {getCachedAdImageSource} from "@/utils/adImage";
-
-const AnimatedImage = Animated.createAnimatedComponent(ExpoImage);
+import {getAdImageSource} from "@/utils/adImage";
 
 const MIN_SCALE = 1;
 const MAX_SCALE = 4;
@@ -213,20 +212,14 @@ const AdImageModal = ({
                                 isDark ? "bg-slate-800" : "bg-slate-100"
                             }`}>
                             <GestureDetector gesture={composedGesture}>
-                                <AnimatedImage
-                                    source={getCachedAdImageSource(ad || "")}
-                                    cachePolicy="disk"
-                                    contentFit="contain"
-                                    allowDownscaling
-                                    enforceEarlyResizing
-                                    style={[
-                                        {
-                                            width: "100%",
-                                            height: "100%",
-                                        },
-                                        animatedImageStyle,
-                                    ]}
-                                />
+                                <Animated.View style={[{width: "100%", height: "100%"}, animatedImageStyle]}>
+                                    <CachedImage
+                                        source={getAdImageSource(ad)}
+                                        fallbackSource={images.ad_1}
+                                        contentFit="contain"
+                                        className="size-full"
+                                    />
+                                </Animated.View>
                             </GestureDetector>
                         </View>
                     </View>

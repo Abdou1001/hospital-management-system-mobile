@@ -37,10 +37,15 @@ const syncDepartment = (id: number) =>
 
 export async function getDepartments(
     params?: DepartmentFilters,
+    onUpdated?: (data: DepartmentsResponse) => void,
 ): Promise<DepartmentsResponse> {
     const cached = await getDepartmentsOffline(params);
     if (cached?.results.length) {
-        if (getIsOnline()) void syncDepartments(params).catch(() => undefined);
+        if (getIsOnline()) {
+            void syncDepartments(params).then((result) => {
+                if (result.kind === "updated") onUpdated?.(result.data);
+            }).catch(() => undefined);
+        }
         return cached;
     }
 

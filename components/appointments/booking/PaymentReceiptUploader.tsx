@@ -9,7 +9,9 @@ import {
 } from "@/utils/paymentReceiptImage";
 import React, { memo, useCallback, useState } from "react";
 import { Control, useWatch } from "react-hook-form";
-import { ActivityIndicator, Alert, Image, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
+import { StyledImage } from "@/components/shared/AppImage";
+import { useNetworkStore } from "@/store/network.store";
 import { BookingAppointmentFormValues } from "@/validation/appointments/schemas/booking-appointment.schema";
 
 interface PaymentReceiptUploaderProps {
@@ -31,6 +33,7 @@ const PaymentReceiptUploader: React.FC<PaymentReceiptUploaderProps> = ({
     onProcessingChange,
 }) => {
     const colors = useSemanticColors();
+    const isOnline = useNetworkStore((state) => state.isOnline);
     const [isProcessing, setIsProcessing] = useState(false);
     const paymentImage = useWatch({
         control,
@@ -140,15 +143,18 @@ const PaymentReceiptUploader: React.FC<PaymentReceiptUploaderProps> = ({
                 </View>
             ) : paymentImage ? (
                 <View className="relative">
-                    <Image
-                        source={{ uri: paymentImage.uri }}
+                    <StyledImage
+                        source={isOnline ? { uri: paymentImage.uri } : null}
                         className="w-full rounded-2xl"
                         style={{
                             height: undefined,
                             aspectRatio: undefined,
                             minHeight: 250,
                         }}
-                        resizeMode="contain"
+                        contentFit="contain"
+                        cachePolicy="none"
+                        transition={0}
+                        recyclingKey={isOnline ? paymentImage.uri : null}
                     />
                     <Pressable
                         onPress={() => void removeImage()}

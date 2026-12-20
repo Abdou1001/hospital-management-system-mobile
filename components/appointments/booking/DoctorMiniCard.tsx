@@ -20,7 +20,6 @@ const DoctorMiniCard: React.FC<DoctorMiniCardProps> = ({
                 <CachedImage
                     source={imageSource}
                     fallbackSource={getDoctorFallbackImage(doctor)}
-                    cacheKey={`doctor:${doctor.doctor_id}:${doctor.image_updated_at || doctor.updated_at || doctor.path_image || doctor.gender || "default"}`}
                     contentFit="cover"
                     className="size-full"
                 />

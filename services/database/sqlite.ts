@@ -1,7 +1,8 @@
 import * as SQLite from "expo-sqlite";
 
 let dbInstance: SQLite.SQLiteDatabase | null = null;
-let isInitialized = false;
+let initialization: Promise<void> | undefined;
+let pendingWrite = Promise.resolve();
 const SCHEMA_VERSION = 3;
 
 /**
@@ -14,11 +15,20 @@ export function getDb(): SQLite.SQLiteDatabase {
     return dbInstance;
 }
 
-/**
- * Initializes tables and indexes idempotently.
- */
-export async function initDatabase(): Promise<void> {
-    if (isInitialized) return;
+// Public resources sync independently, but share one SQLite connection.
+// Overlapping BEGIN calls would roll back another resource's image URLs.
+export function runPublicTransaction(task: () => Promise<void>): Promise<void> {
+    const write = pendingWrite.then(() => getDb().withTransactionAsync(task));
+    pendingWrite = write.catch(() => undefined);
+    return write;
+}
+
+export function initDatabase(): Promise<void> {
+    initialization ??= initialize();
+    return initialization;
+}
+
+async function initialize(): Promise<void> {
     try {
         const db = getDb();
 
@@ -216,9 +226,8 @@ export async function initDatabase(): Promise<void> {
         if (currentVersion < 2) {
             await db.execAsync("VACUUM;");
         }
-
-        isInitialized = true;
     } catch (error) {
+        initialization = undefined;
         console.error("Failed to initialize SQLite database:", error);
     }
 }

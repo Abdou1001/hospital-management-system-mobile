@@ -92,7 +92,6 @@ const Departments = () => {
                         id={item.depart_id}
                         name={item.depart_name}
                         image={getDepartmentImageSource(item)}
-                        imageCacheKey={`department:${item.depart_id}:${(item as any).image_updated_at || (item as any).updated_at || item.path_image || (item as any).image_url || (item as any).image || "default"}`}
                     />
                 )}
                 onEndReached={handleLoadMore}

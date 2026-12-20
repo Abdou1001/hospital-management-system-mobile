@@ -1,4 +1,4 @@
-import splashIcon from "@/assets/icons/splash-icon.png";
+import {HospitalLogo} from "@/components/shared/AppImage";
 import * as SplashScreen from "expo-splash-screen";
 import React, {
     createContext,
@@ -56,6 +56,8 @@ const AnimatedSplash = ({children}: PropsWithChildren) => {
     const overlayRef = useRef<View>(null);
     const hasStartedRef = useRef(false);
     const overlayPreparedRef = useRef(false);
+    const overlayLaidOut = useRef(false);
+    const logoLoaded = useRef(false);
 
     const contentOpacity = useSharedValue(0);
     const backdropOpacity = useSharedValue(1);
@@ -101,7 +103,8 @@ const AnimatedSplash = ({children}: PropsWithChildren) => {
     }, []);
 
     const prepareOverlay = useCallback(() => {
-        if (overlayPreparedRef.current) return;
+        // Keep the native splash up until the bundled logo can take over.
+        if (!overlayLaidOut.current || !logoLoaded.current || overlayPreparedRef.current) return;
 
         overlayPreparedRef.current = true;
         logoTranslateX.value = 0;
@@ -224,7 +227,10 @@ const AnimatedSplash = ({children}: PropsWithChildren) => {
                     ref={overlayRef}
                     pointerEvents="none"
                     style={StyleSheet.absoluteFill}
-                    onLayout={prepareOverlay}>
+                    onLayout={() => {
+                        overlayLaidOut.current = true;
+                        prepareOverlay();
+                    }}>
                     <Animated.View
                         style={[
                             StyleSheet.absoluteFill,
@@ -238,11 +244,15 @@ const AnimatedSplash = ({children}: PropsWithChildren) => {
                             {width: initialLogoSize, height: initialLogoSize, left: initialLogoX, top: initialLogoY},
                             logoContainerStyle,
                         ]}>
-                        <Animated.Image
-                            source={splashIcon}
-                            resizeMode="contain"
-                            style={[styles.logo, logoStyle]}
-                        />
+                        <Animated.View style={[styles.logo, logoStyle]}>
+                            <HospitalLogo
+                                style={styles.logo}
+                                onLoadEnd={() => {
+                                    logoLoaded.current = true;
+                                    prepareOverlay();
+                                }}
+                            />
+                        </Animated.View>
                     </Animated.View>
                 </View>
             ) : null}

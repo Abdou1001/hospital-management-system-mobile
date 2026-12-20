@@ -1,4 +1,4 @@
-import { getDb, initDatabase } from "../sqlite";
+import { getDb, initDatabase, runPublicTransaction } from "../sqlite";
 import { BankAccount, BankAccountsResponse } from "@/api/bank-accounts.api";
 
 /* ==========================================================================
@@ -12,7 +12,7 @@ export async function saveBankAccountsOffline(accounts: BankAccount[]): Promise<
         const db = getDb();
         const now = new Date().toISOString();
 
-        await db.withTransactionAsync(async () => {
+        await runPublicTransaction(async () => {
             for (const acc of accounts) {
                 if (!acc.bank_account_id) continue;
                 const rawJson = JSON.stringify(acc);

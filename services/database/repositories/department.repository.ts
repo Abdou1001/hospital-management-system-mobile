@@ -1,4 +1,4 @@
-import { getDb, initDatabase } from "../sqlite";
+import { getDb, initDatabase, runPublicTransaction } from "../sqlite";
 import { Department, DepartmentsResponse } from "@/validation/departments/schemas/department.schema";
 
 /* ==========================================================================
@@ -12,7 +12,7 @@ export async function saveDepartmentsOffline(departments: Department[]): Promise
         const db = getDb();
         const now = new Date().toISOString();
 
-        await db.withTransactionAsync(async () => {
+        await runPublicTransaction(async () => {
             for (const dep of departments) {
                 if (!dep.depart_id) continue;
                 const rawJson = JSON.stringify(dep);

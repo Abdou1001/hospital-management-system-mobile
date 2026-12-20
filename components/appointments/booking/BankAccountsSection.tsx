@@ -1,6 +1,7 @@
 import { BankAccount } from "@/api/bank-accounts.api";
 import CachedImage from "@/components/shared/CachedImage";
 import { useSemanticColors } from "@/constants/semantic-colors";
+import { publicImageSource } from "@/utils/publicImage";
 import { toast } from "@/lib/toast";
 import { Ionicons } from "@expo/vector-icons";
 import * as Clipboard from "expo-clipboard";
@@ -71,8 +72,12 @@ const BankAccountsSection: React.FC<BankAccountsSectionProps> = ({
                                 {/* شعار البنك إن وُجد */}
                                 {account.path_image && (
                                     <CachedImage
-                                        source={{ uri: account.path_image }}
-                                        cacheKey={`bank:${account.bank_account_id}:${account.updated_at || account.path_image}`}
+                                        source={publicImageSource(account.path_image, `bank:${account.bank_account_id}`, account)}
+                                        fallback={
+                                            <View className="size-7 items-center justify-center">
+                                                <Ionicons name="business-outline" size={20} color={colors.mutedForeground} />
+                                            </View>
+                                        }
                                         className="size-7 bg-muted"
                                         contentFit="contain"
                                     />

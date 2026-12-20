@@ -111,7 +111,6 @@ const CardDoctors = ({
                     `}>
                     <CachedImage
                         source={imageSource}
-                        cacheKey={`doctor:${doctor.doctor_id}:${(doctor as any).image_updated_at || (doctor as any).updated_at || doctor.path_image || doctor.gender}`}
                         fallbackSource={getDoctorFallbackImage(doctor)}
                         contentFit="cover"
                         className="size-full"

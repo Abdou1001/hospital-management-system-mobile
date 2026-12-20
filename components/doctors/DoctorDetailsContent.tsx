@@ -85,7 +85,6 @@ export default function DoctorDetailsContent({
                                 <CachedImage
                                     source={imageSource}
                                     fallbackSource={getDoctorFallbackImage(doctor)}
-                                    cacheKey={`doctor:${doctor.doctor_id}:${(doctor as any).image_updated_at || (doctor as any).updated_at || doctor.path_image || doctor.gender}`}
                                     contentFit="cover"
                                     className="size-full"
                                 />

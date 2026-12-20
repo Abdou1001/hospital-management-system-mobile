@@ -1,3 +1,4 @@
+import type {ImageSource} from "expo-image";
 import {useRouter} from "expo-router";
 import React from "react";
 import CachedImage from "@/components/shared/CachedImage";
@@ -11,8 +12,7 @@ import {
 export interface CardDepartmentProps {
     id?: string | number;
     name: string;
-    image: any;
-    imageCacheKey?: string;
+    image?: ImageSource | number;
     onPress?: () => void;
     className?: string;
 }
@@ -21,7 +21,6 @@ const CardDepartment: React.FC<CardDepartmentProps> = ({
     id,
     name,
     image,
-    imageCacheKey,
     onPress,
     className = "",
 }) => {
@@ -42,7 +41,6 @@ const CardDepartment: React.FC<CardDepartmentProps> = ({
             <View className="w-15 h-15 items-center justify-center mb-2">
                 <CachedImage
                     source={image}
-                    cacheKey={imageCacheKey}
                     fallbackSource={icons.logo}
                     className="size-14"
                     contentFit="contain"

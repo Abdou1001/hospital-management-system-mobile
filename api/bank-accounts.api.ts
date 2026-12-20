@@ -33,10 +33,16 @@ export interface BankAccountsResponse {
     results: BankAccount[];
 }
 
-export async function getBankAccounts(): Promise<BankAccountsResponse> {
+export async function getBankAccounts(
+    onUpdated?: (data: BankAccountsResponse) => void,
+): Promise<BankAccountsResponse> {
     const cached = await getBankAccountsOffline();
     if (cached?.results.length) {
-        if (getIsOnline()) void syncBankAccounts().catch(() => undefined);
+        if (getIsOnline()) {
+            void syncBankAccounts().then((result) => {
+                if (result.kind === "updated") onUpdated?.(result.data);
+            }).catch(() => undefined);
+        }
         return cached;
     }
 

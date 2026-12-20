@@ -1,4 +1,4 @@
-import { getDb, initDatabase } from "../sqlite";
+import { getDb, initDatabase, runPublicTransaction } from "../sqlite";
 
 /* ==========================================================================
    ADS REPOSITORY
@@ -11,7 +11,7 @@ export async function saveAdsOffline(ads: any[]): Promise<void> {
         const db = getDb();
         const now = new Date().toISOString();
 
-        await db.withTransactionAsync(async () => {
+        await runPublicTransaction(async () => {
             for (const ad of ads) {
                 const id = ad.ad_id || ad.id;
                 if (!id) continue;

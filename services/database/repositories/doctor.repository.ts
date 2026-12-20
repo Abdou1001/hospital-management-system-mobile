@@ -1,4 +1,4 @@
-import { getDb, initDatabase } from "../sqlite";
+import { getDb, initDatabase, runPublicTransaction } from "../sqlite";
 import { Doctor, DoctorsResponse } from "@/validation/doctors/schemas/doctor.schema";
 
 const publicDoctor = (doctor: Doctor): Doctor => ({
@@ -19,7 +19,7 @@ export async function saveDoctorsOffline(doctors: Doctor[]): Promise<void> {
         const db = getDb();
         const now = new Date().toISOString();
 
-        await db.withTransactionAsync(async () => {
+        await runPublicTransaction(async () => {
             for (const doc of doctors) {
                 if (!doc.doctor_id) continue;
                 const cachedDoctor = publicDoctor(doc);

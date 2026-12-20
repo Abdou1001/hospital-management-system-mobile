@@ -12,7 +12,7 @@ import {
 import HomeAdsSkeleton from "@/components/skeletons/HomeAdsSkeleton";
 import CachedImage from "@/components/shared/CachedImage";
 import AdImageModal from "./AdImageModal";
-import { getAdImageCacheKey, getAdImageSource } from "@/utils/adImage";
+import { getAdImageSource } from "@/utils/adImage";
 export { getAdImageSource };
 
 const CARD_HEIGHT = 300;
@@ -116,6 +116,10 @@ const HomeAds = () => {
                             String(item.ad_id || item.id || index)
                         }
                         horizontal
+                        initialNumToRender={2}
+                        maxToRenderPerBatch={2}
+                        windowSize={3}
+                        getItemLayout={(_, index) => ({length: containerWidth, offset: containerWidth * index, index})}
                         pagingEnabled
                         showsHorizontalScrollIndicator={false}
                         decelerationRate="fast"
@@ -138,7 +142,6 @@ const HomeAds = () => {
                                     <CachedImage
                                         source={getAdImageSource(item)}
                                         fallbackSource={images.ad_1}
-                                        cacheKey={getAdImageCacheKey(item)}
                                         contentFit="cover"
                                         className="size-full"
                                     />

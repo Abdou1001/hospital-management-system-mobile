@@ -230,7 +230,6 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                             <CachedImage
                                 source={doctorImage}
                                 fallbackSource={getDoctorFallbackImage(doctor)}
-                                cacheKey={`doctor:${doctor?.doctor_id || "appointment"}:${(doctor as any)?.image_updated_at || (doctor as any)?.updated_at || doctor?.path_image || doctor?.gender || "default"}`}
                                 contentFit="cover"
                                 className="size-14 rounded-2xl"
                             />

@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
     ActivityIndicator,
-    Image,
     Keyboard,
     Pressable,
     ScrollView,
@@ -23,6 +22,8 @@ import { Appointment } from "@/validation/appointments/schemas/appointment.schem
 import { useDoctorSchedulesByDoctor } from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
 import { useUpdateAppointment } from "@/hooks/appointments/useUpdateAppointment";
 import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
+import { useNetworkStore } from "@/store/network.store";
+import { StyledImage } from "@/components/shared/AppImage";
 import { cleanupPaymentReceiptImage, PaymentReceiptImage } from "@/utils/paymentReceiptImage";
 
 const editFormSchema = z.object({
@@ -83,6 +84,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
     const { isDark } = useThemeStore();
     const colors = useSemanticColors();
     const { checkOnline } = useOnlineGuard();
+    const isOnline = useNetworkStore((state) => state.isOnline);
     const updateMutation = useUpdateAppointment();
 
     const doctorId =
@@ -250,11 +252,16 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                             <Text className="font-sans-medium text-xs text-muted-foreground">
                                 يوجد سند دفع مرفق بالفعل مسبقاً
                             </Text>
-                            <Image
-                                source={{ uri: appointment.payment_receipt }}
-                                className="size-12 rounded-xl"
-                                resizeMode="cover"
-                            />
+                            {visible && isOnline && (
+                                <StyledImage
+                                    source={{ uri: appointment.payment_receipt }}
+                                    className="size-12 rounded-xl"
+                                    cachePolicy="none"
+                                    contentFit="cover"
+                                    transition={0}
+                                    recyclingKey={appointment.payment_receipt}
+                                />
+                            )}
                         </View>
                     ) : null}
 
