@@ -1,4 +1,4 @@
-import type {QueryClient} from "@tanstack/react-query";
+import type {Query, QueryClient} from "@tanstack/react-query";
 import * as Notifications from "expo-notifications";
 import {Platform} from "react-native";
 import {useAuthStore} from "@/store/auth.store";
@@ -6,10 +6,19 @@ import {useNotificationStore} from "@/store/notification.store";
 import {clearDeviceRegistration} from "@/services/notifications/registerForPushNotifications";
 import {clearCachedUserOffline} from "./offlineAuth";
 
+// Retain only known public resources. New query types are private by default.
+const publicResources = new Set([
+    "get-Hospital", "ad", "ads", "bank-accounts", "department", "departments",
+    "doctor", "doctors", "department-doctors", "doctor-departments",
+    "doctor-departments-by-doctor", "doctor-schedule", "doctor-schedules", "doctor-schedules-by-doctor",
+]);
+const isPrivate = ({queryKey}: Query) => !publicResources.has(String(queryKey[0]));
+
 export async function clearAccountSession(client: QueryClient) {
-    await client.cancelQueries();
+    await client.cancelQueries({predicate: isPrivate});
     client.setQueryData(["current-user"], null);
-    client.clear();
+    client.removeQueries({predicate: isPrivate});
+    client.getMutationCache().clear();
     useAuthStore.getState().clearUser();
     useNotificationStore.getState().clearAllNotifications();
     const results = await Promise.allSettled([

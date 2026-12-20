@@ -2,30 +2,40 @@ import {useCallback, useEffect, useRef, useState} from "react";
 import {useQuery, useQueryClient} from "@tanstack/react-query";
 import {isAxiosError} from "axios";
 import {useRouter} from "expo-router";
+import {useIsFocused} from "@react-navigation/native";
 import {deleteAccount, getDeletionEligibility} from "@/api/auth.api";
 import {getIsOnline, useNetworkStore} from "@/store/network.store";
 import {clearAccountSession} from "@/services/auth/clearAccountSession";
 import {useAuthStore, User} from "@/store/auth.store";
 import {toast} from "@/lib/toast";
 
+function isPatient(user: User | null) {
+    // /auth/me omits phone_verified. Only the server can verify it and staff links.
+    return !!user?.user_id && user.role === "user" &&
+        (user.is_active === undefined || user.is_active === "active");
+}
+
 export function useDeleteAccount(user: User) {
     const client = useQueryClient();
     const router = useRouter();
+    const focused = useIsFocused();
     const online = useNetworkStore((state) => state.isOnline);
     const [pending, setPending] = useState(false);
     const [uncertain, setUncertain] = useState(false);
     const [message, setMessage] = useState("");
     const busy = useRef(false);
-    const isStaff = user.role === "admin" || user.role === "reception" || user.role === "doctor";
-    // Only the server can check doctor and reception links, even for role "user".
+    const queryKey = ["delete-eligibility", user.user_id, user.role] as const;
     const eligibility = useQuery({
-        queryKey: ["delete-eligibility", user.user_id, user.role],
-        queryFn: getDeletionEligibility,
-        enabled: !!user.user_id && !isStaff && online,
-        retry: false,
+        queryKey,
+        queryFn: ({signal}) => getDeletionEligibility(signal),
+        // Tabs remain mounted. Recheck on returning to Settings and reconnecting.
+        enabled: focused && online && isPatient(user) && !uncertain,
+        staleTime: 0,
+        retry: (count, error) => count < 1 && isAxiosError(error) &&
+            (!error.response || error.response.status >= 500),
         gcTime: 0,
     });
-    const eligible = !!user.user_id && !isStaff && eligibility.isSuccess && eligibility.data === true;
+    const eligible = isPatient(user) && eligibility.isSuccess && eligibility.data === true;
 
     const finish = useCallback(async (confirmed: boolean) => {
         if (useAuthStore.getState().user?.user_id !== user.user_id) return;
@@ -42,7 +52,9 @@ export function useDeleteAccount(user: User) {
         busy.current = true;
         setPending(true);
         try {
-            await getDeletionEligibility();
+            const allowed = await getDeletionEligibility();
+            if (useAuthStore.getState().user?.user_id !== user.user_id) return;
+            client.setQueryData(["delete-eligibility", user.user_id, user.role], allowed);
             setUncertain(false);
             setMessage("الجلسة ما زالت نشطة. تحقق من حسابك قبل إعادة المحاولة.");
         } catch (error) {
@@ -52,15 +64,16 @@ export function useDeleteAccount(user: User) {
             busy.current = false;
             setPending(false);
         }
-    }, [finish]);
+    }, [client, finish, user.user_id, user.role]);
 
     useEffect(() => {
         if (online && uncertain) void checkSession();
     }, [online, uncertain, checkSession]);
 
     async function submit(phone: string, password: string) {
-        if (busy.current || !getIsOnline() || uncertain || !eligible ||
-            useAuthStore.getState().user?.user_id !== user.user_id) return;
+        const current = useAuthStore.getState().user;
+        if (busy.current || !getIsOnline() || uncertain || !eligible || !focused ||
+            current?.user_id !== user.user_id || !isPatient(current)) return;
         busy.current = true;
         setPending(true);
         setMessage("");
@@ -70,7 +83,7 @@ export function useDeleteAccount(user: User) {
             const status = isAxiosError(error) ? error.response?.status : undefined;
             if (status === 401) await finish(false);
             else if (status === 400) setMessage("تعذر التحقق من رقم الهاتف وكلمة المرور.");
-            else if (status === 403) setMessage("الحذف الذاتي غير متاح لهذا الحساب.");
+            else if (status === 403) client.setQueryData(queryKey, false);
             else if (status === 429) setMessage("محاولات كثيرة، يرجى المحاولة بعد 15 دقيقة.");
             else {
                 setMessage("تعذر تأكيد الحذف. سنراجع حالة الجلسة عند توفر الاتصال.");

@@ -1,5 +1,5 @@
 import {useSemanticColors} from "@/constants/semantic-colors";
-import ExpandableModal from "@/components/ui/ExpandableModal";
+import {ExpandableModal} from "@/components/ui/ExpandableModal";
 import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {useChangePassword} from "@/hooks/users/useChangePassword";
 import {toast} from "@/lib/toast";
@@ -97,7 +97,8 @@ export function PasswordField({
             <Text className="mb-2 font-sans-bold text-sm text-foreground" style={{textAlign: "right"}}>{label}</Text>
             <View className={`h-14 w-full flex-row-reverse items-center rounded-2xl border bg-input px-4 ${error ? "border-error bg-error-muted/20" : "border-border"}`}>
                 <TextInput value={value} onChangeText={onChangeText} placeholder="••••••••" placeholderTextColor={colors.mutedForeground} secureTextEntry={!visible} className="flex-1 font-sans-medium text-base text-foreground" style={{textAlign: "right"}}/>
-                <Pressable onPress={onToggle} className="p-2">
+                <Pressable onPress={onToggle} className="p-2" accessibilityRole="button"
+                    accessibilityLabel={visible ? "إخفاء كلمة المرور" : "إظهار كلمة المرور"}>
                     <Ionicons name={visible ? "eye-outline" : "eye-off-outline"} size={20} color={colors.mutedForeground}/>
                 </Pressable>
             </View>
