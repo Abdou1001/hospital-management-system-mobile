@@ -6,9 +6,10 @@ import {
     VerifyChangePhoneSchema,
 } from "@/validation/auth/schemas/verify-change-phone.schema";
 
-export const getDeletionEligibility = async () => {
+export const getDeletionEligibility = async (): Promise<boolean> => {
     const {data} = await api.get("/auth/account/eligibility", {timeout: 10000});
-    return data?.eligible === true;
+    if (typeof data?.eligible !== "boolean") throw new Error("Invalid deletion eligibility response");
+    return data.eligible;
 };
 
 export const deleteAccount = async (phone_number: string, current_password: string) => {

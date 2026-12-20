@@ -10,6 +10,7 @@ import {
 } from "@/content/hospital-information";
 import {icons} from "@/constants/icons";
 import {LEGAL_URLS} from "@/constants/legal-urls";
+import {toast} from "@/lib/toast";
 import {useSemanticColors} from "@/constants/semantic-colors";
 
 interface InformationBottomSheetProps {
@@ -44,7 +45,9 @@ const renderSection = (section: InformationSection, index: number) => {
 
             {section.deletionLink && (
                 <Text accessibilityRole="link" className="text-right font-sans-bold text-primary underline"
-                    onPress={() => Linking.openURL(LEGAL_URLS.deleteAccount).catch(() => {})}>
+                    onPress={() => Linking.openURL(LEGAL_URLS.deleteAccount).catch(() =>
+                        toast.error("تعذر فتح صفحة حذف الحساب. يرجى المحاولة مجددًا.")
+                    )}>
                     حذف الحساب
                 </Text>
             )}

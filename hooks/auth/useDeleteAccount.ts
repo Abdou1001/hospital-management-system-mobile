@@ -16,12 +16,16 @@ export function useDeleteAccount(user: User) {
     const [uncertain, setUncertain] = useState(false);
     const [message, setMessage] = useState("");
     const busy = useRef(false);
+    const isStaff = user.role === "admin" || user.role === "reception" || user.role === "doctor";
+    // Only the server can check doctor and reception links, even for role "user".
     const eligibility = useQuery({
-        queryKey: ["delete-eligibility", user.user_id],
+        queryKey: ["delete-eligibility", user.user_id, user.role],
         queryFn: getDeletionEligibility,
-        enabled: user.role === "user" && online,
+        enabled: !!user.user_id && !isStaff && online,
         retry: false,
+        gcTime: 0,
     });
+    const eligible = !!user.user_id && !isStaff && eligibility.isSuccess && eligibility.data === true;
 
     const finish = useCallback(async (confirmed: boolean) => {
         if (useAuthStore.getState().user?.user_id !== user.user_id) return;
@@ -55,7 +59,8 @@ export function useDeleteAccount(user: User) {
     }, [online, uncertain, checkSession]);
 
     async function submit(phone: string, password: string) {
-        if (busy.current || !getIsOnline() || uncertain || eligibility.data !== true) return;
+        if (busy.current || !getIsOnline() || uncertain || !eligible ||
+            useAuthStore.getState().user?.user_id !== user.user_id) return;
         busy.current = true;
         setPending(true);
         setMessage("");
@@ -65,7 +70,7 @@ export function useDeleteAccount(user: User) {
             const status = isAxiosError(error) ? error.response?.status : undefined;
             if (status === 401) await finish(false);
             else if (status === 400) setMessage("تعذر التحقق من رقم الهاتف وكلمة المرور.");
-            else if (status === 403) setMessage("يرجى التواصل مع إدارة المستشفى لطلب الحذف.");
+            else if (status === 403) setMessage("الحذف الذاتي غير متاح لهذا الحساب.");
             else if (status === 429) setMessage("محاولات كثيرة، يرجى المحاولة بعد 15 دقيقة.");
             else {
                 setMessage("تعذر تأكيد الحذف. سنراجع حالة الجلسة عند توفر الاتصال.");
@@ -78,5 +83,5 @@ export function useDeleteAccount(user: User) {
         await finish(true);
     }
 
-    return {eligibility, submit, online, pending, uncertain, checkSession, message, setMessage};
+    return {eligible, eligibility, submit, online, pending, uncertain, checkSession, message, setMessage};
 }

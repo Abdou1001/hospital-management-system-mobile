@@ -19,7 +19,8 @@ export default function DeleteAccount({user}: {user: User}) {
     const [show, setShow] = useState(false);
     const [checked, setChecked] = useState(false);
     const validPhone = changePhoneSchema.shape.phone_number.safeParse(phone).success;
-    const enabled = validPhone && !!password && checked && flow.online && !flow.pending && !flow.uncertain;
+    const enabled = validPhone && !!password.trim() && password.length <= 1024 && checked &&
+        flow.online && !flow.pending && !flow.uncertain;
 
     function reset() {
         setPhone("");
@@ -28,12 +29,7 @@ export default function DeleteAccount({user}: {user: User}) {
         setShow(false);
     }
 
-    if (user.role !== "user" || flow.eligibility.data === false) return (
-        <Text className="mb-6 text-right font-sans-medium text-sm leading-7 text-muted-foreground">
-            لطلب حذف حسابك وبياناتك، يرجى التواصل مع إدارة المستشفى.
-        </Text>
-    );
-    if (!flow.eligibility.data) return flow.eligibility.isError ? (
+    if (!flow.eligible) return flow.eligibility.isError ? (
         <Pressable onPress={() => flow.eligibility.refetch()} disabled={!flow.online}>
             <Text className="mb-6 text-center font-sans-medium text-primary">تعذر التحقق من خيارات الحساب. اضغط لإعادة المحاولة.</Text>
         </Pressable>
@@ -45,7 +41,7 @@ export default function DeleteAccount({user}: {user: User}) {
                 reset();
                 if (!flow.uncertain) flow.setMessage("");
                 setVisible(true);
-            }} className="mb-6 flex-row-reverse items-center justify-center gap-2 py-3">
+            }} className="mb-6 w-full h-14 rounded-2xl border border-error/50 flex-row-reverse items-center justify-center gap-2 active:bg-error-muted">
                 <Ionicons name="trash-outline" size={20} color={colors.error}/>
                 <Text className="font-sans-bold text-base text-error">حذف الحساب</Text>
             </Pressable>
@@ -93,7 +89,7 @@ export default function DeleteAccount({user}: {user: User}) {
                         <Text className="font-sans-bold text-base text-background">حذف الحساب نهائيًا</Text>}
                 </Pressable>
                 <Pressable disabled={flow.pending} onPress={() => {reset(); setVisible(false);}} className="py-4">
-                    <Text className="text-center font-sans-bold text-primary">الاحتفاظ بحسابي</Text>
+                    <Text className="text-center font-sans-bold text-primary">تراجع</Text>
                 </Pressable>
             </ExpandableModal>
         </>

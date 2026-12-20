@@ -9,6 +9,7 @@ import UserProfileCard from "@/components/settings/UserProfileCard";
 import UserProfileSkeleton from "@/components/skeletons/UserProfileSkeleton";
 import { icons } from "@/constants/icons";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useQueryClient } from "@tanstack/react-query";
 import { styled } from "nativewind";
 import React from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
@@ -21,6 +22,7 @@ const SafeAreaView = styled(RNSafeAreaView);
 const Settings = () => {
     const { user, isAuthenticated, isLoading } = useAuth();
     const { refetch, isRefetching } = useCurrentUser();
+    const queryClient = useQueryClient();
     const colors = useSemanticColors();
 
     return (
@@ -29,7 +31,12 @@ const Settings = () => {
             refreshControl={
                 <RefreshControl
                     refreshing={isRefetching}
-                    onRefresh={refetch}
+                    onRefresh={() => {
+                        void refetch();
+                        if (user?.user_id) void queryClient.invalidateQueries({
+                            queryKey: ["delete-eligibility", user.user_id],
+                        });
+                    }}
                     colors={[colors.primary]}
                     tintColor={colors.primary}
                 />
@@ -59,7 +66,7 @@ const Settings = () => {
 
                 {/* 4. زر تسجيل الخروج (يظهر فقط إذا كان المستخدم مسجلاً) */}
                 {isAuthenticated && <LogoutButton />}
-                {user && <DeleteAccount key={user.user_id} user={user} />}
+                {!isLoading && user?.user_id ? <DeleteAccount key={user.user_id} user={user} /> : null}
 
                 {/* 5. روابط من نحن وسياسة الاستخدام */}
                 <SettingsFooterLinks />

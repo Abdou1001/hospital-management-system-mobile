@@ -1,4 +1,4 @@
-const WEB_BASE_URL = "https://front-j15qkf91g-abdou1001s-projects.vercel.app";
+const WEB_BASE_URL = "https://front-end-pi-plum.vercel.app";
 
 export const LEGAL_URLS = {
     deleteAccount: `${WEB_BASE_URL}/delete-account`,

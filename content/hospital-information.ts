@@ -59,7 +59,6 @@ export const hospitalInformationContent: Record<
     privacy: {
         title: "سياسة الخصوصية",
         subtitle: "حماية بيانات المستخدمين",
-        lastUpdated: "آخر تحديث: بانتظار اعتماد إدارة المستشفى.",
         sections: [
             {
                 paragraphs: [
@@ -165,7 +164,6 @@ export const hospitalInformationContent: Record<
     terms: {
         title: "شروط الاستخدام",
         subtitle: "استخدام التطبيق والخدمات",
-        lastUpdated: "آخر تحديث: بانتظار اعتماد إدارة المستشفى.",
         sections: [
             {paragraphs: ["باستخدام تطبيق مستشفى حضرموت، يوافق المستخدم على الالتزام بالشروط والتعليمات التالية."]},
             {

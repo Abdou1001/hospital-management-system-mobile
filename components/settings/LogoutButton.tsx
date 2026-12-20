@@ -28,7 +28,7 @@ const LogoutButton = () => {
     };
 
     return (
-        <View className="mt-2 mb-8">
+        <View className="mt-2 mb-3">
             <Pressable
                 disabled={isPending}
                 onPress={handleConfirmLogout}
