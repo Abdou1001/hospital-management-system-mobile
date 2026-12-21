@@ -1,3 +1,4 @@
+import {FormScrollView} from "@/components/ui/FormScrollView";
 import BookingPageSkeleton from "@/components/skeletons/BookingPageSkeleton";
 import {Ionicons} from "@expo/vector-icons";
 import {zodResolver} from "@hookform/resolvers/zod";
@@ -9,7 +10,6 @@ import {
     ActivityIndicator,
     Keyboard,
     Pressable,
-    ScrollView,
     Text,
     View,
 } from "react-native";
@@ -314,15 +314,8 @@ const AppointmentBookingScreen = () => {
 
     return (
         <SafeAreaView
-            edges={["top", "left", "right"]}
             className="flex-1 bg-background">
-            <ScrollView
-                className="flex-1"
-                contentContainerStyle={{flexGrow: 1, paddingBottom: 50}}
-                showsVerticalScrollIndicator={false}
-                keyboardShouldPersistTaps="handled"
-                keyboardDismissMode="on-drag"
-                nestedScrollEnabled={true}>
+            <FormScrollView nestedScrollEnabled>
                 <View className="p-5">
                     {/* ============================
                             الهيدر
@@ -452,7 +445,7 @@ const AppointmentBookingScreen = () => {
                         </Pressable>
                     </View>
                 </View>
-            </ScrollView>
+            </FormScrollView>
 
             {/* مودال النجاح */}
             <SuccessModal

@@ -1,12 +1,11 @@
+import {FormScrollView} from "@/components/ui/FormScrollView";
 import {Ionicons} from "@expo/vector-icons";
 import {useLocalSearchParams, useRouter} from "expo-router";
 import {styled} from "nativewind";
 import React, {useState} from "react";
 import {
     ActivityIndicator,
-    Keyboard,
     Pressable,
-    ScrollView,
     Text,
     TextInput,
     View,
@@ -67,17 +66,13 @@ const VerifyResetCodeScreen = () => {
     };
 
     return (
-        <View className="flex-1 bg-background">
-            <ScrollView
-                contentContainerStyle={{flexGrow: 1}}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-                onScroll={Keyboard.dismiss}>
+        <SafeAreaView edges={["bottom"]} className="flex-1 bg-background">
+            <FormScrollView>
                 {/* الهيدر العلوي المزخرف بالشعار */}
                 <AuthHeader title="رمز إعادة التعيين" />
 
                 {/* كارت الفورم */}
-                <SafeAreaView className="flex-1 px-6 -mt-8 pb-10">
+                <SafeAreaView edges={["top", "left", "right"]} className="grow px-6 -mt-8 pb-10">
                     <View className="w-full rounded-3xl border border-border bg-card p-6 shadow-sm">
                         {/* العنوان */}
                         <Text
@@ -184,8 +179,8 @@ const VerifyResetCodeScreen = () => {
                         </View>
                     </View>
                 </SafeAreaView>
-            </ScrollView>
-        </View>
+            </FormScrollView>
+        </SafeAreaView>
     );
 };
 

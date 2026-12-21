@@ -42,7 +42,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                                 onBlur={onBlur}
                                 placeholder="أدخل الاسم الكامل للمريض"
                                 placeholderTextColor={colors.mutedForeground}
-                                className="flex-1 font-sans-medium text-base text-foreground"
+                                className="flex-1 android:h-14 font-sans-medium text-base text-foreground"
                                 style={{ textAlign: "right" }}
                             />
                         </View>
@@ -83,7 +83,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                                 placeholder="7xxxxxxxx"
                                 placeholderTextColor={colors.mutedForeground}
                                 keyboardType="phone-pad"
-                                className="flex-1 font-sans-medium text-base text-foreground"
+                                className="flex-1 android:h-14 font-sans-medium text-base text-foreground"
                                 style={{ textAlign: "right" }}
                             />
                         </View>
@@ -126,7 +126,7 @@ const PatientInfoForm: React.FC<PatientInfoFormProps> = ({
                                     placeholder="العمر"
                                     placeholderTextColor={colors.mutedForeground}
                                     keyboardType="number-pad"
-                                    className="flex-1 font-sans-medium text-base text-foreground"
+                                    className="flex-1 android:h-14 font-sans-medium text-base text-foreground"
                                     style={{ textAlign: "right" }}
                                 />
                             </View>

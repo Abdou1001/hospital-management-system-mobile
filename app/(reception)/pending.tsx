@@ -83,7 +83,7 @@ export default function PendingAppointmentsScreen() {
 
     return (
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <SafeAreaView className="flex-1 bg-background p-5 pb-20">
+            <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background p-5 pb-0">
                 {/* Separate Reception Header Component */}
                 <ReceptionHeader />
 

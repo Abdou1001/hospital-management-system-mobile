@@ -8,7 +8,7 @@ import SettingsFooterLinks from "@/components/settings/SettingsFooterLinks";
 import UserProfileCard from "@/components/settings/UserProfileCard";
 import { UserProfileSkeleton } from "@/components/skeletons/UserProfileSkeleton";
 import { icons } from "@/constants/icons";
-import { components, spacing } from "@/constants/theme";
+import { spacing } from "@/constants/theme";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useDeleteAccount } from "@/hooks/auth/useDeleteAccount";
 import type { User } from "@/store/auth.store";
@@ -17,7 +17,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { styled } from "nativewind";
 import React, { useState } from "react";
 import { Pressable, RefreshControl, ScrollView, Text, View } from "react-native";
-import { SafeAreaView as RNSafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaView as RNSafeAreaView } from "react-native-safe-area-context";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { useSemanticColors } from "@/constants/semantic-colors";
 
@@ -72,14 +72,9 @@ const Settings = () => {
     const { refetch, isRefetching } = useCurrentUser();
     const queryClient = useQueryClient();
     const colors = useSemanticColors();
-    const insets = useSafeAreaInsets();
-    // Keep the scrollable area above the floating AnimatedTabBar.
-    const { height, horizontalInset } = components.tabBar;
-    const tabBarSpace = height + Math.max(insets.bottom, horizontalInset);
 
     return (
-        <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}
-            style={{ paddingBottom: tabBarSpace }}>
+        <SafeAreaView className="flex-1 bg-background" edges={["top", "left", "right"]}>
             <ScrollView
                 showsVerticalScrollIndicator={false}
                 contentContainerStyle={{ paddingHorizontal: spacing[5], paddingTop: spacing[5] }}

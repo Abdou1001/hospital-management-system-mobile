@@ -20,10 +20,10 @@ export default function DoctorHome() {
     const [isStopModalOpen, setIsStopModalOpen] = useState(false);
     const [confirmation, setConfirmation] = useState<{reopening: boolean; reopenDate?: string} | null>(null);
     const [result, setResult] = useState<{reopening: boolean; cancelledCount?: number} | null>(null);
-    if (isLoading) return <DoctorDetailsSkeleton />;
+    if (isLoading) return <DoctorDetailsSkeleton insideTabs />;
     if (isError || !data)
         return (
-            <SafeAreaView className="flex-1 items-center justify-center bg-background p-6">
+            <SafeAreaView edges={["top", "left", "right"]} className="flex-1 items-center justify-center bg-background p-6">
                 <Text className="font-sans-bold text-foreground">تعذر جلب بيانات الطبيب</Text>
                 <Pressable
                     onPress={() => refetch()}
@@ -46,7 +46,7 @@ export default function DoctorHome() {
     };
     const confirmBookingChange = () => { if (confirmation) performBookingChange(true); };
     return (
-        <SafeAreaView className="flex-1 bg-background">
+        <>
             <DoctorDetailsContent
                 doctor={data}
                 onBack={() => router.replace("/(tabs)")}
@@ -57,16 +57,15 @@ export default function DoctorHome() {
                 }
                 actionClassName={open ? "bg-error" : "bg-secondary"}
                 actionTextClassName={open ? "text-primary-foreground" : "text-secondary-foreground"}
-                actionBottomOffset={88}
+                insideTabs
                 actionIcon={
                     open ? "pause-circle-outline" : "play-circle-outline"
                 }
                 onActionPress={() => { if (!checkOnline() || bookingMutation.isPending) return; if (open) setIsStopModalOpen(true); else openConfirmation(); }}
-                contentBottomPaddingClassName="pb-52"
             />
             <DoctorBookingStopModal visible={isStopModalOpen} onClose={() => setIsStopModalOpen(false)} onContinue={showStopConfirmation} />
             <DoctorBookingConfirmationModal visible={!!confirmation} reopening pending={bookingMutation.isPending} onClose={() => !bookingMutation.isPending && setConfirmation(null)} onConfirm={confirmBookingChange} />
             <DoctorBookingResultModal visible={!!result} reopening={result?.reopening ?? false} cancelledCount={result?.cancelledCount} onClose={() => setResult(null)} />
-        </SafeAreaView>
+        </>
     );
 }

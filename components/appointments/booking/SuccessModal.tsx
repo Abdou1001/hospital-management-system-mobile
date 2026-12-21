@@ -1,3 +1,4 @@
+import {DialogBody} from "@/components/ui/DialogBody";
 import { Ionicons } from "@expo/vector-icons";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import React, { memo } from "react";
@@ -22,9 +23,11 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
         <Modal
             visible={visible}
             transparent
+            statusBarTranslucent
+            navigationBarTranslucent
             animationType="fade"
             onRequestClose={() => {}}>
-            <View className="flex-1 items-center justify-center bg-foreground/60 px-5">
+            <DialogBody className="flex-1 bg-foreground/60 px-5">
                 <View className="w-full max-w-sm rounded-3xl border border-border bg-card p-6 shadow-2xl">
                     {/* أيقونة النجاح */}
                     <View className="mb-5 items-center">
@@ -87,7 +90,7 @@ const SuccessModal: React.FC<SuccessModalProps> = ({
                         </Pressable>
                     </View>
                 </View>
-            </View>
+            </DialogBody>
         </Modal>
     );
 };

@@ -62,7 +62,7 @@ const Departments = () => {
     }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
     return (
-        <SafeAreaView className="flex-1 bg-background p-5 pb-20">
+        <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background p-5 pb-0">
             <View className="mb-4">
                 {/* الهيدر والبحث */}
                 <UpperSection

@@ -15,7 +15,7 @@ const Appointments = () => {
     const debouncedSearch = useDebounce(searchQuery, 400);
 
     return (
-        <SafeAreaView className="flex-1 bg-background p-5 pb-16">
+        <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background p-5 pb-0">
             {/* الهيدر والبحث */}
             <UpperSection
                 placeholder="ابحث باسم الطبيب أو المريض..."

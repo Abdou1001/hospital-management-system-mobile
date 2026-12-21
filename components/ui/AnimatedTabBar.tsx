@@ -1,9 +1,11 @@
-import { components } from "@/constants/theme";
+import { components, spacing } from "@/constants/theme";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import React, { useEffect, useRef } from "react";
 import {
     Animated,
+    Keyboard,
     LayoutChangeEvent,
+    Platform,
     Text,
     TouchableOpacity,
     View,
@@ -47,6 +49,17 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
 }) => {
     const colors = useSemanticColors();
     const insets = useSafeAreaInsets();
+    const [keyboardOpen, setKeyboardOpen] = React.useState(false);
+    useEffect(() => {
+        if (Platform.OS !== "android") return;
+        setKeyboardOpen(Keyboard.isVisible());
+        const show = Keyboard.addListener("keyboardDidShow", () => setKeyboardOpen(true));
+        const hide = Keyboard.addListener("keyboardDidHide", () => setKeyboardOpen(false));
+        return () => {
+            show.remove();
+            hide.remove();
+        };
+    }, []);
 
     const [barWidth, setBarWidth] = React.useState(0);
     const animatedX = useRef(new Animated.Value(0)).current;
@@ -73,14 +86,20 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
         setBarWidth(e.nativeEvent.layout.width);
     };
 
-    return (
+    if (keyboardOpen) return null;
+
+    // React Navigation lays out this entire row below the scene. Only the bar
+    // owns the bottom inset, including in the doctor and reception navigators.
+    const bottom = Math.max(
+        tabBar.horizontalInset,
+        insets.bottom + (Platform.OS === "android" ? spacing[2] : 0),
+    );
+    const bar = (
         <View
             onLayout={handleLayout}
-            className="absolute overflow-hidden rounded-3xl border border-border bg-card shadow-xl"
+            className="overflow-hidden rounded-3xl border border-border bg-card shadow-xl"
             style={{
-                left: tabBar.horizontalInset,
-                right: tabBar.horizontalInset,
-                bottom: Math.max(insets.bottom, tabBar.horizontalInset),
+                marginHorizontal: tabBar.horizontalInset,
                 height: tabBar.height,
                 borderRadius: tabBar.radius,
             }}>
@@ -144,6 +163,12 @@ const AnimatedTabBar: React.FC<AnimatedTabBarProps> = ({
                     );
                 })}
             </View>
+        </View>
+    );
+
+    return (
+        <View className="bg-background" style={{ paddingTop: spacing[2], paddingBottom: bottom }}>
+            {bar}
         </View>
     );
 };

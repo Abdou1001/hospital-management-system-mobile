@@ -31,7 +31,7 @@ const DepartmentDetails = () => {
 
     return (
         <ScrollView className="bg-background">
-            <SafeAreaView className="flex-1 p-5 mb-20">
+            <SafeAreaView className="flex-1 p-5">
                 {/* الهيدر والبحث */}
                 <UpperSection />
 

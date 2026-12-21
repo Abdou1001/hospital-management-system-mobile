@@ -7,6 +7,8 @@ import { Doctor } from "@/validation/doctors/schemas/doctor.schema";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
+import {SafeAreaView} from "react-native-safe-area-context";
+import {DoctorActionBar} from "./DoctorActionBar";
 
 interface DoctorDetailsContentProps {
     doctor: Doctor;
@@ -15,12 +17,10 @@ interface DoctorDetailsContentProps {
     actionDisabled?: boolean;
     onActionPress?: () => void;
     actionClassName?: string;
-    actionOffsetClassName?: string;
-    actionBottomOffset?: number;
+    insideTabs?: boolean;
     actionIcon?: React.ComponentProps<typeof Ionicons>["name"];
     actionTextClassName?: string;
     showAction?: boolean;
-    contentBottomPaddingClassName?: string;
 }
 
 /** The shared, original doctor-details body used by patient and doctor views. */
@@ -31,12 +31,10 @@ export default function DoctorDetailsContent({
     actionDisabled = false,
     onActionPress,
     actionClassName = "bg-secondary",
-    actionOffsetClassName = "bottom-0",
-    actionBottomOffset,
+    insideTabs = false,
     actionIcon,
     actionTextClassName = "text-secondary-foreground",
     showAction = true,
-    contentBottomPaddingClassName = "pb-28",
 }: DoctorDetailsContentProps) {
     const colors = useSemanticColors();
     const { consultationFee, discountAmount, totalAmount } = getDoctorFees(doctor);
@@ -48,10 +46,11 @@ export default function DoctorDetailsContent({
     const imageSource = getDoctorImageSource(doctor);
 
     return (
-        <View className="flex-1 bg-background">
+        <SafeAreaView
+            style={{flex: 1, backgroundColor: colors.background}}
+            edges={insideTabs || showAction ? ["top", "left", "right"] : undefined}>
             <ScrollView className="flex-1" showsVerticalScrollIndicator={false}>
-                <View
-                    className={`p-5 ${showAction ? contentBottomPaddingClassName : "pb-5"}`}>
+                <View className="p-5">
                     {onBack ? (
                         <View className="mb-4 flex-row items-center justify-between">
                             <Pressable
@@ -268,13 +267,7 @@ export default function DoctorDetailsContent({
                     ) : null}
                 </View>
             </ScrollView>
-            {showAction ? <View
-                style={
-                    actionBottomOffset === undefined
-                        ? undefined
-                        : {bottom: actionBottomOffset}
-                }
-                className={`absolute ${actionBottomOffset === undefined ? actionOffsetClassName : ""} left-0 right-0 border-t border-border bg-card px-5 py-3 shadow-lg`}>
+            {showAction ? <DoctorActionBar insideTabs={insideTabs}>
                 <Pressable
                     accessibilityRole="button"
                     disabled={actionDisabled}
@@ -287,7 +280,7 @@ export default function DoctorDetailsContent({
                         {actionLabel}
                     </Text>
                 </Pressable>
-            </View> : null}
-        </View>
+            </DoctorActionBar> : null}
+        </SafeAreaView>
     );
 }

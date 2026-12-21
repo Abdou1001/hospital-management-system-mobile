@@ -73,7 +73,8 @@ const Doctors = () => {
 
     return (
         <SafeAreaView
-            className={`flex-1 p-5 pb-20 ${
+            edges={["top", "left", "right"]}
+            className={`flex-1 p-5 pb-0 ${
                 isDark ? "bg-slate-900" : "bg-background"
             }`}>
             <View className="mb-4">

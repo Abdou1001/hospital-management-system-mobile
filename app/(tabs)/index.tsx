@@ -48,7 +48,7 @@ export default function App() {
 
     return (
         <View className="flex-1 bg-background">
-            <SafeAreaView className="flex-1 p-5 pb-20">
+            <SafeAreaView edges={["top", "left", "right"]} className="flex-1 p-5 pb-0">
                 {/* Header and Search */}
                 <UpperSection
                     placeholder="ابحث عن طبيبك بالاسم أو التخصص..."
@@ -62,7 +62,6 @@ export default function App() {
                     showsVerticalScrollIndicator={false}
                     keyboardShouldPersistTaps="handled"
                     keyboardDismissMode="on-drag"
-                    contentContainerStyle={{ paddingBottom: 40 }}
                     onScrollBeginDrag={Keyboard.dismiss}
                     refreshControl={
                         <RefreshControl

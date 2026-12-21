@@ -1,3 +1,4 @@
+import {DialogBody} from "@/components/ui/DialogBody";
 import CachedImage from "@/components/shared/CachedImage";
 import {getDoctorFallbackImage, getDoctorImageSource} from "@/utils/doctorImage";
 import {useSemanticColors} from "@/constants/semantic-colors";
@@ -407,9 +408,11 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
             {!readOnly && <Modal
                 visible={showCancelConfirm}
                 transparent
+                statusBarTranslucent
+                navigationBarTranslucent
                 animationType="fade"
                 onRequestClose={() => setShowCancelConfirm(false)}>
-                <View className="flex-1 items-center justify-center bg-foreground/55 px-5">
+                <DialogBody className="flex-1 bg-foreground/55 px-5">
                     <View className="w-full max-w-sm rounded-3xl border border-border bg-card p-5">
                         <View className="size-12 rounded-full bg-error-muted items-center justify-center self-center mb-3">
                             <Ionicons
@@ -463,7 +466,7 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                             </Pressable>
                         </View>
                     </View>
-                </View>
+                </DialogBody>
             </Modal>}
         </>
     );

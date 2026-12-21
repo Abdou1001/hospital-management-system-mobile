@@ -1,10 +1,12 @@
 import {useSemanticColors} from "@/constants/semantic-colors";
+import {spacing} from "@/constants/theme";
 import {Ionicons} from "@expo/vector-icons";
 import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import Toast from "react-native-toast-message";
 import {toastConfig} from "@/components/ui/ToastConfig";
 import {
     Keyboard,
+    KeyboardAvoidingView,
     Modal,
     Platform,
     Pressable,
@@ -152,6 +154,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
 
     // Keyboard show/hide listeners with smooth transition
     useEffect(() => {
+        if (!visible) return;
         const showEvent =
             Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
         const hideEvent =
@@ -173,7 +176,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
             showListener.remove();
             hideListener.remove();
         };
-    }, [FULL_SNAP, NORMAL_SNAP, translateY]);
+    }, [FULL_SNAP, NORMAL_SNAP, translateY, visible]);
 
     const dismissKeyboard = () => {
         Keyboard.dismiss();
@@ -314,9 +317,14 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
             animationType="none"
             transparent
             onRequestClose={handleCloseAnimated}
-            statusBarTranslucent>
+            statusBarTranslucent
+            navigationBarTranslucent>
             <GestureHandlerRootView style={{flex: 1}}>
-                <View className="flex-1 justify-end">
+                <KeyboardAvoidingView
+                    style={{flex: 1}}
+                    enabled={Platform.OS === "android"}
+                    behavior="padding"
+                    keyboardVerticalOffset={spacing[4]}>
                     {/* Animated Backdrop */}
                     <TouchableWithoutFeedback onPress={handleBackdropPress}>
                         <Animated.View
@@ -328,12 +336,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                     {/* Sheet Animated Container */}
                     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
                         <Animated.View
-                            style={[
-                                sheetAnimatedStyle,
-                                {
-                                    height: screenHeight,
-                                },
-                            ]}
+                            style={[{flex: 1}, sheetAnimatedStyle]}
                             className="w-full border-t border-border bg-card px-6">
                             {/* Gesture Drag Handle Header Area */}
                             <GestureDetector gesture={panGesture}>
@@ -430,11 +433,10 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
                                 keyboardDismissMode="on-drag"
                                 keyboardShouldPersistTaps="handled"
                                 contentContainerStyle={{
-                                    paddingVertical: 16,
-                                    // The sheet is translated down at its normal snap point;
-                                    // reserve that hidden area so the final content can scroll
-                                    // fully above the visible bottom edge on every screen size.
-                                    paddingBottom: NORMAL_SNAP + insets.bottom + 24,
+                                    paddingTop: 16,
+                                    // Only the collapsed sheet extends past the viewport.
+                                    paddingBottom: (isFullscreen ? 0 : NORMAL_SNAP) +
+                                        (isKeyboardVisible ? 0 : insets.bottom) + 24,
                                     flexGrow: 1,
                                 }}>
                                 <TouchableWithoutFeedback
@@ -450,7 +452,7 @@ export const ExpandableModal: React.FC<ExpandableModalProps> = ({
 
                     {/* Toast above Modal */}
                     <Toast config={toastConfig} />
-                </View>
+                </KeyboardAvoidingView>
             </GestureHandlerRootView>
         </Modal>
     );

@@ -2,14 +2,15 @@ import React from "react";
 import {View} from "react-native";
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 import {styled} from "nativewind";
-import SkeletonWrapper from "./SkeletonWrapper";
+import {SkeletonWrapper} from "./SkeletonWrapper";
+import {DoctorActionBar} from "@/components/doctors/DoctorActionBar";
 
 const SafeAreaView = styled(RNSafeAreaView);
 const Block = ({className}: {className: string}) => <View className={`bg-foreground ${className}`}/>;
 
-export const DoctorDetailsSkeleton: React.FC = () => (
+export const DoctorDetailsSkeleton = ({insideTabs = false}: {insideTabs?: boolean}) => (
     <View className="flex-1 bg-background">
-        <SafeAreaView className="flex-1 p-5 pb-28">
+        <SafeAreaView edges={["top", "left", "right"]} className="flex-1 overflow-hidden p-5">
             <SkeletonWrapper>
                 <View>
                     <View className="mb-4 flex-row items-center justify-between"><Block className="size-10 rounded-full"/><Block className="h-[22px] w-[120px] rounded-md"/><View className="w-10"/></View>
@@ -21,9 +22,9 @@ export const DoctorDetailsSkeleton: React.FC = () => (
                 </View>
             </SkeletonWrapper>
         </SafeAreaView>
-        <View className="absolute bottom-0 left-0 right-0 border-t border-border bg-card p-4 px-5">
+        <DoctorActionBar insideTabs={insideTabs}>
             <SkeletonWrapper><View className="flex-row-reverse items-center justify-between"><Block className="h-9 w-[100px] rounded-lg"/><Block className="h-12 w-[140px] rounded-2xl"/></View></SkeletonWrapper>
-        </View>
+        </DoctorActionBar>
     </View>
 );
 

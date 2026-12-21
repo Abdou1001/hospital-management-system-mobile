@@ -1,11 +1,10 @@
+import {FormScrollView} from "@/components/ui/FormScrollView";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { styled } from "nativewind";
 import { useState } from "react";
 import {
     ActivityIndicator,
-    Keyboard,
     Pressable,
-    ScrollView,
     Text,
     TextInput,
     View,
@@ -64,17 +63,13 @@ const VerifyPhoneScreen = () => {
     };
 
     return (
-        <View className="flex-1 bg-background">
-            <ScrollView
-                contentContainerStyle={{ flexGrow: 1 }}
-                keyboardShouldPersistTaps="handled"
-                showsVerticalScrollIndicator={false}
-                onScroll={Keyboard.dismiss}>
+        <SafeAreaView edges={["bottom"]} className="flex-1 bg-background">
+            <FormScrollView>
                 {/* الهيدر العلوي المزخرف بالشعار */}
                 <AuthHeader title="تأكيد رقم الهاتف" />
 
                 {/* كارت فورم إدخال رمز التأكيد */}
-                <SafeAreaView className="flex-1 px-6 -mt-8 pb-10">
+                <SafeAreaView edges={["top", "left", "right"]} className="grow px-6 -mt-8 pb-10">
                     <View className="w-full rounded-3xl border border-border bg-card p-6 shadow-sm">
                         {/* العنوان */}
                         <Text
@@ -170,8 +165,8 @@ const VerifyPhoneScreen = () => {
                         </View>
                     </View>
                 </SafeAreaView>
-            </ScrollView>
-        </View>
+            </FormScrollView>
+        </SafeAreaView>
     );
 };
 

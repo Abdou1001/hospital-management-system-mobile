@@ -1,3 +1,5 @@
+import {SafeAreaView as NativeSafeAreaView} from "react-native-safe-area-context";
+import {styled} from "nativewind";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import {useNetworkStore} from "@/store/network.store";
 import {Ionicons} from "@expo/vector-icons";
@@ -42,6 +44,8 @@ const getReceiptSource = (receipt: any) => {
     }
     return null;
 };
+
+const SafeAreaView = styled(NativeSafeAreaView);
 
 const PaymentReceiptModal = ({
     isReceiptOpen,
@@ -209,10 +213,10 @@ const PaymentReceiptModal = ({
     const receiptSource = isOnline ? getReceiptSource(appointment?.payment_receipt) : null;
 
     const content = (
-        <View
+        <SafeAreaView
             style={inModal ? StyleSheet.absoluteFill : {flex: 1}}
             className="z-50 items-center justify-center bg-foreground/80 p-5">
-            <View className="w-full max-w-lg overflow-hidden rounded-3xl border border-border bg-card p-5">
+            <View className="w-full max-w-lg shrink overflow-hidden rounded-3xl border border-border bg-card p-5">
                 {/* Header */}
 
                 <View className="flex-row-reverse items-center justify-between border-b border-border pb-3">
@@ -233,7 +237,7 @@ const PaymentReceiptModal = ({
 
                 {/* Receipt */}
 
-                <View className="my-4 h-150 w-full overflow-hidden rounded-2xl bg-muted">
+                <View className="my-4 h-150 shrink w-full overflow-hidden rounded-2xl bg-muted">
                     {receiptSource ? (
                         <GestureDetector gesture={composedGesture}>
                             <AnimatedImage
@@ -270,7 +274,7 @@ const PaymentReceiptModal = ({
                     </Text>
                 </Pressable>
             </View>
-        </View>
+        </SafeAreaView>
     );
 
     if (inModal) {
@@ -281,6 +285,8 @@ const PaymentReceiptModal = ({
         <Modal
             visible={isReceiptOpen}
             transparent
+            statusBarTranslucent
+            navigationBarTranslucent
             animationType="fade"
             onRequestClose={handleClose}>
             <GestureHandlerRootView style={{flex: 1}}>

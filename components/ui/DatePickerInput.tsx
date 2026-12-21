@@ -1,3 +1,4 @@
+import {DialogBody} from "@/components/ui/DialogBody";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useMemo, useState } from "react";
 import {
@@ -163,9 +164,11 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
             <Modal
                 visible={modalVisible}
                 transparent
+                statusBarTranslucent
+                navigationBarTranslucent
                 animationType="fade"
                 onRequestClose={() => setModalVisible(false)}>
-                <View className="flex-1 items-center justify-center bg-foreground/60 px-5">
+                <DialogBody className="flex-1 bg-foreground/60 px-5">
                     <View className="w-full max-w-sm rounded-3xl border border-border bg-card p-5 shadow-2xl">
                         {/* الهيدر العلوي للمودال */}
                         <View className="mb-3 flex-row-reverse items-center justify-between border-b border-border pb-3">
@@ -275,7 +278,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                         {viewMode === "year" ? (
                             /* خطوة 1: اختيار السنة */
                             <View className="h-72 rounded-2xl bg-muted p-2">
-                                <ScrollView showsVerticalScrollIndicator>
+                                <ScrollView nestedScrollEnabled showsVerticalScrollIndicator>
                                     <View className="flex-row-reverse flex-wrap justify-between gap-y-2 py-1">
                                         {yearsList.map((y) => {
                                             const isSelected = selectedYear === y;
@@ -458,7 +461,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                             </Pressable>
                         </View>
                     </View>
-                </View>
+                </DialogBody>
             </Modal>
         </View>
     );

@@ -58,8 +58,7 @@ export default function NotificationsScreen() {
 
     return (
         <SafeAreaView
-            edges={["top", "left", "right"]}
-            className="flex-1 bg-background p-5">
+            className="flex-1 bg-background p-5 pb-0">
             {/* Header Component */}
             <NotificationHeader
                 unreadCount={unreadCount}

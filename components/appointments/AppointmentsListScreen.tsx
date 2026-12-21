@@ -133,7 +133,7 @@ export default function AppointmentsListScreen({
         });
 
     return (
-        <SafeAreaView className="flex-1 bg-background p-4 pb-20">
+        <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background p-4 pb-0">
             <ReceptionHeader
                 title={headerTitle}
                 subtitle={headerSubtitle}

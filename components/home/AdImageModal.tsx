@@ -1,3 +1,5 @@
+import {SafeAreaView as NativeSafeAreaView} from "react-native-safe-area-context";
+import {styled} from "nativewind";
 import {useThemeStore} from "@/store/theme.store";
 import {Ionicons} from "@expo/vector-icons";
 import {
@@ -22,6 +24,8 @@ const MAX_SCALE = 4;
 
 // مقدار الحركة الأساسية
 const MAX_TRANSLATE = 150;
+
+const SafeAreaView = styled(NativeSafeAreaView);
 
 const AdImageModal = ({
     ad,
@@ -184,11 +188,13 @@ const AdImageModal = ({
             visible={ad !== null}
             animationType="fade"
             transparent
+            statusBarTranslucent
+            navigationBarTranslucent
             onRequestClose={handleClose}>
             <GestureHandlerRootView style={{flex: 1}}>
-                <View className="flex-1 items-center justify-center bg-black/80 p-5">
+                <SafeAreaView className="flex-1 items-center justify-center bg-black/80 p-5">
                     <View
-                        className={`w-full max-w-lg overflow-hidden rounded-3xl border p-5 ${
+                        className={`w-full max-w-lg shrink overflow-hidden rounded-3xl border p-5 ${
                             isDark
                                 ? "border-slate-700 bg-slate-900"
                                 : "border-slate-100 bg-white"
@@ -208,7 +214,7 @@ const AdImageModal = ({
                         {/* منطقة الصورة */}
 
                         <View
-                            className={`h-120 w-full overflow-hidden rounded-2xl ${
+                            className={`h-120 shrink w-full overflow-hidden rounded-2xl ${
                                 isDark ? "bg-slate-800" : "bg-slate-100"
                             }`}>
                             <GestureDetector gesture={composedGesture}>
@@ -223,7 +229,7 @@ const AdImageModal = ({
                             </GestureDetector>
                         </View>
                     </View>
-                </View>
+                </SafeAreaView>
             </GestureHandlerRootView>
         </Modal>
     );

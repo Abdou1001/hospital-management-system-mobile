@@ -205,7 +205,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
             iconName="create-outline"
             iconColor={colors.primary}
             iconBgClass="bg-primary-muted">
-            <View className="p-4 space-y-4 pb-30">
+            <View className="p-4 space-y-4">
                 {/* تنبيه الحالة المعلقة */}
                 <View className="flex-row-reverse items-center gap-2 rounded-2xl bg-warning-muted border border-warning/20 p-3 mb-2">
                     <Ionicons name="information-circle" size={20} color={colors.warning} />
