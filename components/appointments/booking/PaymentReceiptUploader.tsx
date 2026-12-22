@@ -62,14 +62,9 @@ const PaymentReceiptUploader: React.FC<PaymentReceiptUploaderProps> = ({
 
     const pickImage = useCallback(async () => {
         try {
-            const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-            if (!permission.granted) {
-                Alert.alert("إذن الصور مطلوب", "اسمح للتطبيق بالوصول إلى الصور لاختيار سند الدفع.");
-                return;
-            }
-
+            // The system picker grants access to this receipt only.
             const result = await ImagePicker.launchImageLibraryAsync({
-                mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                mediaTypes: ["images"],
                 allowsEditing: false,
                 quality: 1,
             });
@@ -91,7 +86,7 @@ const PaymentReceiptUploader: React.FC<PaymentReceiptUploaderProps> = ({
             }
 
             const result = await ImagePicker.launchCameraAsync({
-                mediaTypes: ImagePicker.MediaTypeOptions.Images,
+                mediaTypes: ["images"],
                 allowsEditing: false,
                 quality: 1,
             });

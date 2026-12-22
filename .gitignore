@@ -31,3 +31,13 @@ yarn-debug.log*
 
 expo-env.d.ts
 # @end expo-cli
+
+# Store credentials and platform configuration
+*.keystore
+*.mobileprovision
+*.pem
+credentials.json
+google-services.json
+google-service-account*.json
+GoogleService-Info.plist
+AuthKey_*.p8

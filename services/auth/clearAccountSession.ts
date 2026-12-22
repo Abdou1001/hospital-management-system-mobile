@@ -17,7 +17,8 @@ const isPrivate = ({queryKey}: Query) => !publicResources.has(String(queryKey[0]
 export async function clearAccountSession(client: QueryClient) {
     await client.cancelQueries({predicate: isPrivate});
     client.setQueryData(["current-user"], null);
-    client.removeQueries({predicate: isPrivate});
+    // Keep the subscribed session query alive with its cleared value.
+    client.removeQueries({predicate: (query) => isPrivate(query) && query.queryKey[0] !== "current-user"});
     client.getMutationCache().clear();
     useAuthStore.getState().clearUser();
     useNotificationStore.getState().clearAllNotifications();

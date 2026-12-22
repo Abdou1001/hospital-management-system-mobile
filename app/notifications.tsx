@@ -1,3 +1,4 @@
+import OnlineContent from "@/components/shared/OnlineContent";
 import NotificationCard from "@/components/notifications/NotificationCard";
 import NotificationEmptyState from "@/components/notifications/NotificationEmptyState";
 import NotificationErrorState from "@/components/notifications/NotificationErrorState";
@@ -67,7 +68,7 @@ export default function NotificationsScreen() {
                 onClearAll={clearAllNotifications}
                 isMarkingAll={isMarkingAll}
             />
-
+            <OnlineContent>
             {/* Filter Tabs / Pills */}
             <View className="mb-3">
                 <ScrollView
@@ -169,6 +170,7 @@ export default function NotificationsScreen() {
                     )
                 }
             />
+            </OnlineContent>
         </SafeAreaView>
     );
 }

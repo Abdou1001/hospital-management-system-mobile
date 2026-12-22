@@ -27,7 +27,7 @@ export interface RegisterDeviceResponse {
 export async function registerDeviceApi(
     payload: RegisterDevicePayload
 ): Promise<RegisterDeviceResponse> {
-    const { data } = await api.post<RegisterDeviceResponse>("/devices", payload);
+    const { data } = await api.post<RegisterDeviceResponse>("/devices", payload, {timeout: 10000});
     return data;
 }
 
@@ -37,6 +37,7 @@ export async function registerDeviceApi(
 export async function removeDeviceApi(payload: { expo_push_token: string }) {
     const { data } = await api.delete("/devices", {
         data: payload,
+        timeout: 8000,
     });
     return data;
 }

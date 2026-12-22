@@ -8,6 +8,8 @@ export const useCreateAppointment = () => {
     const playSuccessSound = useSuccessSound();
 
     return useMutation({
+        networkMode: "always",
+        retry: false,
         mutationFn: (payload: CreateAppointmentPayload) =>
             createAppointment(payload),
 
@@ -23,6 +25,12 @@ export const useCreateAppointment = () => {
 
         onError(error: any) {
             if (error?.isOfflineBlocked) {
+                return;
+            }
+
+            if (!error?.response || error.response.status >= 500) {
+                void queryClient.invalidateQueries({queryKey: ["my-appointments"]});
+                toast.info("تعذر تأكيد نتيجة الطلب. تحقق من حجوزاتي قبل إعادة المحاولة.");
                 return;
             }
 
@@ -42,7 +50,7 @@ export const useCreateAppointment = () => {
             } else {
                 toast.error("حدث خطأ أثناء إنشاء الحجز، يرجى المحاولة لاحقاً");
             }
-            console.log("Create appointment error:", error);
+
         },
     });
 };

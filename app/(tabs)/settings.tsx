@@ -1,3 +1,4 @@
+import OnlineContent from "@/components/shared/OnlineContent";
 import SectionTitle from "@/components/shared/SectionTitle";
 import AppSettingsSection from "@/components/settings/AppSettingsSection";
 import GuestLoginCard from "@/components/settings/GuestLoginCard";
@@ -99,7 +100,7 @@ const Settings = () => {
                     {isLoading ? (
                         <UserProfileSkeleton />
                     ) : isAuthenticated && user ? (
-                        <UserProfileCard user={user} />
+                        <OnlineContent><UserProfileCard user={user} /></OnlineContent>
                     ) : (
                         <GuestLoginCard />
                     )}

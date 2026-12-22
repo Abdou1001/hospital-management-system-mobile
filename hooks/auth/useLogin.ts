@@ -1,5 +1,6 @@
 import { login } from "@/api/auth.api";
-import { useAuth } from "@/hooks/auth/useAuth";
+import {useAuth} from "@/hooks/auth/useAuth";
+import {clearAccountSession} from "@/services/auth/clearAccountSession";
 import { toast } from "@/lib/toast";
 import {useMutation, useQueryClient} from "@tanstack/react-query";
 import { useRouter } from "expo-router";
@@ -15,14 +16,8 @@ export const useLogin = () => {
         async onSuccess(data) {
             const userData = data?.results || data?.user;
             if (userData) {
-                queryClient.cancelQueries({queryKey: ["appointments"]});
-                queryClient.removeQueries({queryKey: ["appointments"]});
-                // Refresh the shared auth query so notification scope switches
-                // from guest to the newly authenticated account.
-                await queryClient.refetchQueries({
-                    queryKey: ["current-user"],
-                    type: "active",
-                });
+                await clearAccountSession(queryClient);
+                queryClient.setQueryData(["current-user"], userData);
                 setUser(userData);
             }
             toast.success(data?.message || "تم تسجيل الدخول بنجاح");

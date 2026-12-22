@@ -9,19 +9,12 @@
     "scheme": "altaawon",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "locales": {
-      "ar": "ar"
-    },
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.altaawaonhospital.app",
       "buildNumber": "1",
       "infoPlist": {
-        "CFBundleDisplayName": "مستشفى حضرموت الحديث",
-        "NSCameraUsageDescription": "يستخدم التطبيق الكاميرا لرفع صورة سند الدفع",
-        "NSPhotoLibraryUsageDescription": "يستخدم التطبيق معرض الصور لاختيار صورة سند الدفع",
-        "NSPhotoLibraryAddUsageDescription": "يستخدم التطبيق معرض الصور لحفظ الصور",
-        "NSUserNotificationsUsageDescription": "يستخدم التطبيق الإشعارات لإعلامك بمواعيدك وتحديثات الحجوزات"
+        "CFBundleDisplayName": "مستشفى حضرموت الحديث"
       }
     },
     "android": {
@@ -35,20 +28,31 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
-        "android.permission.READ_MEDIA_IMAGES",
         "android.permission.INTERNET",
         "android.permission.ACCESS_NETWORK_STATE",
         "android.permission.RECEIVE_BOOT_COMPLETED",
         "android.permission.VIBRATE",
-        "android.permission.POST_NOTIFICATIONS",
-        "android.permission.RECORD_AUDIO"
-      ]
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.MANAGE_EXTERNAL_STORAGE",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.FOREGROUND_SERVICE_MICROPHONE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ],
+      "allowBackup": false
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/icons/play-store-icon.png"
     },
     "plugins": [
       "expo-router",
@@ -77,8 +81,9 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "يستخدم التطبيق معرض الصور لاختيار صورة سند الدفع",
-          "cameraPermission": "يستخدم التطبيق الكاميرا لرفع صورة سند الدفع"
+          "photosPermission": false,
+          "cameraPermission": "يمكنك تصوير سند الدفع بالكاميرا وإرفاقه بطلب حجز الموعد لمراجعته في المستشفى.",
+          "microphonePermission": false
         }
       ],
       [
@@ -86,10 +91,17 @@
         {
           "icon": "./assets/icons/application_icon.png",
           "color": "#10b981",
-          "sounds": []
+          "sounds": [],
+          "defaultChannel": "default"
         }
       ],
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ],
       "expo-asset"
     ],
     "experiments": {

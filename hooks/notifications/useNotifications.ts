@@ -10,7 +10,7 @@ import {
 import { AppNotification, NotificationFilter } from "@/types/notifications.type";
 import Toast from "react-native-toast-message";
 import { useEffect, useMemo, useRef } from "react";
-import { getIsOnline } from "@/store/network.store";
+import { getIsOnline, useNetworkStore } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 
@@ -68,8 +68,9 @@ export function useNotifications(filter: NotificationFilter = "all") {
         refetchInterval: 1000 * 60, // 1 min auto-refresh
     });
 
-    const notifications = query.data ?? [];
-    const hasLoadedNotifications = query.data !== undefined;
+    const online = useNetworkStore((state) => state.isOnline);
+    const notifications = useMemo(() => (online ? query.data ?? [] : []), [online, query.data]);
+    const hasLoadedNotifications = online && query.data !== undefined;
 
     // Filtered list
     const filteredNotifications = useMemo(() => {

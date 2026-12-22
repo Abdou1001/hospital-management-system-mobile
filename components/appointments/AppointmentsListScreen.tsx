@@ -1,3 +1,4 @@
+import OnlineContent from "@/components/shared/OnlineContent";
 import {AppointmentFilters} from "@/api/appointments.api";
 import CardAppointments from "@/components/appointments/CardAppointments";
 import AppointmentFiltersModal, {
@@ -139,6 +140,7 @@ export default function AppointmentsListScreen({
                 subtitle={headerSubtitle}
                 onBack={headerBackAction}
             />
+            <OnlineContent>
             <View className="mb-3">
                 <View className="flex-row-reverse items-center justify-between">
                     <View className="items-end">
@@ -297,6 +299,7 @@ export default function AppointmentsListScreen({
                 onResetFilters={handleResetFilters}
             />
             {children}
+            </OnlineContent>
         </SafeAreaView>
     );
 }

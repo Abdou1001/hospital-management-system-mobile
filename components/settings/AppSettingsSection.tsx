@@ -70,7 +70,7 @@ const AppSettingsSection = () => {
                     </View>
                     <View className="rounded-full bg-success-muted px-2.5 py-1">
                         <Text className="text-xs font-sans-bold text-success">
-                            مفعلة
+                            عرض
                         </Text>
                     </View>
                 </TouchableOpacity>

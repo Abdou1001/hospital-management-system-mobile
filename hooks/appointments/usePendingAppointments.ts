@@ -1,3 +1,4 @@
+import {useNetworkStore} from "@/store/network.store";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
 import {
@@ -160,7 +161,8 @@ export function usePendingAppointments(searchQuery?: string) {
         return Array.isArray(query.data?.results) ? query.data.results : [];
     }, [query.data]);
 
-    const totalCount = query.data?.count ?? rawList.length;
+    const online = useNetworkStore((state) => state.isOnline);
+    const totalCount = online ? query.data?.count ?? rawList.length : 0;
 
     const acceptAppointment = useCallback(
         (id: number, adminNotes?: string, onSuccess?: () => void) => {

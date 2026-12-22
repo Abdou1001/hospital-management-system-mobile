@@ -1,3 +1,4 @@
+import * as Notifications from "expo-notifications";
 import { Stack } from "expo-router";
 import React, { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -13,6 +14,15 @@ import {isAxiosError} from "axios";
 import {clearAccountSession} from "@/services/auth/clearAccountSession";
 import OfflineWarningBanner from "@/components/shared/OfflineWarningBanner";
 import OfflineActionModal from "@/components/shared/OfflineActionModal";
+
+Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+        shouldShowBanner: true,
+        shouldShowList: true,
+        shouldPlaySound: true,
+        shouldSetBadge: false,
+    }),
+});
 
 const AppContent = () => {
     const { data: user, isLoading, error } = useCurrentUser();
@@ -39,11 +49,15 @@ const AppContent = () => {
         }
         if (user && !unauthorized) {
             setUser(user);
-            registerForPushNotificationsAsync();
         }
 
         setLoading(isLoading);
     }, [user, isLoading, unauthorized, queryClient, setUser, setLoading]);
+
+    const accountId = user?.user_id;
+    useEffect(() => {
+        if (accountId && !unauthorized) void registerForPushNotificationsAsync();
+    }, [accountId, unauthorized]);
 
     return (
         <View className="flex-1 relative">

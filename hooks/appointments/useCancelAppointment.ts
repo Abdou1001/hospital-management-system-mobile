@@ -26,7 +26,7 @@ export const useCancelAppointment = () => {
             } else {
                 toast.error("حدث خطأ أثناء إلغاء الحجز، يرجى المحاولة لاحقاً");
             }
-            console.log("Cancel appointment error:", error);
+
         },
     });
 };

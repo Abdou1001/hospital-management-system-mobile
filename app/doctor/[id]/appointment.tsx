@@ -4,7 +4,7 @@ import {Ionicons} from "@expo/vector-icons";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useLocalSearchParams, useRouter} from "expo-router";
 import {styled} from "nativewind";
-import {useCallback, useEffect, useMemo, useState} from "react";
+import {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useForm} from "react-hook-form";
 import {
     ActivityIndicator,
@@ -153,9 +153,10 @@ const AppointmentBookingScreen = () => {
     // ============================
     // التحقق والإرسال
     // ============================
+    const submitting = useRef(false);
     const onSubmit = useCallback(
         (data: BookingAppointmentFormValues) => {
-            if (!checkOnline()) return;
+            if (submitting.current || !checkOnline()) return;
             if (!hasAcceptedInstructions) {
                 toast.error("يجب الموافقة على تعليمات الحجز للمتابعة.");
                 return;
@@ -184,6 +185,7 @@ const AppointmentBookingScreen = () => {
                 return;
             }
             Keyboard.dismiss();
+            submitting.current = true;
             createAppointment(
                 {
                     patient_name: data.patient_name.trim(),
@@ -196,6 +198,7 @@ const AppointmentBookingScreen = () => {
                     payment_receipt: data.payment_receipt || undefined,
                 },
                 {
+                    onSettled: () => { submitting.current = false; },
                     onSuccess: () => {
                         void cleanupPaymentReceiptImage(
                             getValues("payment_receipt") as PaymentReceiptImage | null,

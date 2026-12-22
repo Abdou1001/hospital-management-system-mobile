@@ -56,7 +56,7 @@ export function useDeleteAccount(user: User) {
             if (useAuthStore.getState().user?.user_id !== user.user_id) return;
             client.setQueryData(["delete-eligibility", user.user_id, user.role], allowed);
             setUncertain(false);
-            setMessage("الجلسة ما زالت نشطة. تحقق من حسابك قبل إعادة المحاولة.");
+            setMessage("لم نتلقَّ تأكيد الحذف، وحسابك ما زال موجودًا. أعد إدخال كلمة المرور وأكّد الحذف للمحاولة مجددًا.");
         } catch (error) {
             if (isAxiosError(error) && error.response?.status === 401) await finish(false);
             else setMessage("تعذر التحقق من الجلسة. أعد التحقق عند توفر الاتصال.");
@@ -83,7 +83,16 @@ export function useDeleteAccount(user: User) {
             const status = isAxiosError(error) ? error.response?.status : undefined;
             if (status === 401) await finish(false);
             else if (status === 400) setMessage("تعذر التحقق من رقم الهاتف وكلمة المرور.");
-            else if (status === 403) client.setQueryData(queryKey, false);
+            else if (status === 403) {
+                toast.error("تعذر السماح بحذف هذا الحساب. يرجى التواصل مع إدارة المستشفى.");
+                client.setQueryData(queryKey, false);
+            }
+            else if (isAxiosError(error) && error.response?.data?.code === "ACCOUNT_DELETION_UNAVAILABLE")
+                setMessage("خدمة حذف الحساب غير متاحة حاليًا. لم يُحذف حسابك. يرجى التواصل مع دعم المستشفى.");
+            else if (status === 409)
+                setMessage("تعذر إتمام الحذف بسبب ارتباط بيانات بالحساب. يرجى التواصل مع دعم المستشفى.");
+            else if (status === 404 || status === 405)
+                setMessage("خدمة حذف الحساب غير متاحة على الخادم حاليًا.");
             else if (status === 429) setMessage("محاولات كثيرة، يرجى المحاولة بعد 15 دقيقة.");
             else {
                 setMessage("تعذر تأكيد الحذف. سنراجع حالة الجلسة عند توفر الاتصال.");

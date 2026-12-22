@@ -1,3 +1,5 @@
+import {useNetworkStore} from "@/store/network.store";
+import OnlineContent from "@/components/shared/OnlineContent";
 import CardAppointments from "@/components/appointments/CardAppointments";
 import AppointmentReviewModal from "@/components/reception/AppointmentReviewModal";
 import ReceptionHeader from "@/components/reception/ReceptionHeader";
@@ -38,6 +40,7 @@ export default function PendingAppointmentsScreen() {
     // Modals state
     const [selectedAppointment, setSelectedAppointment] =
         useState<Appointment | null>(null);
+    const online = useNetworkStore((state) => state.isOnline);
     const [isRejectOpen, setIsRejectOpen] = useState(false);
     const [statusFeedback, setStatusFeedback] = useState<"approved" | "rejected" | null>(null);
     const feedbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -45,6 +48,13 @@ export default function PendingAppointmentsScreen() {
     useEffect(() => () => {
         if (feedbackTimeoutRef.current) clearTimeout(feedbackTimeoutRef.current);
     }, []);
+
+    useEffect(() => {
+        if (!online) {
+            setSelectedAppointment(null);
+            setIsRejectOpen(false);
+        }
+    }, [online]);
 
     const showStatusFeedback = useCallback((status: "approved" | "rejected") => {
         setStatusFeedback(status);
@@ -86,7 +96,7 @@ export default function PendingAppointmentsScreen() {
             <SafeAreaView edges={["top", "left", "right"]} className="flex-1 bg-background p-5 pb-0">
                 {/* Separate Reception Header Component */}
                 <ReceptionHeader />
-
+                <OnlineContent>
                 {/* Header / Info Badge */}
                 <View className="mb-4">
                     <View className="flex-row-reverse items-center justify-between">
@@ -219,6 +229,7 @@ export default function PendingAppointmentsScreen() {
                     isSubmitting={isSubmitting}
                     feedback={statusFeedback === "rejected" ? statusFeedback : null}
                 />
+                </OnlineContent>
             </SafeAreaView>
         </TouchableWithoutFeedback>
     );

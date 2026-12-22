@@ -80,7 +80,7 @@ const ChangePhoneModal: React.FC<ChangePhoneModalProps> = ({visible, onClose, cu
             {step === 1 ? (
                 <View className="pt-2">
                     <Text className="mb-4 font-sans-medium text-xs text-muted-foreground" style={{textAlign: "right"}}>
-                        أدخل رقم هاتفك الجديد وسنرسل لك رمز تحقق (OTP) على الواتساب لتأكيد الملكية.
+                        أدخل رقم هاتفك الجديد وسنرسل لك رمز تحقق (OTP) برسالة نصية لتأكيد الملكية.
                     </Text>
                     <View className="mb-4">
                         <FieldLabel>رقم الهاتف الجديد</FieldLabel>

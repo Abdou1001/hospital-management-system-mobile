@@ -1,3 +1,4 @@
+import OnlineContent from "@/components/shared/OnlineContent";
 import { useAuth } from "@/hooks/auth/useAuth";
 import React, { memo } from "react";
 import { View } from "react-native";
@@ -21,7 +22,7 @@ const AppointmentsSection: React.FC<AppointmentsSectionProps> = ({ keyword }) =>
     return (
         <View className="flex-1 mt-3">
             {isAuthenticated && user ? (
-                <ShowAppointments keyword={keyword} />
+                <OnlineContent><ShowAppointments keyword={keyword} /></OnlineContent>
             ) : (
                 <LoginMessage />
             )}

@@ -40,7 +40,7 @@ export const useUpdateAppointment = () => {
             } else {
                 toast.error("حدث خطأ أثناء تعديل الحجز، يرجى المحاولة لاحقاً");
             }
-            console.log("Update appointment error:", error);
+
         },
     });
 };
