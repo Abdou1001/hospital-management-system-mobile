@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import axios from "axios";
-import { getIsOnline } from "@/store/network.store";
+import { create, isAxiosError, type AxiosRequestConfig } from "axios";
+import { getIsOnline, refreshNetworkState } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
 
 export const DEVICE_ID_STORAGE_KEY = "@hospital_device_id";
@@ -49,11 +49,48 @@ export const waitForDeviceId = async (
     return resolved || cachedDeviceId;
 };
 
-const api = axios.create({
+const api = create({
     baseURL: process.env.EXPO_PUBLIC_API_URL,
     withCredentials: true,
     timeout: 30000,
 });
+
+const CONNECTION_IDLE_MS = 5000;
+let lastResponseAt = 0;
+api.interceptors.response.use((response) => {
+    lastResponseAt = Date.now();
+    return response;
+});
+
+/** A stale connection can fail on its first use after filling in a long form.
+ * Reconnect with a read-only request. Never replay a POST with an unknown outcome.
+ */
+export async function postSubmission(
+    url: "/auth/register" | "/appointments",
+    body: unknown,
+    config?: AxiosRequestConfig,
+) {
+    const reconnecting = !getIsOnline();
+    if (reconnecting) await refreshNetworkState();
+
+    const baseURL = api.defaults.baseURL;
+    const idle = Date.now() - lastResponseAt > CONNECTION_IDLE_MS;
+    if (getIsOnline() && baseURL && /^https?:\/\//i.test(baseURL) && (idle || reconnecting)) {
+        const health = new URL("/health", baseURL).href;
+        const options = {timeout: 4000, headers: {"Cache-Control": "no-cache"}};
+        try {
+            await api.get(health, options);
+        } catch (error) {
+            // A proxy may not expose /health. It must not block the actual request.
+            if (isAxiosError(error) && !error.response && getIsOnline()) {
+                await api.get(health, options).catch(() => undefined);
+            }
+        }
+    }
+    const response = await api.post(url, body, config);
+    if (response.data?.status !== "success") throw new Error("Unconfirmed submission");
+    return response;
+}
 
 api.interceptors.request.use(async (config) => {
     // 1. Guard all Backend-dependent mutations when offline

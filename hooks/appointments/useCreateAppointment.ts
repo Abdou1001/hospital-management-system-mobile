@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createAppointment, CreateAppointmentPayload } from "@/api/appointments.api";
 import {useSuccessSound} from "@/hooks/shared/useSuccessSound";
 import { toast } from "@/lib/toast";
+import { useAuthStore } from "@/store/auth.store";
 
 export const useCreateAppointment = () => {
     const queryClient = useQueryClient();
@@ -31,6 +32,13 @@ export const useCreateAppointment = () => {
             if (!error?.response || error.response.status >= 500) {
                 void queryClient.invalidateQueries({queryKey: ["my-appointments"]});
                 toast.info("تعذر تأكيد نتيجة الطلب. تحقق من حجوزاتي قبل إعادة المحاولة.");
+                return;
+            }
+
+            if (error.response.status === 401) {
+                queryClient.setQueryData(["current-user"], null);
+                useAuthStore.getState().clearUser();
+                toast.error("انتهت جلسة الدخول، يرجى تسجيل الدخول ثم إعادة الحجز.");
                 return;
             }
 

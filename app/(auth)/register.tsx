@@ -2,7 +2,7 @@ import {FormScrollView} from "@/components/ui/FormScrollView";
 import {Ionicons} from "@expo/vector-icons";
 import {useRouter} from "expo-router";
 import {styled} from "nativewind";
-import {useState} from "react";
+import {useRef, useState} from "react";
 import {
     ActivityIndicator,
     Pressable,
@@ -13,9 +13,8 @@ import {
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
 
 import AuthHeader from "@/components/shared/AuthHeader";
-import DatePickerInput from "@/components/ui/DatePickerInput";
+import {DatePickerInput} from "@/components/ui/DatePickerInput";
 import {useRegister} from "@/hooks/auth/useRegister";
-import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {toast} from "@/lib/toast";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import {registerSchema} from "@/validation/auth/schemas/register.schema";
@@ -25,8 +24,8 @@ const SafeAreaView = styled(RNSafeAreaView);
 const RegisterScreen = () => {
     const router = useRouter();
     const colors = useSemanticColors();
-    const {mutate: registerMutate, isPending} = useRegister();
-    const {checkOnline} = useOnlineGuard();
+    const {mutate: registerMutate, isPending, error, variables} = useRegister();
+    const submitting = useRef(false);
 
     // حالة المدخلات
     const [fullName, setFullName] = useState("");
@@ -44,8 +43,19 @@ const RegisterScreen = () => {
     // الأخطاء
     const [errors, setErrors] = useState<Record<string, string>>({});
 
+    const showVerification = (phone: string) => {
+        router.push({
+            pathname: "/(auth)/verify-phone",
+            params: {phone_number: phone},
+        });
+    };
+
+    const canEnterCode = error && !error.isOfflineBlocked &&
+        (!error.response || error.response.status >= 500) &&
+        variables?.phone_number === phoneNumber.trim();
+
     const handleRegister = () => {
-        if (!checkOnline()) return;
+        if (submitting.current) return;
         setErrors({});
 
         // تحضير البيانات المطلوبة
@@ -80,25 +90,10 @@ const RegisterScreen = () => {
             return;
         }
 
-        // إرسال البيانات للباك إند بالبنية المطلوبة وبدون تغيير gender
-        const requestData = {
-            full_name: payload.full_name,
-            email: payload.email,
-            password: payload.password,
-            confirmPassword: payload.confirmPassword,
-            date_of_birth: payload.date_of_birth,
-            gender: payload.gender,
-            phone_number: payload.phone_number,
-        };
-
-        registerMutate(requestData, {
-            onSuccess: () => {
-                // الانتقال إلى صفحة تأكيد رقم الهاتف مع تمرير رقم الهاتف
-                router.push({
-                    pathname: "/(auth)/verify-phone",
-                    params: {phone_number: payload.phone_number},
-                } as any);
-            },
+        submitting.current = true;
+        registerMutate(validation.data, {
+            onSettled: () => { submitting.current = false; },
+            onSuccess: () => showVerification(validation.data.phone_number),
         });
     };
 
@@ -365,6 +360,17 @@ const RegisterScreen = () => {
                                 </Text>
                             ) : null}
                         </View>
+
+                        {canEnterCode && (
+                            <Pressable
+                                accessibilityRole="button"
+                                onPress={() => showVerification(phoneNumber.trim())}
+                                className="mt-5 items-center rounded-2xl border border-primary py-3">
+                                <Text className="font-sans-bold text-sm text-primary">
+                                    وصلني رمز التحقق، أريد إدخاله
+                                </Text>
+                            </Pressable>
+                        )}
 
                         {/* زر إنشاء حساب جديد */}
                         <Pressable

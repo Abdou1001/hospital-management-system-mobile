@@ -1,7 +1,7 @@
-import api from "@/lib/axios";
-import { LoginSchema } from "@/validation/auth/schemas/login.schema";
-import { RegisterSchema } from "@/validation/auth/schemas/register.schema";
-import {
+import api, { postSubmission } from "@/lib/axios";
+import type { LoginSchema } from "@/validation/auth/schemas/login.schema";
+import type { RegisterSchema } from "@/validation/auth/schemas/register.schema";
+import type {
     VerifyChangePhoneResponse,
     VerifyChangePhoneSchema,
 } from "@/validation/auth/schemas/verify-change-phone.schema";
@@ -29,7 +29,7 @@ export const login = async (values: LoginSchema) => {
 
 // register
 export const register = async (values: RegisterSchema) => {
-    const { data } = await api.post("/auth/register", values);
+    const { data } = await postSubmission("/auth/register", values);
     return data;
 };
 

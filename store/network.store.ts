@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import NetInfo, { NetInfoState } from "@react-native-community/netinfo";
+import NetInfo, { type NetInfoState } from "@react-native-community/netinfo";
 import { onlineManager } from "@tanstack/react-query";
 
 interface NetworkState {
@@ -43,6 +43,11 @@ export const useNetworkStore = create<NetworkState>((set) => ({
 
 let unsubscribeNetwork: (() => void) | null = null;
 
+// NetInfo.refresh publishes the fresh native state to the subscribed store.
+export async function refreshNetworkState() {
+    await NetInfo.refresh().catch(() => undefined);
+}
+
 /**
  * Initializes network monitoring once across the app lifecycle.
  */
@@ -51,10 +56,8 @@ export function initNetworkMonitoring(): () => void {
         return unsubscribeNetwork;
     }
 
-    NetInfo.fetch().then((state) => {
-        useNetworkStore.getState().setNetworkState(state);
-    });
-
+    // The subscription supplies the initial state too. A separate fetch can
+    // finish late and overwrite a more recent connectivity event.
     unsubscribeNetwork = NetInfo.addEventListener((state) => {
         useNetworkStore.getState().setNetworkState(state);
     });

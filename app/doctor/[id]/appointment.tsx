@@ -1,5 +1,5 @@
 import {FormScrollView} from "@/components/ui/FormScrollView";
-import BookingPageSkeleton from "@/components/skeletons/BookingPageSkeleton";
+import {BookingPageSkeleton} from "@/components/skeletons/BookingPageSkeleton";
 import {Ionicons} from "@expo/vector-icons";
 import {zodResolver} from "@hookform/resolvers/zod";
 import {useLocalSearchParams, useRouter} from "expo-router";
@@ -23,7 +23,6 @@ import {useAuth} from "@/hooks/auth/useAuth";
 import {useDoctor} from "@/hooks/doctors/useDoctor";
 import {useDoctorSchedulesByDoctor} from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
 import {useBankAccounts} from "@/hooks/shared/useBankAccounts";
-import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
 import {toast} from "@/lib/toast";
 import {getDoctorFees} from "@/utils/fees";
 import {isBookingDateAvailable} from "@/utils/bookingDates";
@@ -52,7 +51,6 @@ const AppointmentBookingScreen = () => {
     const router = useRouter();
     const colors = useSemanticColors();
     const {user, isAuthenticated, isLoading} = useAuth();
-    const { checkOnline } = useOnlineGuard();
 
     const doctorId = Number(id);
     const {data: doctor, isLoading: isDoctorLoading} = useDoctor(doctorId);
@@ -156,7 +154,7 @@ const AppointmentBookingScreen = () => {
     const submitting = useRef(false);
     const onSubmit = useCallback(
         (data: BookingAppointmentFormValues) => {
-            if (submitting.current || !checkOnline()) return;
+            if (submitting.current) return;
             if (!hasAcceptedInstructions) {
                 toast.error("يجب الموافقة على تعليمات الحجز للمتابعة.");
                 return;
@@ -210,7 +208,6 @@ const AppointmentBookingScreen = () => {
             );
         },
         [
-            checkOnline,
             createAppointment,
             doctor,
             getValues,

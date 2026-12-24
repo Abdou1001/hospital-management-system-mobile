@@ -1,5 +1,5 @@
-import api from "@/lib/axios";
-import {AppointmentsResponse} from "@/validation/appointments/schemas/appointment.schema";
+import api, {postSubmission} from "@/lib/axios";
+import type {AppointmentsResponse} from "@/validation/appointments/schemas/appointment.schema";
 
 export interface AppointmentFilters {
     page?: number;
@@ -68,7 +68,7 @@ export async function createAppointment(payload: CreateAppointmentPayload) {
         formData.append("payment_receipt", payload.payment_receipt as any);
     }
 
-    const {data} = await api.post("/appointments", formData, {
+    const {data} = await postSubmission("/appointments", formData, {
         headers: {
             "Content-Type": "multipart/form-data",
         },
