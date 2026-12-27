@@ -8,7 +8,7 @@ import { toastConfig } from "@/components/ui/ToastConfig";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
 import { useAuthStore } from "@/store/auth.store";
 import { registerForPushNotificationsAsync } from "@/services/notifications/registerForPushNotifications";
-import { initNetworkMonitoring, getIsOnline } from "@/store/network.store";
+import { initNetworkMonitoring, useNetworkStore } from "@/store/network.store";
 import { initDatabase } from "@/services/database/sqlite";
 import {isAxiosError} from "axios";
 import {clearAccountSession} from "@/services/auth/clearAccountSession";
@@ -41,23 +41,53 @@ const AppContent = () => {
         };
     }, []);
 
-    useEffect(() => {
-        if (unauthorized && getIsOnline()) {
-            if (useAuthStore.getState().user) void clearAccountSession(queryClient);
-            else useAuthStore.getState().clearUser();
-            return;
-        }
-        if (user && !unauthorized) {
-            setUser(user);
-        }
+    const isOnline = useNetworkStore((state) => state.isOnline);
 
-        setLoading(isLoading);
-    }, [user, isLoading, unauthorized, queryClient, setUser, setLoading]);
-
-    const accountId = user?.user_id;
     useEffect(() => {
-        if (accountId && !unauthorized) void registerForPushNotificationsAsync();
-    }, [accountId, unauthorized]);
+        let cancelled = false;
+
+        const synchronizeSessionAndDevice = async () => {
+            setLoading(isLoading);
+
+            if (unauthorized && isOnline) {
+                if (useAuthStore.getState().user) {
+                    await clearAccountSession(queryClient);
+                } else {
+                    useAuthStore.getState().clearUser();
+                }
+
+                if (!cancelled) {
+                    // Guests still need an anonymous device id to read and
+                    // hide public system notifications. Do not request push
+                    // permission just to browse the notification center.
+                    await registerForPushNotificationsAsync({requestPermission: false});
+                }
+                return;
+            }
+
+            if (user && !unauthorized) setUser(user);
+
+            if (!cancelled && isOnline && !isLoading && !error) {
+                await registerForPushNotificationsAsync({
+                    requestPermission: Boolean(user),
+                });
+            }
+        };
+
+        void synchronizeSessionAndDevice();
+        return () => {
+            cancelled = true;
+        };
+    }, [
+        user,
+        isLoading,
+        error,
+        unauthorized,
+        isOnline,
+        queryClient,
+        setUser,
+        setLoading,
+    ]);
 
     return (
         <View className="flex-1 relative">

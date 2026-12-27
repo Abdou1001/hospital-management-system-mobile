@@ -1,9 +1,8 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo } from "react";
 import {
     ActivityIndicator,
     Keyboard,
     Pressable,
-    ScrollView,
     Text,
     View,
 } from "react-native";
@@ -13,10 +12,7 @@ import { z } from "zod";
 import { Ionicons } from "@expo/vector-icons";
 import ExpandableModal from "@/components/ui/ExpandableModal";
 import PatientInfoForm from "@/components/appointments/booking/PatientInfoForm";
-import SchedulePicker from "@/components/appointments/booking/SchedulePicker";
-import AppointmentCalendar from "@/components/appointments/booking/AppointmentCalendar";
-import PaymentReceiptUploader from "@/components/appointments/booking/PaymentReceiptUploader";
-import {useSemanticColors} from "@/constants/semantic-colors";
+import { useSemanticColors } from "@/constants/semantic-colors";
 import { useThemeStore } from "@/store/theme.store";
 import { Appointment } from "@/validation/appointments/schemas/appointment.schema";
 import { useDoctorSchedulesByDoctor } from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
@@ -24,7 +20,6 @@ import { useUpdateAppointment } from "@/hooks/appointments/useUpdateAppointment"
 import { useOnlineGuard } from "@/hooks/shared/useOnlineGuard";
 import { useNetworkStore } from "@/store/network.store";
 import { StyledImage } from "@/components/shared/AppImage";
-import { cleanupPaymentReceiptImage, PaymentReceiptImage } from "@/utils/paymentReceiptImage";
 
 const editFormSchema = z.object({
     patient_name: z
@@ -42,33 +37,44 @@ const editFormSchema = z.object({
         .trim()
         .min(1, "يرجى إدخال عمر المريض")
         .refine(
-            (val) =>
-                !isNaN(Number(val)) && Number(val) > 0 && Number(val) <= 120,
-            { message: "يرجى إدخال عمر صحيح بين 1 و 120" }
+            (value) =>
+                Number.isInteger(Number(value)) &&
+                Number(value) > 0 &&
+                Number(value) <= 120,
+            { message: "يرجى إدخال عمر صحيح بين 1 و 120" },
         ),
     patient_gender: z.enum(["ذكر", "أنثى"], {
         error: "يرجى اختيار جنس المريض",
     }),
-    schedule_id: z.number({
-        error: "يرجى اختيار موعد الدوام",
-    }),
-    appointment_date: z.string().min(1, "يرجى اختيار تاريخ الموعد"),
-    notes: z.string().optional(),
-    payment_receipt: z
-        .object({
-            uri: z.string(),
-            name: z.string(),
-            type: z.literal("image/jpeg"),
-        })
-        .nullable()
-        .optional()
-        .refine(
-            (value) => value == null || value.name.toLowerCase().endsWith(".jpg"),
-            { message: "تعذر تجهيز سند الدفع بصيغة JPEG، اختر صورة أخرى" },
-        ),
 });
 
 type EditFormValues = z.infer<typeof editFormSchema>;
+
+type AppointmentWithOptionalDepartment = Appointment & {
+    department_name?: string | null;
+    department?: { depart_name?: string | null } | null;
+};
+
+type ReadOnlyRowProps = {
+    icon: React.ComponentProps<typeof Ionicons>["name"];
+    label: string;
+    value: string;
+};
+
+const ReadOnlyRow = ({ icon, label, value }: ReadOnlyRowProps) => (
+    <View className="flex-row-reverse items-center gap-3 border-b border-border py-3 last:border-b-0">
+        <Ionicons name={icon} size={18} color="#64748B" />
+        <View className="flex-1 items-end">
+            <Text className="font-sans-medium text-xs text-muted-foreground">
+                {label}
+            </Text>
+            <Text className="mt-1 text-right font-sans-semibold text-sm text-foreground">
+                {value}
+            </Text>
+        </View>
+        <Ionicons name="lock-closed-outline" size={14} color="#94A3B8" />
+    </View>
+);
 
 interface EditAppointmentModalProps {
     visible: boolean;
@@ -88,24 +94,31 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
     const updateMutation = useUpdateAppointment();
 
     const doctorId =
-        appointment?.doctor_id ||
-        appointment?.doctor_schedule?.doctor_id ||
-        0;
+        appointment?.doctor_id || appointment?.doctor_schedule?.doctor_id || 0;
 
-    const { data: schedulesData, isLoading: isSchedulesLoading } =
-        useDoctorSchedulesByDoctor(visible && !!appointment ? doctorId : 0);
+    const { data: schedulesData } = useDoctorSchedulesByDoctor(
+        visible && !!appointment ? doctorId : 0,
+    );
 
     const schedules = useMemo(
         () => schedulesData?.results ?? [],
-        [schedulesData?.results]
+        [schedulesData?.results],
     );
+
+    const currentSchedule = useMemo(() => {
+        if (!appointment) return null;
+
+        return (
+            schedules.find(
+                (schedule) => schedule.schedule_id === appointment.schedule_id,
+            ) ?? appointment.doctor_schedule
+        );
+    }, [appointment, schedules]);
 
     const {
         control,
         handleSubmit,
-        setValue,
         reset,
-        getValues,
         formState: { errors },
     } = useForm<EditFormValues>({
         resolver: zodResolver(editFormSchema),
@@ -114,57 +127,28 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
             patient_phone: "",
             patient_age: "",
             patient_gender: "ذكر",
-            notes: "",
-            schedule_id: undefined as any,
-            appointment_date: "",
-            payment_receipt: null,
         },
     });
-    const [isReceiptProcessing, setIsReceiptProcessing] = useState(false);
 
     useEffect(() => {
         if (appointment && visible) {
             reset({
                 patient_name: appointment.patient_name || "",
                 patient_phone: appointment.patient_phone || "",
-                patient_age: appointment.patient_age
-                    ? String(appointment.patient_age)
-                    : "",
+                patient_age:
+                    appointment.patient_age !== null &&
+                    appointment.patient_age !== undefined
+                        ? String(appointment.patient_age)
+                        : "",
                 patient_gender:
                     (appointment.patient_gender as "ذكر" | "أنثى") || "ذكر",
-                schedule_id: appointment.schedule_id || undefined as any,
-                appointment_date: appointment.appointment_date || "",
-                notes: appointment.notes || "",
-                payment_receipt: null,
             });
         }
     }, [appointment, visible, reset]);
 
-    const handleSelectSchedule = (schedId: number) => {
-        setValue("schedule_id", schedId, { shouldValidate: true });
-        setValue("appointment_date", "", { shouldValidate: true });
-    };
-
-    const handleSelectDate = (date: string) => {
-        setValue("appointment_date", date, { shouldValidate: true });
-    };
-
-    const handleSelectPaymentImage = (
-        img: PaymentReceiptImage | null
-    ) => {
-        setValue("payment_receipt", img, { shouldValidate: true });
-    };
-
-    const handleClose = () => {
-        void cleanupPaymentReceiptImage(
-            getValues("payment_receipt") as PaymentReceiptImage | null,
-        );
-        onClose();
-    };
-
     const onSubmit = (data: EditFormValues) => {
-        if (!appointment) return;
-        if (!checkOnline()) return;
+        if (!appointment || !checkOnline()) return;
+
         Keyboard.dismiss();
 
         updateMutation.mutate(
@@ -175,114 +159,150 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                     patient_phone: data.patient_phone,
                     patient_age: Number(data.patient_age),
                     patient_gender: data.patient_gender,
-                    schedule_id: data.schedule_id,
-                    appointment_date: data.appointment_date,
-                    notes: data.notes || undefined,
-                    payment_receipt: data.payment_receipt || undefined,
                 },
             },
-            {
-                onSuccess: () => {
-                    void cleanupPaymentReceiptImage(
-                        getValues("payment_receipt") as PaymentReceiptImage | null,
-                    );
-                    onClose();
-                },
-            }
+            { onSuccess: onClose },
         );
     };
 
     if (!appointment) return null;
 
+    const appointmentDetails = appointment as AppointmentWithOptionalDepartment;
+    const doctorName =
+        appointment.doctor_schedule?.doctor?.full_name || "غير محدد";
+    const scheduleName = [
+        currentSchedule?.day_of_week,
+        currentSchedule?.shift_type,
+    ]
+        .filter(Boolean)
+        .join(" - ");
+    const scheduleTime = [
+        currentSchedule?.start_time,
+        currentSchedule?.end_time,
+    ]
+        .filter(Boolean)
+        .join(" - ");
+    const departmentName =
+        appointmentDetails.department_name ||
+        appointmentDetails.department?.depart_name ||
+        "غير متوفر ضمن بيانات الحجز";
+
     return (
         <ExpandableModal
             visible={visible}
             onClose={() => {
-                if (!updateMutation.isPending && !isReceiptProcessing) handleClose();
+                if (!updateMutation.isPending) onClose();
             }}
-            title="تعديل الحجز"
+            title="تعديل بيانات الحجز"
             subtitle={`طلب حجز رقم #${appointment.appointment_id}`}
             iconName="create-outline"
             iconColor={colors.primary}
             iconBgClass="bg-primary-muted">
             <View className="p-4 space-y-4">
-                {/* تنبيه الحالة المعلقة */}
-                <View className="flex-row-reverse items-center gap-2 rounded-2xl bg-warning-muted border border-warning/20 p-3 mb-2">
-                    <Ionicons name="information-circle" size={20} color={colors.warning} />
-                    <Text className="flex-1 font-sans-medium text-xs text-warning text-right leading-5">
-                        يمكنك تعديل بيانات الحجز أو تغيير موعد الدوام طالما أن الحجز لا يزال قيد المراجعة.
+                <View className="flex-row-reverse items-center gap-2 rounded-2xl border border-info/20 bg-info-muted p-3 mb-2">
+                    <Ionicons name="information-circle" size={20} color={colors.info} />
+                    <Text className="flex-1 text-right font-sans-medium text-xs leading-5 text-info">
+                        يمكنك تعديل الاسم ورقم الهاتف والعمر والجنس فقط. بقية بيانات الحجز وسند الدفع للعرض فقط.
                     </Text>
                 </View>
 
-                {/* بيانات المريض */}
                 <PatientInfoForm
                     control={control as any}
                     errors={errors as any}
                     isDark={isDark}
                 />
 
-                {/* اختيار الدوام */}
-                <SchedulePicker
-                    schedules={schedules}
-                    isLoading={isSchedulesLoading}
-                    control={control as any}
-                    onSelectSchedule={handleSelectSchedule}
-                    errorMessage={errors.schedule_id?.message}
-                    isDark={isDark}
-                />
+                <View className="mt-2 rounded-2xl border border-border bg-muted px-4">
+                    <View className="flex-row-reverse items-center gap-2 border-b border-border py-3">
+                        <Ionicons
+                            name="lock-closed-outline"
+                            size={18}
+                            color={colors.mutedForeground}
+                        />
+                        <Text className="font-sans-bold text-sm text-foreground">
+                            بيانات الحجز (للعرض فقط)
+                        </Text>
+                    </View>
 
-                {/* اختيار التاريخ */}
-                <AppointmentCalendar
-                    schedules={schedules}
-                    control={control as any}
-                    onSelectDate={handleSelectDate}
-                    errorMessage={errors.appointment_date?.message}
-                    isDark={isDark}
-                />
+                    <ReadOnlyRow
+                        icon="medical-outline"
+                        label="الطبيب"
+                        value={doctorName}
+                    />
+                    <ReadOnlyRow
+                        icon="calendar-outline"
+                        label="تاريخ الحجز"
+                        value={appointment.appointment_date || "غير محدد"}
+                    />
+                    <ReadOnlyRow
+                        icon="time-outline"
+                        label="الدوام / الفترة الزمنية"
+                        value={
+                            [scheduleName, scheduleTime]
+                                .filter(Boolean)
+                                .join(" | ") || "غير متوفر"
+                        }
+                    />
+                    <ReadOnlyRow
+                        icon="business-outline"
+                        label="القسم الطبي"
+                        value={departmentName}
+                    />
+                </View>
 
-                {/* سند الدفع (اختياري عند التعديل) */}
-                <View className="mt-4">
-                    <Text
-                        className="mb-2 font-sans-bold text-sm text-foreground"
-                        style={{ textAlign: "right" }}>
-                        سند الدفع المرفق (اختياري للاستبدال)
-                    </Text>
+                <View className="mt-2 rounded-2xl border border-border bg-muted p-4">
+                    <View className="mb-3 flex-row-reverse items-center gap-2">
+                        <Ionicons
+                            name="receipt-outline"
+                            size={18}
+                            color={colors.mutedForeground}
+                        />
+                        <Text className="font-sans-bold text-sm text-foreground">
+                            سند الدفع المرفق (للعرض فقط)
+                        </Text>
+                    </View>
+
                     {appointment.payment_receipt ? (
-                        <View className="mb-3 p-3 rounded-2xl border border-border bg-muted flex-row-reverse items-center justify-between">
-                            <Text className="font-sans-medium text-xs text-muted-foreground">
-                                يوجد سند دفع مرفق بالفعل مسبقاً
-                            </Text>
-                            {visible && isOnline && (
+                        <View className="flex-row-reverse items-center gap-3 rounded-xl border border-border bg-card p-3">
+                            {visible && isOnline ? (
                                 <StyledImage
                                     source={{ uri: appointment.payment_receipt }}
-                                    className="size-12 rounded-xl"
+                                    className="size-16 rounded-xl"
                                     cachePolicy="none"
                                     contentFit="cover"
                                     transition={0}
                                     recyclingKey={appointment.payment_receipt}
                                 />
+                            ) : (
+                                <View className="size-16 items-center justify-center rounded-xl bg-muted">
+                                    <Ionicons
+                                        name="image-outline"
+                                        size={24}
+                                        color={colors.mutedForeground}
+                                    />
+                                </View>
                             )}
+                            <Text className="flex-1 text-right font-sans-medium text-xs leading-5 text-muted-foreground">
+                                السند الحالي محفوظ ولا يمكن حذفه أو استبداله من هذه الشاشة.
+                            </Text>
                         </View>
-                    ) : null}
-
-                    <PaymentReceiptUploader
-                        control={control as any}
-                        onSelectImage={handleSelectPaymentImage}
-                        errorMessage={errors.payment_receipt?.message}
-                        isUploading={updateMutation.isPending}
-                        onProcessingChange={setIsReceiptProcessing}
-                        isDark={isDark}
-                    />
+                    ) : (
+                        <Text className="text-right font-sans-medium text-xs text-muted-foreground">
+                            لا يوجد سند دفع مرفق لهذا الحجز.
+                        </Text>
+                    )}
                 </View>
 
-                {/* أزرار الحفظ والإلغاء */}
                 <View className="mt-6 flex-row-reverse items-center gap-3">
                     <Pressable
                         onPress={handleSubmit(onSubmit)}
-                        disabled={updateMutation.isPending || isReceiptProcessing}
+                        disabled={updateMutation.isPending}
                         className="flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-primary py-3.5 shadow-sm active:opacity-80">
                         {updateMutation.isPending ? (
-                            <ActivityIndicator size="small" color={colors.primaryForeground} />
+                            <ActivityIndicator
+                                size="small"
+                                color={colors.primaryForeground}
+                            />
                         ) : (
                             <>
                                 <Ionicons
@@ -298,8 +318,8 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                     </Pressable>
 
                     <Pressable
-                        onPress={handleClose}
-                        disabled={updateMutation.isPending || isReceiptProcessing}
+                        onPress={onClose}
+                        disabled={updateMutation.isPending}
                         className="rounded-2xl border border-border bg-muted px-5 py-3.5">
                         <Text className="font-sans-bold text-sm text-foreground">
                             إلغاء

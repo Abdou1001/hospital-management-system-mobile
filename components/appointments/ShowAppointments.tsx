@@ -10,12 +10,12 @@ import {
     FlatList,
     Pressable,
     RefreshControl,
-    ScrollView,
     Text,
     View,
 } from "react-native";
 import CardAppointments from "./CardAppointments";
 import AppointmentCardSkeleton from "@/components/skeletons/AppointmentCardSkeleton";
+import RtlHorizontalScrollView from "@/components/ui/RtlHorizontalScrollView";
 
 type FilterStatus = "all" | "approved" | "pending" | "cancelled" | "rejected";
 
@@ -78,11 +78,9 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
         <View className="flex-1">
             {/* أزرار الفلترة حسب الحالة */}
             <View className="mb-4">
-                <ScrollView
-                    horizontal
+                <RtlHorizontalScrollView
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={{
-                        flexDirection: "row-reverse",
                         gap: 8,
                         paddingHorizontal: 2,
                     }}>
@@ -108,7 +106,7 @@ const ShowAppointments: React.FC<ShowAppointmentsProps> = ({ keyword }) => {
                             </Pressable>
                         );
                     })}
-                </ScrollView>
+                </RtlHorizontalScrollView>
             </View>
 
             {/* الحجوزات */}

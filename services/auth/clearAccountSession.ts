@@ -16,8 +16,9 @@ const isPrivate = ({queryKey}: Query) => !publicResources.has(String(queryKey[0]
 
 export async function clearAccountSession(client: QueryClient) {
     await client.cancelQueries({predicate: isPrivate});
-    client.setQueryData(["current-user"], null);
-    // Keep the subscribed session query alive with its cleared value.
+    // Remove private queries before clearing the session. The current-user
+    // query is updated only after device cleanup so the guest registration
+    // cannot race with clearDeviceRegistration and lose its device id.
     client.removeQueries({predicate: (query) => isPrivate(query) && query.queryKey[0] !== "current-user"});
     client.getMutationCache().clear();
     useAuthStore.getState().clearUser();
@@ -33,4 +34,7 @@ export async function clearAccountSession(client: QueryClient) {
     ]);
     if (results.some((result) => result.status === "rejected"))
         console.warn("تعذر تنظيف بعض بيانات الجهاز المحلية");
+
+    // Keep the subscribed session query alive with its cleared value.
+    client.setQueryData(["current-user"], null);
 }

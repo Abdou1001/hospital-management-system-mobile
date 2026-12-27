@@ -2,6 +2,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { create, isAxiosError, type AxiosRequestConfig } from "axios";
 import { getIsOnline, refreshNetworkState } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
+import {useDeviceStore} from "@/store/device.store";
 
 export const DEVICE_ID_STORAGE_KEY = "@hospital_device_id";
 
@@ -11,6 +12,7 @@ let deviceReadyPromise: Promise<string> | null = null;
 
 export const setCachedDeviceId = (id: string | number | null) => {
     cachedDeviceId = id !== null && id !== undefined ? String(id) : null;
+    useDeviceStore.getState().setDeviceId(cachedDeviceId);
     if (!cachedDeviceId) {
         deviceReadyResolver?.("");
         deviceReadyResolver = null;

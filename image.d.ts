@@ -10,6 +10,10 @@ declare module "*.jpeg" {
     const value: any;
     export default value;
 }
+declare module "*.webp" {
+    const value: any;
+    export default value;
+}
 declare module "*.svg" {
     import React from "react";
     import { SvgProps } from "react-native-svg";

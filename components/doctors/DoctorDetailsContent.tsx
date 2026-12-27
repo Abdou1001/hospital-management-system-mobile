@@ -2,9 +2,11 @@ import CachedImage from "@/components/shared/CachedImage";
 import {getDoctorFallbackImage, getDoctorImageSource} from "@/utils/doctorImage";
 import { getDoctorFees } from "@/utils/fees";
 import {getDoctorBookingState} from "@/utils/doctorBooking";
+import {useDoctorSchedulesByDoctor} from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import { Doctor } from "@/validation/doctors/schemas/doctor.schema";
 import { Ionicons } from "@expo/vector-icons";
+import TimeRangeText from "@/components/shared/TimeRangeText";
 import React from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import {SafeAreaView} from "react-native-safe-area-context";
@@ -37,6 +39,13 @@ export default function DoctorDetailsContent({
     showAction = true,
 }: DoctorDetailsContentProps) {
     const colors = useSemanticColors();
+    const hasEmbeddedSchedules = Boolean(doctor.doctor_schedule?.length);
+    const {data: fallbackSchedulesData} = useDoctorSchedulesByDoctor(
+        hasEmbeddedSchedules ? 0 : doctor.doctor_id,
+    );
+    const doctorSchedules = hasEmbeddedSchedules
+        ? doctor.doctor_schedule
+        : fallbackSchedulesData?.results || [];
     const { consultationFee, discountAmount, totalAmount } = getDoctorFees(doctor);
     const bookingState = getDoctorBookingState(doctor);
     const departments =
@@ -176,7 +185,7 @@ export default function DoctorDetailsContent({
                         </Text>
                     </View>
 
-                    {doctor.doctor_schedule?.length ? (
+                    {doctorSchedules.length ? (
                         <View
                             className="mt-4 rounded-3xl border border-border bg-card p-5">
                             <Text
@@ -184,7 +193,7 @@ export default function DoctorDetailsContent({
                                 مواعيد الدوام
                             </Text>
                             <View className="gap-2.5">
-                                {doctor.doctor_schedule.map(
+                                {doctorSchedules.map(
                                     (schedule: any, index: number) => (
                                         <View
                                             key={schedule.schedule_id || index}
@@ -193,9 +202,11 @@ export default function DoctorDetailsContent({
                                                 <Text className="font-sans-bold text-sm text-primary">
                                                     {schedule.day_of_week}
                                                 </Text>
-                                                <Text className="font-sans-medium text-xs text-muted-foreground">
-                                                    ({schedule.shift_type})
-                                                </Text>
+                                                <View className="rounded-full bg-secondary-muted px-2 py-1">
+                                                    <Text className="font-sans-bold text-xs text-secondary">
+                                                        {schedule.shift_type}
+                                                    </Text>
+                                                </View>
                                             </View>
                                             <View className="flex-row-reverse items-center gap-1">
                                                 <Ionicons
@@ -203,10 +214,11 @@ export default function DoctorDetailsContent({
                                                     size={15}
                                                     color={colors.primary}
                                                 />
-                                                <Text className="font-sans-semibold text-sm text-foreground">
-                                                    {schedule.start_time} -{" "}
-                                                    {schedule.end_time}
-                                                </Text>
+                                                <TimeRangeText
+                                                    startTime={schedule.start_time}
+                                                    endTime={schedule.end_time}
+                                                    className="font-sans-semibold text-sm text-foreground"
+                                                />
                                             </View>
                                         </View>
                                     ),

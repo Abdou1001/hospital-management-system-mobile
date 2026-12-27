@@ -40,7 +40,9 @@ async function getOrCreateFallbackToken(version: number): Promise<string | null>
     return newToken;
 }
 
-export async function registerForPushNotificationsAsync(): Promise<string | null> {
+export async function registerForPushNotificationsAsync({
+    requestPermission = true,
+}: {requestPermission?: boolean} = {}): Promise<string | null> {
     const version = ++registrationVersion;
     try {
         // إعداد قناة الإشعارات في Android
@@ -53,31 +55,33 @@ export async function registerForPushNotificationsAsync(): Promise<string | null
 
         let pushToken: string | null = null;
 
-        try {
-            // هل المستخدم أعطى الصلاحية سابقًا؟
-            const { status: existingStatus } = await Notifications.getPermissionsAsync();
-            let finalStatus = existingStatus;
+        if (requestPermission) {
+            try {
+                // هل المستخدم أعطى الصلاحية سابقًا؟
+                const { status: existingStatus } = await Notifications.getPermissionsAsync();
+                let finalStatus = existingStatus;
 
-            // إذا لم يعطِ الصلاحية، نطلبها
-            if (existingStatus !== "granted") {
-                const { status } = await Notifications.requestPermissionsAsync();
-                finalStatus = status;
-            }
-
-            if (finalStatus === "granted") {
-                const projectId =
-                    Constants.expoConfig?.extra?.eas?.projectId ??
-                    Constants.easConfig?.projectId;
-
-                if (projectId) {
-                    const tokenData = await Notifications.getExpoPushTokenAsync({
-                        projectId,
-                    });
-                    pushToken = tokenData.data;
+                // إذا لم يعطِ الصلاحية، نطلبها
+                if (existingStatus !== "granted") {
+                    const { status } = await Notifications.requestPermissionsAsync();
+                    finalStatus = status;
                 }
+
+                if (finalStatus === "granted") {
+                    const projectId =
+                        Constants.expoConfig?.extra?.eas?.projectId ??
+                        Constants.easConfig?.projectId;
+
+                    if (projectId) {
+                        const tokenData = await Notifications.getExpoPushTokenAsync({
+                            projectId,
+                        });
+                        pushToken = tokenData.data;
+                    }
+                }
+            } catch {
+                // In-app notifications remain available without remote push.
             }
-        } catch {
-            // In-app notifications remain available without remote push.
         }
 
         // إذا لم يتوفر توكن حقيقي (محاكي أو رفض الإذن)، نستخدم معرّف محلي مستمر لتسجيل الجهاز

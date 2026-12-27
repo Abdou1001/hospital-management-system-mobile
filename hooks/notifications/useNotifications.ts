@@ -13,12 +13,14 @@ import { useEffect, useMemo, useRef } from "react";
 import { getIsOnline, useNetworkStore } from "@/store/network.store";
 import { openOfflineModalGlobal } from "@/store/offlineModal.store";
 import { useCurrentUser } from "@/hooks/auth/useCurrentUser";
+import {useDeviceStore} from "@/store/device.store";
 
 export const NOTIFICATIONS_QUERY_KEY = ["notifications"] as const;
 
 export function useNotifications(filter: NotificationFilter = "all") {
     const queryClient = useQueryClient();
     const {data: sessionUser, isLoading: isResolvingSession} = useCurrentUser();
+    const deviceId = useDeviceStore((state) => state.deviceId);
     // Never derive authorization from persisted client state. Until /auth/me
     // settles we wait; after that a missing session is the guest scope.
     const userId = sessionUser?.user_id;
@@ -62,7 +64,9 @@ export function useNotifications(filter: NotificationFilter = "all") {
             }
             return list;
         },
-        enabled: !isResolvingSession,
+        // The backend requires X-Device-Id even for anonymous visitors so it
+        // can scope public notifications and their read/delete state.
+        enabled: !isResolvingSession && Boolean(deviceId),
         networkMode: "online",
         staleTime: 1000 * 30, // 30 sec
         refetchInterval: 1000 * 60, // 1 min auto-refresh

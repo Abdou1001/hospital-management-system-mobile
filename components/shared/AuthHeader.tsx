@@ -5,6 +5,7 @@ import { HospitalLogo, StyledImage } from "./AppImage";
 import { icons } from "@/constants/icons";
 import { useHopitalName } from "@/store/hospital.store";
 import { useSemanticColors } from "@/constants/semantic-colors";
+import { useThemeStore } from "@/store/theme.store";
 
 interface AuthHeaderProps {
     title?: string;
@@ -20,6 +21,7 @@ const AuthHeader: React.FC<AuthHeaderProps> = ({
     const router = useRouter();
     const { name } = useHopitalName();
     const colors = useSemanticColors();
+    const isDark = useThemeStore((state) => state.isDark);
 
     const handleBack = () => {
         router.back();
@@ -38,7 +40,7 @@ const AuthHeader: React.FC<AuthHeaderProps> = ({
                         contentFit="contain"
                         cachePolicy="memory"
                         transition={0}
-                        tintColor={colors.foreground}
+                        tintColor={isDark ? "#000000" : colors.foreground}
                     />
                 </Pressable>
             )}

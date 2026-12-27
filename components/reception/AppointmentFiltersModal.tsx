@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import {
     Pressable,
-    ScrollView,
     Text,
     TextInput,
     View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import ExpandableModal from "@/components/ui/ExpandableModal";
+import RtlHorizontalScrollView from "@/components/ui/RtlHorizontalScrollView";
 import {useSemanticColors} from "@/constants/semantic-colors";
 
 export interface FilterState {
@@ -301,11 +301,9 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                     <Text className="text-right font-sans-bold text-xs mb-2.5 text-foreground">
                         يوم الدوام:
                     </Text>
-                    <ScrollView
-                        horizontal
+                    <RtlHorizontalScrollView
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={{
-                            flexDirection: "row-reverse",
                             gap: 8,
                         }}>
                         <Pressable
@@ -358,7 +356,7 @@ const AppointmentFiltersModal: React.FC<AppointmentFiltersModalProps> = ({
                                 </Pressable>
                             );
                         })}
-                    </ScrollView>
+                    </RtlHorizontalScrollView>
                 </View>
 
                 {/* أزرار الإجراء: تطبيق / إعادة تعيين */}

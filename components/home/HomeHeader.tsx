@@ -89,19 +89,19 @@ const HomeHeader = () => {
             </View>
 
             {/* الصوره و الاسم */}
-            <View className="home-user">
+            <View className="home-user" style={{ flex: 1, minWidth: 0, marginLeft: 8 }}>
                 {/* الاسم */}
-                <View>
-                    <View>
-                        <Text
-                            className="mr-2 text-xs text-right font-sans-bold text-muted-foreground">
-                            مرحبا بكم في تطبيق
-                        </Text>
-                        <Text
-                            className="mr-2 text-md text-right font-sans-bold text-primary">
-                            مستشفى حضرموت الحديث
-                        </Text>
-                    </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text
+                        className="mr-2 text-xs text-right font-sans-bold text-muted-foreground"
+                        style={{ flexShrink: 1 }}>
+                        مرحبا بكم في تطبيق
+                    </Text>
+                    <Text
+                        className="mr-2 text-ms text-right font-sans-bold text-primary"
+                        style={{ flexShrink: 1, lineHeight: 20 }}>
+                        مستشفى حضرموت الحديث
+                    </Text>
                 </View>
                 {/* الشعار */}
                 <View

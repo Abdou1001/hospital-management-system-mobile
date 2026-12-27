@@ -112,18 +112,10 @@ export async function cancelAppointment(id: number) {
 }
 
 export interface UpdateAppointmentPayload {
-    patient_name?: string;
-    patient_phone?: string;
-    patient_age?: number | string;
-    patient_gender?: string;
-    appointment_date?: string;
-    schedule_id?: number;
-    notes?: string;
-    payment_receipt?: {
-        uri: string;
-        name: string;
-        type: "image/jpeg";
-    } | null;
+    patient_name: string;
+    patient_phone: string;
+    patient_age: number;
+    patient_gender: string;
 }
 
 export async function updateAppointment(
@@ -131,22 +123,10 @@ export async function updateAppointment(
     payload: UpdateAppointmentPayload
 ) {
     const formData = new FormData();
-    if (payload.patient_name) formData.append("patient_name", payload.patient_name);
-    if (payload.patient_phone) formData.append("patient_phone", payload.patient_phone);
-    if (payload.patient_age !== undefined && payload.patient_age !== null) {
-        formData.append("patient_age", String(payload.patient_age));
-    }
-    if (payload.patient_gender) formData.append("patient_gender", payload.patient_gender);
-    if (payload.appointment_date) formData.append("appointment_date", payload.appointment_date);
-    if (payload.schedule_id !== undefined && payload.schedule_id !== null) {
-        formData.append("schedule_id", String(payload.schedule_id));
-    }
-    if (payload.notes !== undefined && payload.notes !== null) {
-        formData.append("notes", payload.notes);
-    }
-    if (payload.payment_receipt) {
-        formData.append("payment_receipt", payload.payment_receipt as any);
-    }
+    formData.append("patient_name", payload.patient_name);
+    formData.append("patient_phone", payload.patient_phone);
+    formData.append("patient_age", String(payload.patient_age));
+    formData.append("patient_gender", payload.patient_gender);
 
     const { data } = await api.put(`/appointments/${id}`, formData, {
         headers: {

@@ -37,13 +37,12 @@ export function useDeleteAccount(user: User) {
     });
     const eligible = isPatient(user) && eligibility.isSuccess && eligibility.data === true;
 
-    const finish = useCallback(async (confirmed: boolean) => {
+    const finish = useCallback(async () => {
         if (useAuthStore.getState().user?.user_id !== user.user_id) return;
         await clearAccountSession(client);
         if (router.canDismiss()) router.dismissAll();
-        router.replace("/(auth)/login");
-        if (confirmed) toast.success("تم حذف حسابك بنجاح.");
-        else toast.info("انتهت الجلسة. يرجى تسجيل الدخول للتحقق من حالة حسابك.");
+        router.replace("/(tabs)");
+        toast.success("تم حذف حسابك بنجاح.");
     }, [client, router, user.user_id]);
 
     // A lost response never causes a second DELETE. Only recheck the session.
@@ -58,13 +57,14 @@ export function useDeleteAccount(user: User) {
             setUncertain(false);
             setMessage("لم نتلقَّ تأكيد الحذف، وحسابك ما زال موجودًا. أعد إدخال كلمة المرور وأكّد الحذف للمحاولة مجددًا.");
         } catch (error) {
-            if (isAxiosError(error) && error.response?.status === 401) await finish(false);
+            if (isAxiosError(error) && error.response?.status === 401)
+                setMessage("انتهت جلسة الخادم، ولم يتم تسجيل الخروج تلقائيًا. يمكنك تسجيل الخروج يدويًا ثم المحاولة مجددًا.");
             else setMessage("تعذر التحقق من الجلسة. أعد التحقق عند توفر الاتصال.");
         } finally {
             busy.current = false;
             setPending(false);
         }
-    }, [client, finish, user.user_id, user.role]);
+    }, [client, user.user_id, user.role]);
 
     useEffect(() => {
         if (online && uncertain) void checkSession();
@@ -81,7 +81,8 @@ export function useDeleteAccount(user: User) {
             await deleteAccount(phone, password);
         } catch (error) {
             const status = isAxiosError(error) ? error.response?.status : undefined;
-            if (status === 401) await finish(false);
+            if (status === 401)
+                setMessage("انتهت جلسة الخادم. لم يُحذف الحساب ولم يتم تسجيل الخروج تلقائيًا. سجّل الخروج يدويًا ثم حاول مجددًا.");
             else if (status === 400) setMessage("تعذر التحقق من رقم الهاتف وكلمة المرور.");
             else if (status === 403) {
                 toast.error("تعذر السماح بحذف هذا الحساب. يرجى التواصل مع إدارة المستشفى.");
@@ -94,15 +95,14 @@ export function useDeleteAccount(user: User) {
             else if (status === 404 || status === 405)
                 setMessage("خدمة حذف الحساب غير متاحة على الخادم حاليًا.");
             else if (status === 429) setMessage("محاولات كثيرة، يرجى المحاولة بعد 15 دقيقة.");
-            else {
-                setMessage("تعذر تأكيد الحذف. سنراجع حالة الجلسة عند توفر الاتصال.");
-                setUncertain(true);
-            }
+            else
+                setMessage("تعذر تأكيد الحذف. لم يتم تسجيل الخروج، ويمكنك المحاولة مجددًا.");
+            if (!status || status >= 500) setUncertain(true);
             busy.current = false;
             setPending(false);
             return;
         }
-        await finish(true);
+        await finish();
     }
 
     return {eligible, eligibility, submit, online, pending, uncertain, checkSession, message, setMessage};

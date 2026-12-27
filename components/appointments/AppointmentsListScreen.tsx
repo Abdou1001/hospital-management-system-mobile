@@ -19,11 +19,11 @@ import {
     FlatList,
     Pressable,
     RefreshControl,
-    ScrollView,
     Text,
     View,
 } from "react-native";
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
+import RtlHorizontalScrollView from "@/components/ui/RtlHorizontalScrollView";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -186,11 +186,9 @@ export default function AppointmentsListScreen({
                     )}
                 />
                 <View className="mt-3">
-                    <ScrollView
-                        horizontal
+                    <RtlHorizontalScrollView
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={{
-                            flexDirection: "row-reverse",
                             gap: 16,
                         }}>
                         {QUICK_STATUS_TABS.map((tab) => {
@@ -208,7 +206,7 @@ export default function AppointmentsListScreen({
                                 </Pressable>
                             );
                         })}
-                    </ScrollView>
+                    </RtlHorizontalScrollView>
                 </View>
             </View>
             <FlatList

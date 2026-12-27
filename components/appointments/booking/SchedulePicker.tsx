@@ -6,6 +6,7 @@ import React, {memo, useState} from "react";
 import {Control, useWatch} from "react-hook-form";
 import {Pressable, Text, View} from "react-native";
 import SkeletonWrapper from "@/components/skeletons/SkeletonWrapper";
+import TimeRangeText from "@/components/shared/TimeRangeText";
 
 interface SchedulePickerProps {
     schedules: DoctorScheduleItem[];
@@ -61,9 +62,20 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                                     ? "text-foreground"
                                     : "text-muted-foreground"
                             }`}>
-                            {selectedSchedule
-                                ? `${selectedSchedule.day_of_week} - ${selectedSchedule.shift_type} (${selectedSchedule.start_time.slice(0, 5)} - ${selectedSchedule.end_time.slice(0, 5)})`
-                                : "اختر موعد الدوام"}
+                            {selectedSchedule ? (
+                                <>
+                                    {selectedSchedule.day_of_week} -{" "}
+                                    <Text className="font-sans-bold text-secondary">
+                                        {selectedSchedule.shift_type}
+                                    </Text>{" ("}
+                                    <TimeRangeText
+                                        startTime={selectedSchedule.start_time}
+                                        endTime={selectedSchedule.end_time}
+                                        className="font-sans-medium text-base text-foreground"
+                                    />
+                                    {")"}
+                                </>
+                            ) : "اختر موعد الدوام"}
                         </Text>
                         <Ionicons
                             name={showDropdown ? "chevron-up" : "chevron-down"}
@@ -123,24 +135,19 @@ const SchedulePicker: React.FC<SchedulePickerProps> = ({
                                                             textAlign: "right",
                                                         }}>
                                                         {sched.day_of_week} -{" "}
-                                                        {sched.shift_type}
+                                                        <Text className="font-sans-bold text-secondary">
+                                                            {sched.shift_type}
+                                                        </Text>
                                                     </Text>
-                                                    <Text
+                                                    <TimeRangeText
+                                                        startTime={sched.start_time}
+                                                        endTime={sched.end_time}
                                                         className="mt-1 font-sans-medium text-xs text-muted-foreground"
                                                         style={{
                                                             textAlign: "right",
                                                         }}>
-                                                        {sched.start_time.slice(
-                                                            0,
-                                                            5,
-                                                        )}{" "}
-                                                        -{" "}
-                                                        {sched.end_time.slice(
-                                                            0,
-                                                            5,
-                                                        )}
-                                                        ⏱️{" "}
-                                                    </Text>
+                                                    </TimeRangeText>
+                                                    <Text className="text-xs"> ⏱️</Text>
 
                                                     {sched.notes ? (
                                                         <Text

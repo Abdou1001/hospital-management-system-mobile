@@ -59,9 +59,9 @@ function PatientDeletion({ user }: { user: User }) {
                     if (!flow.uncertain) flow.setMessage("");
                     setOpen(true);
                 }}
-                className="mb-6 h-14 w-full flex-row-reverse items-center justify-center gap-2 rounded-2xl bg-error active:opacity-80">
-                <Ionicons name="trash-outline" size={21} color={colors.background} />
-                <Text className="font-sans-bold text-base text-background">حذف الحساب</Text>
+                className="mb-6 h-12 w-full flex-row-reverse items-center justify-center gap-2 rounded-2xl border border-error bg-transparent active:bg-error-muted">
+                <Ionicons name="trash-outline" size={20} color={colors.error} />
+                <Text className="font-sans-bold text-sm text-error">حذف الحساب</Text>
             </Pressable>
             {open && <DeleteAccountSheet flow={flow} onClose={() => setOpen(false)} />}
         </>

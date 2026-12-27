@@ -13,8 +13,13 @@ export const getDeletionEligibility = async (signal?: AbortSignal): Promise<bool
 };
 
 export const deleteAccount = async (phone_number: string, current_password: string) => {
-    const {data} = await api.delete("/auth/account", {
-        data: {phone_number, current_password},
+    // Account deletion must also work after the app has cleared the active
+    // session. The backend's public re-authentication route verifies the
+    // submitted phone and password before deleting the account.
+    const {data} = await api.post("/auth/account/delete-with-credentials", {
+        phone_number,
+        current_password,
+    }, {
         headers: {"Content-Type": "application/json", "X-Confirm-Deletion": "1"},
         timeout: 30000,
     });

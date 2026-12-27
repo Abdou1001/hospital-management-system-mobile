@@ -16,11 +16,11 @@ import {
     FlatList,
     Pressable,
     RefreshControl,
-    ScrollView,
     Text,
     View,
 } from "react-native";
 import {SafeAreaView as RNSafeAreaView} from "react-native-safe-area-context";
+import RtlHorizontalScrollView from "@/components/ui/RtlHorizontalScrollView";
 
 const SafeAreaView = styled(RNSafeAreaView);
 
@@ -71,11 +71,9 @@ export default function NotificationsScreen() {
             <OnlineContent>
             {/* Filter Tabs / Pills */}
             <View className="mb-3">
-                <ScrollView
-                    horizontal
+                <RtlHorizontalScrollView
                     showsHorizontalScrollIndicator={false}
                     contentContainerStyle={{
-                        flexDirection: "row-reverse",
                         gap: 15,
                         paddingHorizontal: 2,
                     }}>
@@ -121,7 +119,7 @@ export default function NotificationsScreen() {
                             </Pressable>
                         );
                     })}
-                </ScrollView>
+                </RtlHorizontalScrollView>
             </View>
 
             {/* Notifications List */}

@@ -17,6 +17,7 @@ import EditAppointmentModal from "./EditAppointmentModal";
 import {useDoctorSchedule} from "@/hooks/doctorSchedules/useDoctorSchedule";
 import {useCancelAppointment} from "@/hooks/appointments/useCancelAppointment";
 import {useOnlineGuard} from "@/hooks/shared/useOnlineGuard";
+import TimeRangeText from "@/components/shared/TimeRangeText";
 
 function getDayNameFromDate(dateString?: string): string {
     if (!dateString) return "";
@@ -102,10 +103,9 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
             ? `${dayOfWeek} - ${shiftType}`
             : dayOfWeek || shiftType || "";
 
-    const scheduleTime =
-        activeSchedule?.start_time && activeSchedule?.end_time
-            ? `${activeSchedule.start_time.slice(0, 5)} - ${activeSchedule.end_time.slice(0, 5)}`
-            : "";
+    const hasScheduleTime = Boolean(
+        activeSchedule?.start_time && activeSchedule?.end_time,
+    );
 
     const handleConfirmCancel = () => {
         if (!checkOnline()) {
@@ -233,10 +233,16 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
                                     <Text className="font-sans-bold text-[11px] text-secondary">
                                         {scheduleTitle}
                                     </Text>
-                                    {scheduleTime ? (
-                                        <Text className="font-sans-medium text-[10px] text-secondary">
-                                            ({scheduleTime})
-                                        </Text>
+                                    {hasScheduleTime ? (
+                                        <>
+                                            <Text className="font-sans-medium text-[10px] text-secondary">(</Text>
+                                            <TimeRangeText
+                                                startTime={activeSchedule.start_time}
+                                                endTime={activeSchedule.end_time}
+                                                className="font-sans-medium text-[10px] text-secondary"
+                                            />
+                                            <Text className="font-sans-medium text-[10px] text-secondary">)</Text>
+                                        </>
                                     ) : null}
                                 </View>
                             </View>

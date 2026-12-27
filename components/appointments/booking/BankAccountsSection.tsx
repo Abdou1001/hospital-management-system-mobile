@@ -67,8 +67,8 @@ const BankAccountsSection: React.FC<BankAccountsSectionProps> = ({
                     .map((account) => (
                         <View
                             key={account.bank_account_id}
-                            className="flex-row-reverse items-center justify-between overflow-hidden rounded-2xl border border-border bg-muted p-3">
-                            <View className="flex-row-reverse items-center gap-2">
+                            className="gap-3 overflow-hidden rounded-2xl border border-border bg-muted p-3">
+                            <View className="w-full flex-row-reverse items-center gap-2">
                                 {/* شعار البنك إن وُجد */}
                                 {account.path_image && (
                                     <CachedImage
@@ -84,7 +84,7 @@ const BankAccountsSection: React.FC<BankAccountsSectionProps> = ({
                                 )}
 
                                 {/* اسم البنك */}
-                                <View>
+                                <View style={{ flex: 1, minWidth: 0 }}>
                                     <Text
                                         className="font-sans-bold text-xs text-foreground"
                                         style={{ textAlign: "right" }}>
@@ -101,15 +101,16 @@ const BankAccountsSection: React.FC<BankAccountsSectionProps> = ({
                                         account.name
                                     )
                                 }
-                                className="flex-row-reverse items-center justify-between rounded-xl border border-border bg-card px-1.5 py-3">
-                                <View className="flex-row-reverse items-center">
+                                className="w-full flex-row-reverse items-center justify-between rounded-xl border border-border bg-card px-1.5 py-3">
+                                <View style={{ flex: 1, minWidth: 0 }} className="flex-row-reverse items-center">
                                     <Text
                                         className="font-sans-medium text-[9px] text-muted-foreground"
                                         style={{ textAlign: "right" }}>
                                         رقم الحساب:
                                     </Text>
                                     <Text
-                                        className="px-2 font-sans-bold text-base text-foreground"
+                                        className="flex-1 px-2 font-sans-bold text-base text-foreground"
+                                        style={{ flexShrink: 1, textAlign: "right" }}
                                         selectable>
                                         {account.account_number}
                                     </Text>

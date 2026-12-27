@@ -1,25 +1,27 @@
 {
   "expo": {
     "name": "مستشفى حضرموت الحديث",
-    "slug": "altaawon-hospital",
+    "slug": "hadramout-modern-hospital",
     "version": "1.0.0",
     "description": "تطبيق مستشفى حضرموت الحديث لحجز وإدارة المواعيد والخدمات الطبية",
     "orientation": "portrait",
     "icon": "./assets/icons/application_icon.png",
-    "scheme": "altaawon",
+    "scheme": "hadramout-modern-hospital",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
+    "jsEngine": "hermes",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.altaawaonhospital.app",
+      "bundleIdentifier": "com.hadramout.hospital",
       "buildNumber": "1",
       "infoPlist": {
         "CFBundleDisplayName": "مستشفى حضرموت الحديث"
       }
     },
     "android": {
-      "package": "com.altaawaonhospital.app",
-      "versionCode": 5,
+      "package": "com.hadramout.hospital",
+      "versionCode": 1,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/icons/adaptive-icon.png"
@@ -111,7 +113,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "8a18bc87-8e32-48ef-98c2-f2e596cf3961"
+        "projectId": "78454da9-cdfc-4b68-8274-14d31c129198"
       }
     },
     "owner": "abdulrahman1001"
