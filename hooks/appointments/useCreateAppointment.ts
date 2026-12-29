@@ -18,9 +18,10 @@ export const useCreateAppointment = () => {
                 data?.message || "تم إنشاء الحجز بنجاح"
             );
             playSuccessSound();
-            // إعادة جلب قائمة حجوزاتي
+            // إعادة جلب قائمة حجوزاتي والمقاعد المتاحة
             queryClient.invalidateQueries({ queryKey: ["my-appointments"] });
             queryClient.invalidateQueries({ queryKey: ["appointments"] });
+            queryClient.invalidateQueries({ queryKey: ["appointments", "availability"] });
         },
 
         onError(error: any) {
@@ -33,6 +34,8 @@ export const useCreateAppointment = () => {
                 toast.info("تعذر تأكيد نتيجة الطلب. تحقق من حجوزاتي قبل إعادة المحاولة.");
                 return;
             }
+
+            void queryClient.invalidateQueries({ queryKey: ["appointments", "availability"] });
 
             const serverErrors = error?.response?.data?.errors;
             const serverMsg = error?.response?.data?.message;

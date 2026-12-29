@@ -194,7 +194,7 @@ export const EditAppointmentModal: React.FC<EditAppointmentModalProps> = ({
                 if (!updateMutation.isPending) onClose();
             }}
             title="تعديل بيانات الحجز"
-            subtitle={`طلب حجز رقم #${appointment.appointment_id}`}
+            subtitle={`طلب حجز رقم #${appointment.booking_number ?? 0}`}
             iconName="create-outline"
             iconColor={colors.primary}
             iconBgClass="bg-primary-muted">

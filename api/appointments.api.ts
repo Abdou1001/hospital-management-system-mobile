@@ -1,5 +1,5 @@
-import api, {postSubmission} from "@/lib/axios";
-import type {AppointmentsResponse} from "@/validation/appointments/schemas/appointment.schema";
+import api, { postSubmission } from "@/lib/axios";
+import type { AppointmentsResponse } from "@/validation/appointments/schemas/appointment.schema";
 
 export interface AppointmentFilters {
     page?: number;
@@ -17,14 +17,14 @@ export interface AppointmentFilters {
 export async function getAppointments(
     params: AppointmentFilters,
 ): Promise<AppointmentsResponse> {
-    const {data} = await api.get("/appointments", { params });
+    const { data } = await api.get("/appointments", { params });
     return data;
 }
 
 export async function getOneAppointment(
     id: number,
 ): Promise<AppointmentsResponse> {
-    const {data} = await api.get(`/appointments/${id}`);
+    const { data } = await api.get(`/appointments/${id}`);
 
     return data;
 }
@@ -32,7 +32,7 @@ export async function getOneAppointment(
 export async function getMyAppointments(
     params?: AppointmentFilters,
 ): Promise<AppointmentsResponse> {
-    const {data} = await api.get("/appointments/my-appointments", { params });
+    const { data } = await api.get("/appointments/my-appointments", { params });
     return data;
 }
 
@@ -68,7 +68,7 @@ export async function createAppointment(payload: CreateAppointmentPayload) {
         formData.append("payment_receipt", payload.payment_receipt as any);
     }
 
-    const {data} = await postSubmission("/appointments", formData, {
+    const { data } = await postSubmission("/appointments", formData, {
         headers: {
             "Content-Type": "multipart/form-data",
         },
@@ -82,6 +82,36 @@ export interface PendingAppointmentsResponse {
     message: string;
     count: number;
     results: AppointmentsResponse["results"];
+}
+
+export interface AppointmentAvailability {
+    schedule_id: number;
+    appointment_date: string;
+    max_patients: number;
+    pending_count: number;
+    approved_count: number;
+    booked_count: number;
+    available_seats: number;
+    is_full: boolean;
+}
+
+export interface AppointmentAvailabilityResponse {
+    status: string;
+    message: string;
+    results: AppointmentAvailability;
+}
+
+export async function getAppointmentAvailability(
+    schedule_id: number,
+    appointment_date: string,
+): Promise<AppointmentAvailabilityResponse> {
+    const { data } = await api.get("/appointments/availability", {
+        params: {
+            schedule_id,
+            appointment_date,
+        },
+    });
+    return data;
 }
 
 export async function getPendingAppointments(
@@ -135,4 +165,4 @@ export async function updateAppointment(
     });
     return data;
 }
-
+

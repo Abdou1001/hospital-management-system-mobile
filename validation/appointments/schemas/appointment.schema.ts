@@ -51,6 +51,8 @@ export const appointmentUserSchema = z.object({
 export const appointmentSchema = z.object({
     appointment_id: z.number(),
 
+    booking_number: z.number().nullable().optional(),
+
     user_id: z.number().nullable(),
 
     doctor_id: z.number().nullable(),

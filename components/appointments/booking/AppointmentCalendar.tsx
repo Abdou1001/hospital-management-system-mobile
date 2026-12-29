@@ -274,7 +274,7 @@ const AppointmentCalendar: React.FC<AppointmentCalendarProps> = ({
                                             isSelected
                                                 ? "bg-primary shadow-md"
                                                 : allowed
-                                                  ? "bg-card"
+                                                  ? "border border-primary/50 bg-primary-muted"
                                                   : "bg-transparent"
                                         }`}>
                                         <Text

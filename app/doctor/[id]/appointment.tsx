@@ -5,7 +5,7 @@ import {zodResolver} from "@hookform/resolvers/zod";
 import {useLocalSearchParams, useRouter} from "expo-router";
 import {styled} from "nativewind";
 import {useCallback, useEffect, useMemo, useRef, useState} from "react";
-import {useForm} from "react-hook-form";
+import {useForm, useWatch} from "react-hook-form";
 import {
     ActivityIndicator,
     Keyboard,
@@ -19,6 +19,7 @@ import {icons} from "@/constants/icons";
 import {StyledImage} from "@/components/shared/AppImage";
 import {useSemanticColors} from "@/constants/semantic-colors";
 import {useCreateAppointment} from "@/hooks/appointments/useCreateAppointment";
+import {useAppointmentAvailability} from "@/hooks/appointments/useAppointmentAvailability";
 import {useAuth} from "@/hooks/auth/useAuth";
 import {useDoctor} from "@/hooks/doctors/useDoctor";
 import {useDoctorSchedulesByDoctor} from "@/hooks/doctorSchedules/useDoctorSchedulesByDoctor";
@@ -34,6 +35,7 @@ import {
 } from "@/validation/appointments/schemas/booking-appointment.schema";
 
 import AppointmentCalendar from "@/components/appointments/booking/AppointmentCalendar";
+import AvailabilityStatusCard from "@/components/appointments/booking/AvailabilityStatusCard";
 import BankAccountsSection from "@/components/appointments/booking/BankAccountsSection";
 import BookingInstructions from "@/components/appointments/booking/BookingInstructions";
 import BookingNotesInput from "@/components/appointments/booking/BookingNotesInput";
@@ -99,6 +101,38 @@ const AppointmentBookingScreen = () => {
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [isReceiptProcessing, setIsReceiptProcessing] = useState(false);
     const [hasAcceptedInstructions, setHasAcceptedInstructions] = useState(false);
+
+    const selectedScheduleId = useWatch({
+        control,
+        name: "schedule_id",
+    });
+    const selectedAppointmentDate = useWatch({
+        control,
+        name: "appointment_date",
+    });
+
+    const {
+        data: availabilityData,
+        isLoading: isAvailabilityLoading,
+        isFetching: isAvailabilityFetching,
+        isError: isAvailabilityError,
+        refetch: refetchAvailability,
+    } = useAppointmentAvailability(selectedScheduleId, selectedAppointmentDate);
+
+    const availability = availabilityData?.results;
+    const isAvailabilityChecking = isAvailabilityLoading || isAvailabilityFetching;
+    const isSlotFull = Boolean(
+        availability && (availability.is_full || availability.available_seats <= 0),
+    );
+    const isAvailabilityReady = Boolean(
+        selectedScheduleId &&
+            selectedAppointmentDate?.trim() &&
+            !isAvailabilityChecking &&
+            !isAvailabilityError &&
+            availability &&
+            !isSlotFull &&
+            availability.available_seats > 0,
+    );
 
     useEffect(() => {
         setHasAcceptedInstructions(false);
@@ -182,6 +216,18 @@ const AppointmentBookingScreen = () => {
                 toast.error("اختر تاريخاً متاحاً من اليوم حتى اليوم السابع");
                 return;
             }
+            if (isAvailabilityChecking) {
+                toast.info("جاري التحقق من المقاعد المتاحة، يرجى الانتظار");
+                return;
+            }
+            if (isAvailabilityError || !availability) {
+                toast.error("تعذر التحقق من المقاعد المتاحة، يرجى إعادة المحاولة");
+                return;
+            }
+            if (isSlotFull || availability.available_seats <= 0) {
+                toast.error("عذراً، اكتمل عدد الحجوزات لهذه الفترة.");
+                return;
+            }
             Keyboard.dismiss();
             submitting.current = true;
             createAppointment(
@@ -208,10 +254,14 @@ const AppointmentBookingScreen = () => {
             );
         },
         [
+            availability,
             createAppointment,
             doctor,
             getValues,
             hasAcceptedInstructions,
+            isAvailabilityChecking,
+            isAvailabilityError,
+            isSlotFull,
             schedules,
             setValue,
         ],
@@ -383,6 +433,30 @@ const AppointmentBookingScreen = () => {
                             isDoctorAvailable={getDoctorBookingState(doctor).canBook}
                         />
 
+                        {/* عرض المقاعد المتاحة */}
+                        <AvailabilityStatusCard
+                            scheduleId={selectedScheduleId}
+                            appointmentDate={selectedAppointmentDate}
+                            availability={availability}
+                            isLoading={isAvailabilityChecking}
+                            isError={isAvailabilityError}
+                            onRetry={() => {
+                                void refetchAvailability();
+                            }}
+                        />
+
+                        {/* تنبيه قبل الإيداع */}
+                        <View className="mt-5 flex-row-reverse items-center gap-2.5 rounded-2xl border border-warning/30 bg-warning-muted px-4 py-3">
+                            <Ionicons
+                                name="alert-circle-outline"
+                                size={20}
+                                color={colors.warning}
+                            />
+                            <Text className="flex-1 text-right font-sans-bold text-xs leading-5 text-warning">
+                                تأكد من السعر و التعليمات في الأسفل قبل الإيداع
+                            </Text>
+                        </View>
+
                         {/* الحسابات البنكية */}
                         <BankAccountsSection
                             bankAccounts={bankAccounts}
@@ -422,13 +496,15 @@ const AppointmentBookingScreen = () => {
                                 isPending ||
                                 isReceiptProcessing ||
                                 !isValid ||
-                                !hasAcceptedInstructions
+                                !hasAcceptedInstructions ||
+                                !isAvailabilityReady
                             }
                             className={`mt-6 h-14 items-center justify-center rounded-2xl shadow-md ${
                                 isPending ||
                                 isReceiptProcessing ||
                                 !isValid ||
-                                !hasAcceptedInstructions
+                                !hasAcceptedInstructions ||
+                                !isAvailabilityReady
                                     ? "bg-disabled"
                                     : "bg-secondary"
                             } active:opacity-90`}>

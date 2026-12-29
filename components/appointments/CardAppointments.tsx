@@ -210,7 +210,7 @@ const CardAppointments: React.FC<CardAppointmentsProps> = ({
 
                             <Text
                             className="font-sans-medium text-xs text-muted-foreground">
-                                #{appointment.appointment_id}
+                                #{appointment.booking_number ?? 0}
                             </Text>
                         </View>
 
