@@ -6,10 +6,11 @@ import React, {
     useCallback,
     useContext,
     useEffect,
+    useMemo,
     useRef,
     useState,
 } from "react";
-import {StyleSheet, useColorScheme, useWindowDimensions, View} from "react-native";
+import {Appearance, StyleSheet, useWindowDimensions, View} from "react-native";
 import Animated, {
     Easing,
     runOnJS,
@@ -45,7 +46,7 @@ const CONTENT_FADE_DURATION = 350;
 
 const AnimatedSplash = ({children}: PropsWithChildren) => {
     const {width: windowWidth, height: windowHeight} = useWindowDimensions();
-    const colorScheme = useColorScheme();
+    const initialColorScheme = useRef(Appearance.getColorScheme()).current;
     const reduceMotion = useReducedMotion();
     const [target, setTarget] = useState<LogoTarget | null>(null);
     const [nativeHidden, setNativeHidden] = useState(false);
@@ -214,10 +215,13 @@ const AnimatedSplash = ({children}: PropsWithChildren) => {
         target,
     ]);
 
-    const contextValue = {
-        isHeaderLogoHidden: !isComplete,
-        registerLogoTarget,
-    };
+    const contextValue = useMemo(
+        () => ({
+            isHeaderLogoHidden: !isComplete,
+            registerLogoTarget,
+        }),
+        [isComplete, registerLogoTarget],
+    );
 
     return (
         <SplashTransitionContext.Provider value={contextValue}>
@@ -234,7 +238,7 @@ const AnimatedSplash = ({children}: PropsWithChildren) => {
                     <Animated.View
                         style={[
                             StyleSheet.absoluteFill,
-                            {backgroundColor: colorScheme === "dark" ? "#0F172A" : "#FFFFFF"},
+                            {backgroundColor: initialColorScheme === "dark" ? "#0F172A" : "#FFFFFF"},
                             backdropStyle,
                         ]}
                     />
