@@ -20,7 +20,7 @@
     },
     "android": {
       "package": "com.hadramout.hospital",
-      "versionCode": 1,
+      "versionCode": 6,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#FFFFFF",
@@ -91,7 +91,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/icons/application_icon.png",
+          "icon": "./assets/icons/notification-icon.png",
           "color": "#10b981",
           "sounds": [],
           "defaultChannel": "default"
