@@ -130,8 +130,8 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                 title={feedback ? "تم تأكيد الحجز" : "مراجعة طلب الحجز"}
                 subtitle={
                     feedback
-                        ? `تم اعتماد الحجز رقم #${appointment.appointment_id} بنجاح`
-                        : `حجز رقم #${appointment.appointment_id} - قيد المراجعة`
+                        ? `تم اعتماد الحجز رقم #${appointment.booking_number ?? 0} بنجاح`
+                        : `حجز رقم #${appointment.booking_number ?? 0} - قيد المراجعة`
                 }
                 iconName={feedback ? "checkmark-circle-outline" : "clipboard-outline"}
                 iconColor={feedback ? colors.success : colors.secondary}
@@ -174,7 +174,7 @@ const AppointmentReviewModal: React.FC<AppointmentReviewModalProps> = ({
                                 </Text>
                             </View>
                             <Text className="font-sans-medium text-[11px] text-muted-foreground">
-                                #{appointment.appointment_id}
+                                #{appointment.booking_number ?? 0}
                             </Text>
                         </View>
 

@@ -51,8 +51,8 @@ const RejectConfirmationModal: React.FC<RejectConfirmationModalProps> = ({
             title={feedback ? "تم رفض الحجز" : "تأكيد رفض الحجز"}
             subtitle={
                 feedback
-                    ? `تم تحديث الحجز رقم #${appointment.appointment_id} بنجاح`
-                    : `حجز رقم #${appointment.appointment_id} - ${appointment.patient_name}`
+                    ? `تم تحديث الحجز رقم #${appointment.booking_number ?? 0} بنجاح`
+                    : `حجز رقم #${appointment.booking_number ?? 0} - ${appointment.patient_name}`
             }
             iconName={feedback ? "checkmark-circle-outline" : "close-circle-outline"}
             iconColor={colors.error}
